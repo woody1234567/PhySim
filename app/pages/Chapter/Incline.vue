@@ -2,80 +2,316 @@
   <div
     class="flex h-screen w-full overflow-hidden bg-base-200 text-base-content font-sans"
   >
-    <!-- 3D Simulation Area -->
-    <div class="flex relative h-full" ref="canvasContainer">
-      <canvas
-        ref="canvasRef"
-        class="block w-full h-full outline-none"
-        :style="{ width: SimRatio * totalWidth + 'px' }"
-      ></canvas>
+    <!-- Left: 3D Simulation Canvas -->
+    <div
+      ref="canvasContainer"
+      class="relative flex-grow h-full min-w-[300px] overflow-hidden bg-sky-200"
+    >
+      <canvas ref="canvasRef" class="block h-full w-full outline-none"></canvas>
+
+      <!-- Loading Indicator -->
+      <div
+        v-if="isLoadingAssets"
+        class="absolute inset-0 z-20 flex items-center justify-center bg-base-100/70 backdrop-blur-sm"
+      >
+        <div
+          class="flex items-center gap-3 rounded-xl bg-base-100 px-5 py-3 shadow-lg border border-base-300"
+        >
+          <span class="loading loading-spinner loading-md text-primary"></span>
+          <span class="font-medium text-sm">Loading low-poly 3D assets...</span>
+        </div>
+      </div>
+
+      <!-- Asset Fallback Banner -->
+      <div
+        v-if="assetLoadError"
+        class="absolute bottom-4 left-4 z-10 alert alert-warning py-2 px-3 text-xs max-w-sm shadow"
+      >
+        <Icon name="lucide:alert-triangle" class="h-4 w-4 shrink-0" />
+        <span>Some 3D models failed to load; using fallback geometry.</span>
+      </div>
 
       <!-- Overlay Info (Top Left) -->
       <div
-        class="absolute top-4 left-4 bg-base-100/80 backdrop-blur p-3 rounded-lg shadow-lg pointer-events-none z-10 text-sm"
+        class="absolute top-4 left-4 pointer-events-none z-10 rounded-xl bg-slate-900/75 text-white backdrop-blur-sm px-4 py-3 font-mono text-xs sm:text-sm shadow-lg border border-white/10 space-y-0.5"
       >
-        <h2 class="font-bold text-primary mb-1">Physics Simulation</h2>
-        <p>
-          Status: <span :class="statusColor">{{ simulationStatus }}</span>
-        </p>
-        <p>Time: {{ currentTime.toFixed(2) }} s</p>
-        <p>Distance from Start: {{ currentDistance.toFixed(2) }} m</p>
+        <div class="font-bold text-sky-300 tracking-wide mb-1">
+          Inclined Plane Simulation
+        </div>
+        <div>
+          Status:
+          <span :class="overlayStatusColor" class="font-semibold">{{
+            simulationStatus
+          }}</span>
+        </div>
+        <div>Time: {{ currentTime.toFixed(2) }} s</div>
+        <div>Distance: {{ currentDistance.toFixed(2) }} m</div>
+        <div>Speed: {{ liveData.v }} m/s</div>
+        <div class="text-amber-300">
+          Critical Angle: {{ criticalAngleDeg.toFixed(1) }}° (arctan μ)
+        </div>
       </div>
 
-      <!-- Help Button (Top Right) -->
-      <button
-        @click="showHelpModal = true"
-        class="absolute top-4 right-4 btn btn-circle btn-ghost btn-md z-10 text-primary-focus bg-base-100/50 backdrop-blur hover:bg-base-200 transition-all"
-        title="Physics Explanation"
+      <!-- Force Vector Legend (Bottom Right) -->
+      <div
+        v-if="showForceVectors"
+        class="absolute bottom-4 right-4 pointer-events-none z-10 rounded-xl bg-slate-900/70 text-white backdrop-blur-sm px-3 py-2 text-[11px] font-mono shadow border border-white/10 flex flex-wrap gap-x-3 gap-y-1"
       >
-        <Icon name="heroicons:question-mark-circle" class="text-3xl" />
-      </button>
+        <span class="flex items-center gap-1">
+          <span class="inline-block w-2.5 h-2.5 rounded-full bg-red-500"></span>
+          mg (Gravity)
+        </span>
+        <span class="flex items-center gap-1">
+          <span
+            class="inline-block w-2.5 h-2.5 rounded-full bg-emerald-400"
+          ></span>
+          N (Normal)
+        </span>
+        <span class="flex items-center gap-1">
+          <span
+            class="inline-block w-2.5 h-2.5 rounded-full bg-sky-400"
+          ></span>
+          F∥ (Parallel)
+        </span>
+        <span class="flex items-center gap-1">
+          <span
+            class="inline-block w-2.5 h-2.5 rounded-full bg-amber-400"
+          ></span>
+          f (Friction)
+        </span>
+      </div>
+
+      <!-- Top Right Actions -->
+      <div class="absolute top-4 right-4 z-10 flex items-center gap-2">
+        <button
+          @click="showForceVectors = !showForceVectors"
+          class="btn btn-sm rounded-full shadow backdrop-blur transition-all pointer-events-auto border"
+          :class="
+            showForceVectors
+              ? 'btn-primary border-primary'
+              : 'bg-base-100/80 border-base-300 hover:bg-base-200'
+          "
+          title="Toggle Force Vectors"
+        >
+          <Icon name="lucide:move-up-right" class="h-4 w-4" />
+          <span class="hidden sm:inline">Forces</span>
+        </button>
+        <button
+          @click="showHelpModal = true"
+          class="btn btn-circle btn-ghost btn-md text-primary-focus bg-base-100/75 backdrop-blur hover:bg-base-200 shadow transition-all pointer-events-auto"
+          title="Physics Explanation"
+        >
+          <Icon name="heroicons:question-mark-circle" class="text-3xl" />
+        </button>
+      </div>
 
       <!-- Physics Help Modal -->
       <dialog class="modal" :class="{ 'modal-open': showHelpModal }">
-        <div class="modal-box max-w-2xl bg-base-100 border border-base-300">
+        <div
+          class="modal-box max-w-2xl bg-base-100 border border-base-300 text-base-content"
+        >
           <h3 class="font-bold text-2xl mb-4 flex items-center gap-2">
-            <NuxtIcon name="heroicons:academic-cap" class="text-primary" />
+            <Icon name="heroicons:academic-cap" class="text-primary text-3xl" />
             Physics Concepts: Inclined Plane
           </h3>
 
-          <div class="space-y-4 text-sm leading-relaxed">
+          <div
+            class="space-y-4 text-sm leading-relaxed overflow-y-auto max-h-[70vh] pr-2"
+          >
             <section>
-              <h4 class="font-bold text-lg text-secondary">1. Dynamic Forces</h4>
+              <h4 class="font-bold text-lg text-secondary">
+                1. Force Decomposition
+              </h4>
               <p>
-                When an object is on an inclined plane, gravity is decomposed into two components:
+                When a crate rests on an inclined plane at angle
+                <MathLatex formula="\theta" />, its weight
+                <MathLatex formula="W = m g" /> decomposes into two components:
               </p>
               <ul class="list-disc ml-6 mt-2 space-y-1">
-                <li><strong>Parallel component (<MathLatex formula="F_x" />):</strong> <MathLatex formula="m \cdot g \cdot \sin(\theta)" :inline="false" /> - drives the motion down the slope.</li>
-                <li><strong>Perpendicular component (<MathLatex formula="F_y" />):</strong> <MathLatex formula="m \cdot g \cdot \cos(\theta)" :inline="false" /> - pushes against the surface.</li>
+                <li>
+                  <strong>Parallel component:</strong>
+                  <MathLatex formula="F_{\parallel} = m g \sin\theta" />
+                  — pulls the crate down the slope.
+                </li>
+                <li>
+                  <strong>Perpendicular component:</strong>
+                  <MathLatex formula="F_{\perp} = m g \cos\theta" />
+                  — balanced by the normal force
+                  <MathLatex formula="N = m g \cos\theta" />.
+                </li>
               </ul>
             </section>
 
             <section>
-              <h4 class="font-bold text-lg text-secondary">2. Friction and Acceleration</h4>
+              <h4 class="font-bold text-lg text-secondary">
+                2. Friction & Acceleration
+              </h4>
               <p>
-                The net acceleration ( a ) is determined by the balance between the parallel gravity component and the kinetic friction force (<MathLatex   formula="f_k = \mu \cdot N = \mu \cdot m \cdot g \cdot \cos(\theta)" inline="false" />):
+                The crate remains stationary when static friction balances
+                <MathLatex formula="F_{\parallel}" />, i.e. when
+                <MathLatex formula="\tan\theta \le \mu" /> (below the critical
+                angle <MathLatex formula="\theta_c = \arctan(\mu)" />). Once it
+                slides, kinetic friction
+                <MathLatex formula="f_k = \mu N = \mu m g \cos\theta" /> opposes
+                motion:
               </p>
-              <div class="bg-base-200 p-3 rounded-lg font-mono text-center my-2 italic">
-                <MathLatex formula="a = g \cdot (\sin(\theta) - \mu \cdot \cos(\theta))" :inline="false" />
+              <div
+                class="bg-base-200 p-3 rounded-lg font-mono text-center my-2 italic"
+              >
+                <MathLatex
+                  formula="a = g(\sin\theta - \mu \cos\theta)"
+                  :inline="false"
+                />
               </div>
-              <p>
-                If <MathLatex formula="\tan(\theta) \le \mu" />, the static friction will prevent the object from sliding initially.
+              <p class="text-xs italic opacity-75">
+                Notice mass cancels out! Heavy and light crates slide at the
+                exact same acceleration for a given angle and friction
+                coefficient.
               </p>
             </section>
 
             <section>
-              <h4 class="font-bold text-lg text-secondary">3. Controls Guide</h4>
-              <ul class="list-disc ml-6 space-y-2">
-                <li><strong>Incline Angle:</strong> Increases the parallel force, leading to higher acceleration.</li>
-                <li><strong>Friction Coeff (<MathLatex formula="\mu" />):</strong> Higher values resist motion more strongly.</li>
-                <li><strong>Mass:</strong> In a vacuum (without air resistance), mass cancels out in the acceleration formula, meaning objects of different weights fall at the same rate!</li>
+              <h4 class="font-bold text-lg text-secondary">
+                3. Energy Conservation & Loss
+              </h4>
+              <p>
+                Without friction (<MathLatex formula="\mu = 0" />), mechanical
+                energy stays constant:
+              </p>
+              <div
+                class="bg-base-200 p-3 rounded-lg font-mono text-center my-2 italic"
+              >
+                <MathLatex
+                  formula="E = K + U = \frac{1}{2}mv^2 + mgh"
+                  :inline="false"
+                />
+              </div>
+              <p>
+                With friction, mechanical energy decreases over distance
+                <MathLatex formula="d" /> by the work done against friction
+                <MathLatex formula="W_f = f_k \cdot d" />.
+              </p>
+            </section>
+
+            <section>
+              <h4 class="font-bold text-lg text-secondary">4. Controls Guide</h4>
+              <ul class="list-disc ml-6 space-y-1.5">
+                <li>
+                  <strong>Incline Angle (<MathLatex formula="\theta" />):</strong>
+                  Adjusts slope steepness; the support trestle and 3D protractor
+                  arc update dynamically.
+                </li>
+                <li>
+                  <strong>Friction Coeff (<MathLatex formula="\mu" />):</strong>
+                  Controls surface friction between the timber crate and deck.
+                </li>
+                <li>
+                  <strong>Crate Mass (m):</strong> Scales forces (<MathLatex
+                    formula="mg, N, f"
+                  />) and energies (<MathLatex formula="K, U" />), without
+                  changing acceleration.
+                </li>
+                <li>
+                  <strong>Gravity (g):</strong> Switch between Earth, Moon, Mars,
+                  or custom gravity to observe how slope motion scales.
+                </li>
+              </ul>
+            </section>
+
+            <section class="pt-2 border-t border-base-300">
+              <h4 class="font-bold text-sm text-secondary mb-1.5">
+                5. 3D Asset Credits (CC BY 4.0)
+              </h4>
+              <p class="text-xs opacity-80 mb-2">
+                Free low-poly <code>.glb</code> models from
+                <a
+                  href="https://polyfork.dev"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="link link-primary"
+                  >Polyfork</a
+                >
+                under CC BY 4.0:
+              </p>
+              <ul class="list-disc ml-5 text-xs space-y-0.5 opacity-80">
+                <li>
+                  <a
+                    href="https://polyfork.dev/asset/timber-crate-ba0739"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="link"
+                    >Timber Crate</a
+                  >
+                  by Polyfork (588 tris)
+                </li>
+                <li>
+                  <a
+                    href="https://polyfork.dev/asset/timber-eur-pallet-a1f655"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="link"
+                    >Timber EUR Pallet</a
+                  >
+                  by Polyfork (816 tris)
+                </li>
+                <li>
+                  <a
+                    href="https://polyfork.dev/asset/oak-barrel-b65311"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="link"
+                    >Oak Barrel</a
+                  >
+                  by Polyfork (666 tris)
+                </li>
+                <li>
+                  <a
+                    href="https://polyfork.dev/asset/traffic-cone-33e81e"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="link"
+                    >Traffic Cone</a
+                  >
+                  by Polyfork (200 tris)
+                </li>
+                <li>
+                  <a
+                    href="https://polyfork.dev/asset/guardrail-d3bd42"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="link"
+                    >Guardrail</a
+                  >
+                  by Polyfork (146 tris)
+                </li>
+                <li>
+                  <a
+                    href="https://polyfork.dev/asset/street-lamp-136745"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="link"
+                    >Street Lamp</a
+                  >
+                  by Polyfork (344 tris)
+                </li>
+                <li>
+                  <a
+                    href="https://polyfork.dev/asset/pine-tree-3ea075"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="link"
+                    >Pine Tree</a
+                  >
+                  by Polyfork (70 tris)
+                </li>
               </ul>
             </section>
           </div>
 
           <div class="modal-action mt-6">
-            <button class="btn btn-primary" @click="showHelpModal = false">Got it!</button>
+            <button class="btn btn-primary" @click="showHelpModal = false">
+              Got it!
+            </button>
           </div>
         </div>
         <form method="dialog" class="modal-backdrop">
@@ -84,20 +320,34 @@
       </dialog>
     </div>
 
-    <!-- Resizable Divider -->
+    <!-- Draggable Divider -->
     <div
-      class="w-2 bg-base-300 hover:bg-primary cursor-col-resize flex items-center justify-center transition-colors z-20 select-none"
+      class="w-2 bg-base-300 hover:bg-primary cursor-col-resize flex items-center justify-center transition-colors z-20 select-none shrink-0"
+      title="Drag to resize sidebar"
+      @mousedown="startResize"
     >
-      <div class="w-1 h-8 bg-base-content/20 rounded"></div>
+      <div class="w-1 h-8 bg-base-content/25 rounded"></div>
     </div>
 
-    <!-- Sidebar -->
+    <!-- Right: Sidebar (Fixed, User-Resizable) -->
     <div
-      class="flex flex-col h-full bg-base-100 border-l border-base-300 shadow-xl z-10 flex-shrink-0"
-      :style="{ width: sidebarRatio * totalWidth + 'px' }"
+      class="flex flex-col h-full bg-base-100 border-l border-base-300 shadow-xl z-10 shrink-0"
+      :style="{ width: sidebarWidth + 'px' }"
     >
-      <div class="p-4 border-b border-base-300 bg-base-200">
-        <h1 class="text-xl font-bold">Settings & Data</h1>
+      <div
+        class="p-4 border-b border-base-300 bg-base-200 flex items-center justify-between gap-2"
+      >
+        <h1 class="text-lg font-bold flex items-center gap-2 truncate">
+          <Icon name="lucide:sliders-horizontal" class="h-5 w-5 text-primary" />
+          Settings & Data
+        </h1>
+        <button
+          class="btn btn-ghost btn-xs"
+          title="Reset camera view"
+          @click="resetCameraView"
+        >
+          <Icon name="lucide:camera" class="h-4 w-4" />
+        </button>
       </div>
 
       <div class="flex-grow overflow-y-auto p-2 space-y-2">
@@ -106,66 +356,148 @@
           class="collapse collapse-arrow bg-base-100 border border-base-300 rounded-box"
         >
           <input type="checkbox" checked />
-          <div class="collapse-title text-lg font-medium">Control Panel</div>
-          <div class="collapse-content space-y-4">
-            <!-- Angle Slider -->
+          <div class="collapse-title text-base font-semibold">
+            Control Panel
+          </div>
+          <div class="collapse-content space-y-3.5">
+            <!-- Incline Angle -->
             <div class="form-control w-full">
-              <label class="label">
-                <span class="label-text">Incline Angle (deg)</span>
-                <span class="label-text-alt font-bold"
+              <label class="label py-1">
+                <span class="label-text text-sm">Incline Angle (θ)</span>
+                <span class="label-text-alt font-mono font-bold"
                   >{{ params.angle }}°</span
                 >
               </label>
               <input
                 type="range"
                 min="0"
-                max="80"
+                max="70"
                 step="1"
                 class="range range-primary range-sm"
                 v-model.number="params.angle"
-                @input="flagReset"
+                @input="onParamInput"
               />
             </div>
 
-            <!-- Friction Slider -->
+            <!-- Friction Coefficient -->
             <div class="form-control w-full">
-              <label class="label">
-                <span class="label-text">Friction Coeff (μ)</span>
-                <span class="label-text-alt font-bold">{{
+              <label class="label py-1">
+                <span class="label-text text-sm">Friction Coeff (μ)</span>
+                <span class="label-text-alt font-mono font-bold">{{
                   params.friction.toFixed(2)
                 }}</span>
               </label>
               <input
                 type="range"
-                min="0.0"
-                max="1.0"
-                step="0.05"
+                min="0"
+                max="1"
+                step="0.02"
                 class="range range-secondary range-sm"
                 v-model.number="params.friction"
-                @input="flagReset"
+                @input="onParamInput"
               />
             </div>
 
-            <!-- Mass Slider -->
+            <!-- Mass -->
             <div class="form-control w-full">
-              <label class="label">
-                <span class="label-text">Ball Mass (kg)</span>
-                <span class="label-text-alt font-bold"
-                  >{{ params.mass }} kg</span
+              <label class="label py-1">
+                <span class="label-text text-sm">Crate Mass (m)</span>
+                <span class="label-text-alt font-mono font-bold"
+                  >{{ params.mass.toFixed(1) }} kg</span
                 >
               </label>
               <input
                 type="range"
-                min="0.1"
-                max="10"
-                step="0.1"
+                min="0.5"
+                max="20"
+                step="0.5"
                 class="range range-accent range-sm"
                 v-model.number="params.mass"
-                @input="flagReset"
+                @input="onParamInput"
               />
             </div>
 
-            <div class="divider my-2"></div>
+            <!-- Gravity -->
+            <div class="form-control w-full">
+              <label class="label py-1">
+                <span class="label-text text-sm">Gravity (g)</span>
+                <span class="label-text-alt font-mono font-bold"
+                  >{{ params.gravity.toFixed(2) }} m/s²</span
+                >
+              </label>
+              <input
+                type="range"
+                min="1"
+                max="25"
+                step="0.1"
+                class="range range-info range-sm"
+                v-model.number="params.gravity"
+                @input="onParamInput"
+              />
+              <div class="flex gap-1 mt-1.5">
+                <button
+                  class="btn btn-xs flex-1"
+                  :class="
+                    Math.abs(params.gravity - 9.81) < 0.05
+                      ? 'btn-info'
+                      : 'btn-outline'
+                  "
+                  @click="setGravity(9.81)"
+                >
+                  Earth
+                </button>
+                <button
+                  class="btn btn-xs flex-1"
+                  :class="
+                    Math.abs(params.gravity - 3.72) < 0.05
+                      ? 'btn-info'
+                      : 'btn-outline'
+                  "
+                  @click="setGravity(3.72)"
+                >
+                  Mars
+                </button>
+                <button
+                  class="btn btn-xs flex-1"
+                  :class="
+                    Math.abs(params.gravity - 1.62) < 0.05
+                      ? 'btn-info'
+                      : 'btn-outline'
+                  "
+                  @click="setGravity(1.62)"
+                >
+                  Moon
+                </button>
+              </div>
+            </div>
+
+            <!-- Equilibrium Hint -->
+            <div
+              class="rounded-lg px-3 py-2 text-xs flex items-center gap-2"
+              :class="
+                willSlide
+                  ? 'bg-success/10 text-success border border-success/30'
+                  : 'bg-warning/10 text-warning border border-warning/30'
+              "
+            >
+              <Icon
+                :name="
+                  willSlide
+                    ? 'lucide:trending-down'
+                    : 'lucide:shield-alert'
+                "
+                class="h-4 w-4 shrink-0"
+              />
+              <span v-if="willSlide">
+                Will slide: a = {{ theoreticalAccel.toFixed(2) }} m/s²
+              </span>
+              <span v-else>
+                Static hold: tan({{ params.angle }}°) ≤
+                {{ params.friction.toFixed(2) }}
+              </span>
+            </div>
+
+            <div class="divider my-1"></div>
 
             <!-- Action Buttons -->
             <div class="flex flex-col gap-2">
@@ -173,11 +505,13 @@
                 <button
                   class="btn btn-success btn-sm"
                   @click="startSimulation"
-                  :disabled="isRunning"
+                  :disabled="isRunning && !needsReset"
                 >
+                  <Icon name="lucide:play" class="h-4 w-4" />
                   Start
                 </button>
                 <button class="btn btn-error btn-sm" @click="resetSimulation">
+                  <Icon name="lucide:rotate-ccw" class="h-4 w-4" />
                   Restart
                 </button>
               </div>
@@ -186,98 +520,135 @@
                 @click="togglePause"
                 :disabled="!isRunning"
               >
+                <Icon
+                  :name="isPaused ? 'lucide:play' : 'lucide:pause'"
+                  class="h-4 w-4"
+                />
                 {{ isPaused ? "Resume" : "Pause" }}
               </button>
             </div>
           </div>
         </div>
 
-        <!-- PANEL 2: Live Data Panel -->
+        <!-- PANEL 2: Chart Panel (Live Real-Time) -->
         <div
           class="collapse collapse-arrow bg-base-100 border border-base-300 rounded-box"
         >
-          <input type="checkbox" />
-          <div class="collapse-title text-lg font-medium">Live Data</div>
+          <input type="checkbox" checked />
+          <div class="collapse-title text-base font-semibold">
+            Analysis Charts
+          </div>
+          <div class="collapse-content">
+            <div class="form-control w-full mb-2">
+              <label class="label py-1">
+                <span class="label-text text-sm">Plot Variable</span>
+              </label>
+              <select
+                class="select select-bordered select-sm w-full"
+                v-model="chartConfig.variable"
+              >
+                <option value="distance">Distance vs Time (m vs s)</option>
+                <option value="velocity">Speed vs Time (m/s vs s)</option>
+                <option value="acceleration">
+                  Acceleration vs Time (m/s² vs s)
+                </option>
+                <option value="height">Height vs Time (m vs s)</option>
+                <option value="energy">
+                  Energy K / U / E vs Time (J vs s)
+                </option>
+              </select>
+            </div>
+
+            <div class="w-full h-52 bg-white rounded-lg p-1.5 mb-2 border border-base-300">
+              <canvas ref="chartCanvas"></canvas>
+            </div>
+
+            <button
+              class="btn btn-secondary btn-xs w-full"
+              @click="exportChartCSV"
+              :disabled="!hasPlottedChart"
+            >
+              <Icon name="lucide:download" class="h-3.5 w-3.5" />
+              Export Chart Data (CSV)
+            </button>
+          </div>
+        </div>
+
+        <!-- PANEL 3: Live Data Panel -->
+        <div
+          class="collapse collapse-arrow bg-base-100 border border-base-300 rounded-box"
+        >
+          <input type="checkbox" checked />
+          <div class="collapse-title text-base font-semibold">Live Data</div>
           <div class="collapse-content">
             <div class="overflow-x-auto">
               <table class="table table-xs w-full">
                 <tbody>
                   <tr>
-                    <td class="font-bold">Time (s)</td>
-                    <td class="font-mono text-right">{{ liveData.t }}</td>
+                    <td class="font-semibold">Time (t)</td>
+                    <td class="font-mono text-right">{{ liveData.t }} s</td>
                   </tr>
                   <tr>
-                    <td class="font-bold">Dist. Traveled (m)</td>
-                    <td class="font-mono text-right">{{ liveData.d }}</td>
+                    <td class="font-semibold">Distance (d)</td>
+                    <td class="font-mono text-right">{{ liveData.d }} m</td>
                   </tr>
                   <tr>
-                    <td class="font-bold">Pos X</td>
-                    <td class="font-mono text-right">{{ liveData.x }}</td>
+                    <td class="font-semibold">Height (h)</td>
+                    <td class="font-mono text-right">{{ liveData.h }} m</td>
                   </tr>
                   <tr>
-                    <td class="font-bold">Pos Y</td>
-                    <td class="font-mono text-right">{{ liveData.y }}</td>
+                    <td class="font-semibold">Speed (v)</td>
+                    <td class="font-mono text-right">{{ liveData.v }} m/s</td>
                   </tr>
                   <tr>
-                    <td class="font-bold">Vel Mag (m/s)</td>
-                    <td class="font-mono text-right">{{ liveData.v }}</td>
+                    <td class="font-semibold">Acceleration (a)</td>
+                    <td class="font-mono text-right">{{ liveData.a }} m/s²</td>
                   </tr>
                   <tr>
-                    <td class="font-bold">Accel (m/s²)</td>
-                    <td class="font-mono text-right">{{ liveData.a }}</td>
+                    <td class="font-semibold">Parallel Force (F∥)</td>
+                    <td class="font-mono text-right">
+                      {{ liveData.fParallel }} N
+                    </td>
+                  </tr>
+                  <tr>
+                    <td class="font-semibold">Normal Force (N)</td>
+                    <td class="font-mono text-right">
+                      {{ liveData.fNormal }} N
+                    </td>
+                  </tr>
+                  <tr>
+                    <td class="font-semibold">Friction Force (f)</td>
+                    <td class="font-mono text-right">
+                      {{ liveData.fFriction }} N
+                    </td>
+                  </tr>
+                  <tr>
+                    <td class="font-semibold">Kinetic Energy (K)</td>
+                    <td class="font-mono text-right">{{ liveData.ke }} J</td>
+                  </tr>
+                  <tr>
+                    <td class="font-semibold">Potential Energy (U)</td>
+                    <td class="font-mono text-right">{{ liveData.pe }} J</td>
+                  </tr>
+                  <tr>
+                    <td class="font-semibold">Mechanical Energy (E)</td>
+                    <td class="font-mono text-right">{{ liveData.eTot }} J</td>
+                  </tr>
+                  <tr>
+                    <td class="font-semibold">Friction Loss (Wf)</td>
+                    <td class="font-mono text-right">{{ liveData.wLoss }} J</td>
                   </tr>
                 </tbody>
               </table>
             </div>
             <button
-              class="btn btn-outline btn-sm w-full mt-4"
-              @click="exportCSV"
+              class="btn btn-outline btn-sm w-full mt-3"
+              @click="exportLogsToCSV"
+              :disabled="logs.length === 0"
             >
-              Export Log (CSV)
+              <Icon name="lucide:download" class="h-4 w-4" />
+              Export Simulation Data (CSV)
             </button>
-          </div>
-        </div>
-
-        <!-- PANEL 3: Chart Panel -->
-        <div
-          class="collapse collapse-arrow bg-base-100 border border-base-300 rounded-box"
-        >
-          <input type="checkbox" checked />
-          <div class="collapse-title text-lg font-medium">Analysis Charts</div>
-          <div class="collapse-content">
-            <div class="form-control w-full max-w-xs mb-2">
-              <label class="label">
-                <span class="label-text">Plot Variable</span>
-              </label>
-              <select
-                class="select select-bordered select-sm"
-                v-model="chartConfig.variable"
-              >
-                <option value="distance">Distance vs Time</option>
-                <option value="velocity">Velocity vs Time</option>
-                <option value="acceleration">Acceleration vs Time</option>
-                <option value="height">Height (Y) vs Time</option>
-              </select>
-            </div>
-
-            <div class="w-full h-48 bg-white rounded p-1 mb-2">
-              <canvas ref="chartCanvas"></canvas>
-            </div>
-
-            <div class="flex gap-2">
-              <button
-                class="btn btn-primary btn-xs flex-1"
-                @click="updateChart"
-              >
-                Plot Chart
-              </button>
-              <button
-                class="btn btn-secondary btn-xs flex-1"
-                @click="exportChartCSV"
-              >
-                Export Data
-              </button>
-            </div>
           </div>
         </div>
       </div>
@@ -286,437 +657,1281 @@
 </template>
 
 <script setup lang="ts">
-import { ref, reactive, onMounted, onUnmounted, watch, computed } from "vue";
+import {
+  ref,
+  reactive,
+  computed,
+  onMounted,
+  onBeforeUnmount,
+  watch,
+} from "vue";
 import * as THREE from "three";
-import { OrbitControls } from "three/examples/jsm/controls/OrbitControls";
+import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import * as CANNON from "cannon-es";
 import Chart from "chart.js/auto";
+import {
+  usePolyforkModel,
+  type NormalizedPolyforkModel,
+} from "~/composables/usePolyforkModel";
 
 // --- Types ---
+type ChartVariable =
+  | "distance"
+  | "velocity"
+  | "acceleration"
+  | "height"
+  | "energy";
+
 interface SimulationLog {
   t: number;
+  distance: number;
+  height: number;
   x: number;
   y: number;
-  z: number;
+  speed: number;
   vx: number;
   vy: number;
-  vz: number;
-  ax: number;
-  ay: number;
-  az: number;
-  distance: number;
+  acceleration: number;
+  fParallel: number;
+  fNormal: number;
+  fFriction: number;
+  ke: number;
+  pe: number;
+  eTotal: number;
+  wLoss: number;
 }
 
+// --- Constants ---
+const RAMP_LENGTH = 20;
+const RAMP_WIDTH = 4.2;
+const RAMP_THICKNESS = 0.36;
+const START_MARGIN = 1.4;
+const CRATE_TARGET_HEIGHT = 1.15;
+const FIXED_TIME_STEP = 1 / 60;
+const MIN_SIDEBAR_WIDTH = 260;
+const MAX_SIDEBAR_WIDTH = 600;
+const MIN_CANVAS_WIDTH = 300;
+const RESIZER_WIDTH = 8;
+
+const { loadPolyforkModel, createFallbackModel } = usePolyforkModel();
+
 // --- UI State ---
-const SimRatio = ref(0.7);
-const sidebarRatio = ref(0.3);
 const canvasContainer = ref<HTMLElement | null>(null);
 const canvasRef = ref<HTMLCanvasElement | null>(null);
 const chartCanvas = ref<HTMLCanvasElement | null>(null);
-const isResizing = ref(false);
+const sidebarWidth = ref(340);
+let isResizing = false;
+
+const isLoadingAssets = ref(true);
+const assetLoadError = ref(false);
+const showHelpModal = ref(false);
+const showForceVectors = ref(true);
+const hasPlottedChart = ref(false);
 
 // --- Simulation State ---
 const isRunning = ref(false);
 const isPaused = ref(false);
 const needsReset = ref(false);
+const hasFinished = ref(false);
 const currentTime = ref(0);
 const currentDistance = ref(0);
 const logs = ref<SimulationLog[]>([]);
-const showHelpModal = ref(false);
 
 const params = reactive({
   angle: 30,
   friction: 0.2,
-  mass: 1.0,
-  gravity: -9.81,
+  mass: 5.0,
+  gravity: 9.81,
 });
 
 const liveData = reactive({
   t: "0.00",
   d: "0.00",
-  x: "0.00",
-  y: "0.00",
+  h: "0.00",
   v: "0.00",
   a: "0.00",
+  fParallel: "0.00",
+  fNormal: "0.00",
+  fFriction: "0.00",
+  ke: "0.00",
+  pe: "0.00",
+  eTot: "0.00",
+  wLoss: "0.00",
 });
 
-const chartConfig = reactive({
+const chartConfig = reactive<{ variable: ChartVariable }>({
   variable: "distance",
 });
 
+const angleRad = computed(() => (params.angle * Math.PI) / 180);
+const criticalAngleDeg = computed(
+  () => (Math.atan(params.friction) * 180) / Math.PI
+);
+const theoreticalAccel = computed(() => {
+  const net =
+    params.gravity *
+    (Math.sin(angleRad.value) - params.friction * Math.cos(angleRad.value));
+  return Math.max(0, net);
+});
+const willSlide = computed(
+  () =>
+    params.angle > 0 &&
+    Math.tan(angleRad.value) > params.friction + 1e-6 &&
+    theoreticalAccel.value > 0
+);
+
 const simulationStatus = computed(() => {
   if (needsReset.value) return "Changed (Restart Needed)";
+  if (hasFinished.value) return "Finished";
   if (isPaused.value) return "Paused";
-  if (isRunning.value) return "Running";
+  if (isRunning.value) return willSlide.value ? "Sliding" : "Static (Held)";
   return "Ready";
 });
 
-const statusColor = computed(() => {
-  if (needsReset.value) return "text-warning";
-  if (isPaused.value) return "text-info";
-  if (isRunning.value) return "text-success";
-  return "text-base-content";
+const overlayStatusColor = computed(() => {
+  if (needsReset.value) return "text-amber-300";
+  if (hasFinished.value) return "text-emerald-300";
+  if (isPaused.value) return "text-sky-300";
+  if (isRunning.value)
+    return willSlide.value ? "text-emerald-300" : "text-amber-300";
+  return "text-slate-200";
 });
 
-// --- Physics & 3D Objects ---
+// --- Three.js & Cannon-es References ---
 let scene: THREE.Scene;
 let camera: THREE.PerspectiveCamera;
 let renderer: THREE.WebGLRenderer;
 let controls: OrbitControls;
 let world: CANNON.World;
 
-// Meshes
-let rampMesh: THREE.Mesh;
-let ballMesh: THREE.Mesh;
-let originMarker: THREE.Mesh;
-
-// Bodies
+let rampGroup: THREE.Group;
 let rampBody: CANNON.Body;
-let ballBody: CANNON.Body;
-let groundMaterial: CANNON.Material;
-let ballMaterial: CANNON.Material;
+let crateGroup: THREE.Group;
+let crateVisualPivot: THREE.Object3D | null = null;
+let crateBody: CANNON.Body;
+let crateHalfExtents = new CANNON.Vec3(0.6, 0.575, 0.6);
+
+let rampMaterial: CANNON.Material;
+let crateMaterial: CANNON.Material;
 let contactMaterial: CANNON.ContactMaterial;
 
-// Logic Constants
-const RAMP_LENGTH = 20;
-const RAMP_WIDTH = 4;
-const BALL_RADIUS = 0.5;
+let trestleGroup: THREE.Group;
+let protractorGroup: THREE.Group;
+let angleLabelSprite: THREE.Sprite | null = null;
+let angleLabelTexture: THREE.CanvasTexture | null = null;
+
+// Force Vector Arrows
+let arrowsGroup: THREE.Group;
+let arrowGravity: THREE.ArrowHelper;
+let arrowNormal: THREE.ArrowHelper;
+let arrowParallel: THREE.ArrowHelper;
+let arrowFriction: THREE.ArrowHelper;
+
+// Loaded Polyfork models to dispose on unmount
+const loadedModels: NormalizedPolyforkModel[] = [];
+const envGroup = new THREE.Group();
 
 // Simulation Loop Variables
-let animationFrameId: number;
-const timeStep = 1 / 60;
-let initialPosVec = new CANNON.Vec3();
+let animationFrameId = 0;
 let chartInstance: Chart | null = null;
+let initialPosVec = new CANNON.Vec3();
+let initialHeight = 0;
+let initialTotalEnergy = 0;
+let maxSlideDistance = RAMP_LENGTH - START_MARGIN - 0.6;
+let prevSpeed = 0;
+let smoothedAccel = 0;
+let plottedVariable: ChartVariable = "distance";
+let chartFrameCounter = 0;
+const CHART_UPDATE_INTERVAL = 4; // Redraw live chart every 4 physics frames (~15 Hz)
 
-// --- Initialization ---
-
-onMounted(() => {
-  if (process.client) {
-    initThree();
-    initPhysics();
-    initChart();
-    renderLoop();
-    window.addEventListener("resize", handleResize);
-    document.addEventListener("mousemove", handleMouseMove);
-    document.addEventListener("mouseup", handleMouseUp);
+// --- Watchers ---
+watch(showForceVectors, (visible) => {
+  if (arrowsGroup) {
+    arrowsGroup.visible = visible;
   }
 });
 
-onUnmounted(() => {
-  if (process.client) {
-    cancelAnimationFrame(animationFrameId);
-    window.removeEventListener("resize", handleResize);
-    document.removeEventListener("mousemove", handleMouseMove);
-    document.removeEventListener("mouseup", handleMouseUp);
-    if (chartInstance) chartInstance.destroy();
+watch(
+  () => chartConfig.variable,
+  () => {
+    if (logs.value.length > 0) {
+      updateChart();
+    }
   }
+);
+
+// --- Lifecycle ---
+onMounted(async () => {
+  if (!import.meta.client) return;
+
+  initThree();
+  initOrbitControls();
+  initPhysics();
+  initChart();
+  window.addEventListener("resize", handleResize);
+  document.addEventListener("mousemove", handleMouseMove);
+  document.addEventListener("mouseup", handleMouseUp);
+  handleResize();
+
+  renderLoop();
+
+  await loadPolyforkAssets();
+  alignObjects();
+  updateForceDisplay(0);
+  updateStaticReadout();
 });
 
-function flagReset() {
-  if (isRunning.value && !needsReset.value) {
-    needsReset.value = true;
-  } else if (!isRunning.value) {
-    resetSimulation();
+onBeforeUnmount(() => {
+  if (!import.meta.client) return;
+
+  cancelAnimationFrame(animationFrameId);
+  window.removeEventListener("resize", handleResize);
+  document.removeEventListener("mousemove", handleMouseMove);
+  document.removeEventListener("mouseup", handleMouseUp);
+
+  if (chartInstance) {
+    chartInstance.destroy();
+    chartInstance = null;
   }
+
+  for (const model of loadedModels) {
+    model.dispose();
+  }
+  loadedModels.length = 0;
+
+  if (angleLabelTexture) {
+    angleLabelTexture.dispose();
+    angleLabelTexture = null;
+  }
+
+  if (scene) {
+    scene.traverse((obj) => {
+      if (obj instanceof THREE.Mesh) {
+        obj.geometry?.dispose();
+        const mats = Array.isArray(obj.material)
+          ? obj.material
+          : [obj.material];
+        for (const m of mats) {
+          if (!m) continue;
+          if ("map" in m && m.map instanceof THREE.Texture) {
+            m.map.dispose();
+          }
+          m.dispose();
+        }
+      }
+      if (obj instanceof THREE.Sprite) {
+        obj.material?.map?.dispose();
+        obj.material?.dispose();
+      }
+    });
+  }
+
+  controls?.dispose();
+  renderer?.dispose();
+});
+
+// --- Helper Textures ---
+function createDeckTexture(): THREE.CanvasTexture {
+  const canvas = document.createElement("canvas");
+  canvas.width = 1024;
+  canvas.height = 256;
+  const ctx = canvas.getContext("2d")!;
+
+  // Base industrial wood-slate deck
+  ctx.fillStyle = "#525e70";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  // Subtle plank lines
+  ctx.strokeStyle = "rgba(255,255,255,0.08)";
+  ctx.lineWidth = 2;
+  for (let y = 0; y < canvas.height; y += 32) {
+    ctx.beginPath();
+    ctx.moveTo(0, y);
+    ctx.lineTo(canvas.width, y);
+    ctx.stroke();
+  }
+
+  // Yellow safety stripes along top & bottom edges
+  ctx.fillStyle = "#eab308";
+  ctx.fillRect(0, 0, canvas.width, 14);
+  ctx.fillRect(0, canvas.height - 14, canvas.width, 14);
+
+  // Distance tick marks (0 to 20 m; left = top/start, right = bottom/0m)
+  ctx.fillStyle = "#f8fafc";
+  ctx.font = "bold 24px monospace";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  for (let m = 0; m <= RAMP_LENGTH; m += 2) {
+    const x = ((RAMP_LENGTH - m) / RAMP_LENGTH) * canvas.width;
+    ctx.fillStyle = m === 0 ? "#22c55e" : "rgba(248,250,252,0.75)";
+    const tickW = m % 4 === 0 ? 5 : 3;
+    const tickH = m % 4 === 0 ? 44 : 24;
+    ctx.fillRect(x - tickW / 2, 16, tickW, tickH);
+    ctx.fillRect(x - tickW / 2, canvas.height - 16 - tickH, tickW, tickH);
+    if (m % 4 === 0 && m > 0 && m < RAMP_LENGTH) {
+      ctx.fillStyle = "rgba(248,250,252,0.9)";
+      ctx.fillText(`${m}m`, x, canvas.height / 2);
+    }
+  }
+
+  // Checkered finish strip at right edge (bottom of ramp)
+  const sq = 16;
+  const finishX = canvas.width - 32;
+  for (let row = 0; row < canvas.height / sq; row++) {
+    for (let col = 0; col < 2; col++) {
+      ctx.fillStyle = (row + col) % 2 === 0 ? "#ffffff" : "#111827";
+      ctx.fillRect(finishX + col * sq, row * sq, sq, sq);
+    }
+  }
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 4;
+  return tex;
+}
+
+function createAngleSpriteTexture(angleDeg: number): THREE.CanvasTexture {
+  const canvas = document.createElement("canvas");
+  canvas.width = 192;
+  canvas.height = 96;
+  const ctx = canvas.getContext("2d")!;
+
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  ctx.fillStyle = "rgba(15, 23, 42, 0.85)";
+  ctx.beginPath();
+  ctx.roundRect(12, 14, 168, 68, 16);
+  ctx.fill();
+  ctx.strokeStyle = "#f59e0b";
+  ctx.lineWidth = 4;
+  ctx.stroke();
+
+  ctx.fillStyle = "#fde68a";
+  ctx.font = "bold 36px monospace";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText(`θ=${angleDeg}°`, canvas.width / 2, canvas.height / 2 + 2);
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
 }
 
 // --- Three.js Setup ---
 function initThree() {
   if (!canvasRef.value || !canvasContainer.value) return;
 
-  const { clientWidth, clientHeight } = canvasContainer.value;
+  const width = canvasContainer.value.clientWidth || 800;
+  const height = canvasContainer.value.clientHeight || 600;
 
-  // Scene
+  // Scene & Daylight Sky
   scene = new THREE.Scene();
-  scene.background = new THREE.Color(0xeef2ff); // slightly lighter blue-gray
-  scene.fog = new THREE.Fog(0xeef2ff, 20, 100);
+  scene.background = new THREE.Color(0xbfe0f7);
+  scene.fog = new THREE.Fog(0xbfe0f7, 45, 130);
 
   // Camera
-  camera = new THREE.PerspectiveCamera(
-    45,
-    clientWidth / clientHeight,
-    0.1,
-    1000
-  );
-  // Position camera to see the slope (Start X is negative, End is 0)
-  camera.position.set(0, 10, 30);
+  camera = new THREE.PerspectiveCamera(45, width / height, 0.1, 250);
+  camera.position.set(-4, 11, 26);
 
   // Renderer
   renderer = new THREE.WebGLRenderer({
     canvas: canvasRef.value,
     antialias: true,
   });
-  renderer.setSize(clientWidth, clientHeight);
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.setSize(width, height);
   renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.05;
 
-  // Controls
+  // Lighting
+  const hemiLight = new THREE.HemisphereLight(0xf0f9ff, 0x5c7a49, 0.9);
+  hemiLight.position.set(0, 40, 0);
+  scene.add(hemiLight);
+
+  const sunLight = new THREE.DirectionalLight(0xfff7e6, 1.8);
+  sunLight.position.set(14, 28, 18);
+  sunLight.castShadow = true;
+  sunLight.shadow.mapSize.set(2048, 2048);
+  sunLight.shadow.camera.near = 2;
+  sunLight.shadow.camera.far = 85;
+  sunLight.shadow.camera.left = -28;
+  sunLight.shadow.camera.right = 18;
+  sunLight.shadow.camera.top = 24;
+  sunLight.shadow.camera.bottom = -18;
+  sunLight.shadow.bias = -0.0005;
+  scene.add(sunLight);
+
+  // Ground Meadow
+  const grassGeo = new THREE.PlaneGeometry(180, 180);
+  const grassMat = new THREE.MeshStandardMaterial({
+    color: 0x74a35d,
+    roughness: 0.95,
+    metalness: 0.0,
+  });
+  const grassMesh = new THREE.Mesh(grassGeo, grassMat);
+  grassMesh.rotation.x = -Math.PI / 2;
+  grassMesh.position.y = -0.02;
+  grassMesh.receiveShadow = true;
+  scene.add(grassMesh);
+
+  // Concrete Test Pad
+  const padGeo = new THREE.BoxGeometry(36, 0.04, 14);
+  const padMat = new THREE.MeshStandardMaterial({
+    color: 0x9ca3af,
+    roughness: 0.88,
+    metalness: 0.05,
+  });
+  const padMesh = new THREE.Mesh(padGeo, padMat);
+  padMesh.position.set(-7, -0.02, 0);
+  padMesh.receiveShadow = true;
+  scene.add(padMesh);
+
+  // Anchor block at bottom edge (origin 0,0,0)
+  const anchorGeo = new THREE.BoxGeometry(1.1, 0.48, RAMP_WIDTH + 0.5);
+  const anchorMat = new THREE.MeshStandardMaterial({
+    color: 0x475569,
+    roughness: 0.8,
+    metalness: 0.15,
+  });
+  const anchorMesh = new THREE.Mesh(anchorGeo, anchorMat);
+  anchorMesh.position.set(0.35, -0.22, 0);
+  anchorMesh.receiveShadow = true;
+  anchorMesh.castShadow = true;
+  scene.add(anchorMesh);
+
+  // Ramp Group (synced with rampBody)
+  rampGroup = new THREE.Group();
+  const deckTex = createDeckTexture();
+  const deckSideMat = new THREE.MeshStandardMaterial({
+    color: 0x334155,
+    roughness: 0.65,
+    metalness: 0.35,
+  });
+  const deckTopMat = new THREE.MeshStandardMaterial({
+    map: deckTex,
+    roughness: 0.72,
+    metalness: 0.08,
+  });
+  const deckGeo = new THREE.BoxGeometry(
+    RAMP_LENGTH,
+    RAMP_THICKNESS,
+    RAMP_WIDTH
+  );
+  const deckMesh = new THREE.Mesh(deckGeo, [
+    deckSideMat,
+    deckSideMat,
+    deckTopMat, // +Y face
+    deckSideMat,
+    deckSideMat,
+    deckSideMat,
+  ]);
+  deckMesh.castShadow = true;
+  deckMesh.receiveShadow = true;
+  rampGroup.add(deckMesh);
+
+  // Low steel side curbs on ramp edges
+  const curbGeo = new THREE.BoxGeometry(RAMP_LENGTH, 0.14, 0.12);
+  const curbMat = new THREE.MeshStandardMaterial({
+    color: 0xf59e0b,
+    roughness: 0.45,
+    metalness: 0.5,
+  });
+  for (const side of [-1, 1]) {
+    const curb = new THREE.Mesh(curbGeo, curbMat);
+    curb.position.set(0, RAMP_THICKNESS / 2 + 0.06, side * (RAMP_WIDTH / 2 - 0.06));
+    curb.castShadow = true;
+    rampGroup.add(curb);
+  }
+  scene.add(rampGroup);
+
+  // Support trestle group (updated dynamically in alignObjects)
+  trestleGroup = new THREE.Group();
+  scene.add(trestleGroup);
+
+  // 3D Protractor arc group (updated dynamically in alignObjects)
+  protractorGroup = new THREE.Group();
+  scene.add(protractorGroup);
+
+  // Sliding Crate Group (synced with crateBody)
+  crateGroup = new THREE.Group();
+  const initialFallback = createFallbackModel(
+    crateHalfExtents.x * 2,
+    crateHalfExtents.y * 2,
+    crateHalfExtents.z * 2,
+    0xb45309,
+    true
+  );
+  loadedModels.push(initialFallback);
+  crateVisualPivot = initialFallback.object;
+  crateVisualPivot.position.y = -crateHalfExtents.y;
+  crateGroup.add(crateVisualPivot);
+  scene.add(crateGroup);
+
+  // Force Vector Arrows Group (positioned at crate center)
+  arrowsGroup = new THREE.Group();
+  arrowGravity = new THREE.ArrowHelper(
+    new THREE.Vector3(0, -1, 0),
+    new THREE.Vector3(),
+    2,
+    0xef4444,
+    0.45,
+    0.24
+  );
+  arrowNormal = new THREE.ArrowHelper(
+    new THREE.Vector3(0, 1, 0),
+    new THREE.Vector3(),
+    2,
+    0x10b981,
+    0.45,
+    0.24
+  );
+  arrowParallel = new THREE.ArrowHelper(
+    new THREE.Vector3(1, 0, 0),
+    new THREE.Vector3(),
+    1.5,
+    0x38bdf8,
+    0.4,
+    0.22
+  );
+  arrowFriction = new THREE.ArrowHelper(
+    new THREE.Vector3(-1, 0, 0),
+    new THREE.Vector3(),
+    1.2,
+    0xf59e0b,
+    0.4,
+    0.22
+  );
+  arrowsGroup.add(arrowGravity, arrowNormal, arrowParallel, arrowFriction);
+  arrowsGroup.visible = showForceVectors.value;
+  scene.add(arrowsGroup);
+
+  // Environment prop container
+  scene.add(envGroup);
+}
+
+function initOrbitControls() {
+  if (!camera || !renderer) return;
   controls = new OrbitControls(camera, renderer.domElement);
   controls.enableDamping = true;
-  controls.target.set(-10, 5, 0); // Look at middle of approx slope area
+  controls.dampingFactor = 0.08;
+  controls.maxPolarAngle = Math.PI / 2 - 0.03;
+  controls.minDistance = 6;
+  controls.maxDistance = 65;
+  controls.target.set(-7, 4, 0);
+  controls.update();
+}
 
-  // Lights
-  const ambientLight = new THREE.AmbientLight(0xffffff, 0.6);
-  scene.add(ambientLight);
+function resetCameraView() {
+  if (!camera || !controls) return;
+  const rad = angleRad.value;
+  const midX = (-RAMP_LENGTH * Math.cos(rad)) / 2;
+  const midY = (RAMP_LENGTH * Math.sin(rad)) / 2;
+  camera.position.set(midX + 6, Math.max(8, midY + 7), 25);
+  controls.target.set(midX, Math.max(2, midY), 0);
+  controls.update();
+}
 
-  const dirLight = new THREE.DirectionalLight(0xffffff, 0.8);
-  dirLight.position.set(10, 30, 20);
-  dirLight.castShadow = true;
-  dirLight.shadow.camera.top = 30;
-  dirLight.shadow.camera.bottom = -30;
-  dirLight.shadow.camera.left = -30;
-  dirLight.shadow.camera.right = 30;
-  scene.add(dirLight);
+// --- Load Local Polyfork GLB Assets ---
+async function loadPolyforkAssets() {
+  isLoadingAssets.value = true;
+  assetLoadError.value = false;
 
-  // Visuals
-  // 1. Grid (Ground plane representation)
-  const gridHelper = new THREE.GridHelper(60, 60, 0xaaaaaa, 0xdddddd);
-  scene.add(gridHelper);
+  const results = await Promise.allSettled([
+    loadPolyforkModel("/models/polyfork/timber-crate.glb", {
+      targetHeight: CRATE_TARGET_HEIGHT,
+      alignBottomToZero: true,
+    }),
+    loadPolyforkModel("/models/polyfork/timber-eur-pallet.glb", {
+      targetLength: 1.5,
+      alignBottomToZero: true,
+    }),
+    loadPolyforkModel("/models/polyfork/oak-barrel.glb", {
+      targetHeight: 1.05,
+      alignBottomToZero: true,
+    }),
+    loadPolyforkModel("/models/polyfork/traffic-cone.glb", {
+      targetHeight: 0.72,
+      alignBottomToZero: true,
+    }),
+    loadPolyforkModel("/models/polyfork/guardrail.glb", {
+      targetLength: 4.4,
+      alignBottomToZero: true,
+    }),
+    loadPolyforkModel("/models/polyfork/street-lamp.glb", {
+      targetHeight: 5.5,
+      alignBottomToZero: true,
+    }),
+    loadPolyforkModel("/models/polyfork/pine-tree.glb", {
+      targetHeight: 6.2,
+      alignBottomToZero: true,
+    }),
+  ]);
 
-  // 2. Origin Marker (Where the ramp ends)
-  const originGeo = new THREE.SphereGeometry(0.2, 16, 16);
-  const originMat = new THREE.MeshBasicMaterial({ color: 0x000000 });
-  originMarker = new THREE.Mesh(originGeo, originMat);
-  scene.add(originMarker); // At 0,0,0
+  const anyFailed = results.some((r) => r.status === "rejected");
+  if (anyFailed) {
+    assetLoadError.value = true;
+  }
 
-  // 3. Ramp Mesh
-  const rampGeo = new THREE.BoxGeometry(RAMP_LENGTH, 0.2, RAMP_WIDTH);
-  const rampMat = new THREE.MeshStandardMaterial({ color: 0x3b82f6 });
-  rampMesh = new THREE.Mesh(rampGeo, rampMat);
-  rampMesh.receiveShadow = true;
-  scene.add(rampMesh);
+  // 1. Timber Crate (hero sliding block)
+  const crateRes = results[0];
+  let crateModel: NormalizedPolyforkModel;
+  if (crateRes.status === "fulfilled") {
+    crateModel = crateRes.value;
+    loadedModels.push(crateModel);
+  } else {
+    crateModel = createFallbackModel(1.2, CRATE_TARGET_HEIGHT, 1.2, 0xb45309);
+    loadedModels.push(crateModel);
+  }
 
-  // 4. Ball Mesh
-  const ballGeo = new THREE.SphereGeometry(BALL_RADIUS, 32, 32);
-  const ballMatVis = new THREE.MeshStandardMaterial({ color: 0xff0000 });
-  ballMesh = new THREE.Mesh(ballGeo, ballMatVis);
-  ballMesh.castShadow = true;
-  scene.add(ballMesh);
+  // Replace fallback crate mesh and align cannon-es Box halfExtents
+  if (crateVisualPivot) {
+    crateGroup.remove(crateVisualPivot);
+  }
+  crateHalfExtents = crateModel.halfExtents.clone();
+  crateVisualPivot = crateModel.object;
+  crateVisualPivot.position.set(0, -crateHalfExtents.y, 0);
+  crateGroup.add(crateVisualPivot);
+
+  // Rebuild crateBody shape to match normalized GLB bounds exactly
+  crateBody.shapes = [];
+  crateBody.shapeOffsets = [];
+  crateBody.shapeOrientations = [];
+  crateBody.addShape(new CANNON.Box(crateHalfExtents));
+  crateBody.updateMassProperties();
+  crateBody.updateBoundingRadius();
+
+  // 2. Pallets near landing zone
+  const palletRes = results[1];
+  if (palletRes.status === "fulfilled") {
+    loadedModels.push(palletRes.value);
+    const palletPositions: Array<[number, number, number]> = [
+      [5.5, 4.2, 0.1],
+      [7.2, 4.2, -0.15],
+      [5.5, 4.2, 0.25], // stacked
+    ];
+    palletPositions.forEach(([x, z, rotY], idx) => {
+      const p = palletRes.value.object.clone();
+      p.position.set(x, idx === 2 ? palletRes.value.size.y : 0, z);
+      p.rotation.y = rotY;
+      envGroup.add(p);
+    });
+  }
+
+  // 3. Oak Barrels beside pallets
+  const barrelRes = results[2];
+  if (barrelRes.status === "fulfilled") {
+    loadedModels.push(barrelRes.value);
+    const barrelCoords: Array<[number, number, number]> = [
+      [4.0, 4.8, 0.2],
+      [4.7, 5.2, 1.4],
+      [-21.2, -4.6, 0.8],
+    ];
+    for (const [x, z, rotY] of barrelCoords) {
+      const b = barrelRes.value.object.clone();
+      b.position.set(x, 0, z);
+      b.rotation.y = rotY;
+      envGroup.add(b);
+    }
+  }
+
+  // 4. Traffic Cones framing test pad
+  const coneRes = results[3];
+  if (coneRes.status === "fulfilled") {
+    loadedModels.push(coneRes.value);
+    const coneCoords: Array<[number, number]> = [
+      [2.2, 3.3],
+      [2.2, -3.3],
+      [-4.0, 4.0],
+      [-10.0, 4.0],
+      [-16.0, 4.0],
+      [-22.0, 3.8],
+    ];
+    for (const [x, z] of coneCoords) {
+      const c = coneRes.value.object.clone();
+      c.position.set(x, 0, z);
+      envGroup.add(c);
+    }
+  }
+
+  // 5. Guardrails along the back edge of the concrete test pad
+  const railRes = results[4];
+  if (railRes.status === "fulfilled") {
+    loadedModels.push(railRes.value);
+    for (let x = -21; x <= 7; x += 4.6) {
+      const r = railRes.value.object.clone();
+      r.position.set(x, 0, -6.4);
+      envGroup.add(r);
+    }
+  }
+
+  // 6. Street Lamps behind guardrails
+  const lampRes = results[5];
+  if (lampRes.status === "fulfilled") {
+    loadedModels.push(lampRes.value);
+    for (const x of [-18, -6, 6]) {
+      const l = lampRes.value.object.clone();
+      l.position.set(x, 0, -8.2);
+      envGroup.add(l);
+    }
+  }
+
+  // 7. Pine Trees scattered across background meadow
+  const treeRes = results[6];
+  if (treeRes.status === "fulfilled") {
+    loadedModels.push(treeRes.value);
+    const treePlacements: Array<[number, number, number]> = [
+      [-29, -11, 1.15],
+      [-23, -15, 0.95],
+      [-15, -14, 1.25],
+      [-8, -17, 1.0],
+      [0, -14, 1.1],
+      [9, -13, 1.3],
+      [15, -10, 0.9],
+      [-29, 4, 1.0],
+      [-26, 11, 1.2],
+      [14, 6, 1.05],
+    ];
+    for (const [x, z, scale] of treePlacements) {
+      const t = treeRes.value.object.clone();
+      t.position.set(x, 0, z);
+      t.scale.setScalar(scale);
+      t.rotation.y = ((x * 13 + z * 7) % 10) * 0.6;
+      envGroup.add(t);
+    }
+  }
+
+  isLoadingAssets.value = false;
 }
 
 // --- Physics Setup ---
 function initPhysics() {
   world = new CANNON.World();
-  world.gravity.set(0, params.gravity, 0);
-  world.broadphase = new CANNON.NaiveBroadphase();
-  (world.solver as CANNON.GSSolver).iterations = 10;
+  world.gravity.set(0, -params.gravity, 0);
+  world.broadphase = new CANNON.SAPBroadphase(world);
+  (world.solver as CANNON.GSSolver).iterations = 12;
 
-  // Materials
-  groundMaterial = new CANNON.Material("ground");
-  ballMaterial = new CANNON.Material("ball");
-
-  contactMaterial = new CANNON.ContactMaterial(groundMaterial, ballMaterial, {
-    friction: params.friction,
-    restitution: 0.1,
+  rampMaterial = new CANNON.Material("ramp");
+  crateMaterial = new CANNON.Material("crate");
+  // Set engine contact friction to 0 to avoid cannon-es Box-vs-Box 4-point
+  // GSSolver friction lockup; exact kinetic friction f_k = μmg cos(θ) is applied
+  // explicitly in stepSimulation().
+  contactMaterial = new CANNON.ContactMaterial(rampMaterial, crateMaterial, {
+    friction: 0,
+    restitution: 0.0,
+    contactEquationStiffness: 1e7,
+    contactEquationRelaxation: 3,
   });
   world.addContactMaterial(contactMaterial);
 
-  // Ramp Body (Static)
+  // Static Ramp Body
   const rampShape = new CANNON.Box(
-    new CANNON.Vec3(RAMP_LENGTH / 2, 0.1, RAMP_WIDTH / 2)
+    new CANNON.Vec3(RAMP_LENGTH / 2, RAMP_THICKNESS / 2, RAMP_WIDTH / 2)
   );
-  rampBody = new CANNON.Body({ mass: 0, material: groundMaterial });
+  rampBody = new CANNON.Body({ mass: 0, material: rampMaterial });
   rampBody.addShape(rampShape);
   world.addBody(rampBody);
 
-  // Ball Body (Dynamic)
-  const ballShape = new CANNON.Sphere(BALL_RADIUS);
-  ballBody = new CANNON.Body({ mass: params.mass, material: ballMaterial });
-  ballBody.addShape(ballShape);
-  ballBody.linearDamping = 0.0; // Minimal air resistance
-  ballBody.angularDamping = 0.01;
-  world.addBody(ballBody);
+  // Dynamic Sliding Crate Body (rotation locked so it cleanly slides)
+  crateBody = new CANNON.Body({
+    mass: params.mass,
+    material: crateMaterial,
+    linearDamping: 0,
+    angularDamping: 1,
+  });
+  crateBody.addShape(new CANNON.Box(crateHalfExtents));
+  crateBody.angularFactor.set(0, 0, 0);
+  world.addBody(crateBody);
 
   alignObjects();
 }
 
-// Aligns the ramp so the "End" (bottom edge) is at world (0,0,0)
-// And the ball starts at the "Top" (start edge).
-function alignObjects() {
-  // 1. Update Physics Constants
-  world.gravity.set(0, params.gravity, 0);
-  ballBody.mass = params.mass;
-  ballBody.updateMassProperties();
-  contactMaterial.friction = params.friction;
+function updateSupportTrestle(rad: number) {
+  // Clean previous trestle meshes
+  while (trestleGroup.children.length > 0) {
+    const child = trestleGroup.children.pop()!;
+    if (child instanceof THREE.Mesh) {
+      child.geometry.dispose();
+    }
+  }
 
-  // 2. Calculate Rotation
-  // Angle is degrees. We want the ramp to go UP into negative X.
-  // So we rotate around Z by +angle radians.
-  const angleRad = (params.angle * Math.PI) / 180;
-  const quaternion = new CANNON.Quaternion();
-  quaternion.setFromAxisAngle(new CANNON.Vec3(0, 0, 1), angleRad);
+  const steelMat = new THREE.MeshStandardMaterial({
+    color: 0x334155,
+    roughness: 0.5,
+    metalness: 0.65,
+  });
 
-  // 3. Position the Ramp
-  // The Ramp is centered at its local origin. Length extends +/- L/2 along X.
-  // We want the point (L/2, 0, 0) [locally] to be at World (0,0,0).
-  // Vector from Center to End is V_local = (L/2, 0, 0).
-  // In World space, this vector is V_world = Q * V_local.
-  // We want Center_World + V_world = (0,0,0) => Center_World = - V_world.
+  const footerMat = new THREE.MeshStandardMaterial({
+    color: 0xf59e0b,
+    roughness: 0.6,
+    metalness: 0.25,
+  });
 
-  const halfLength = RAMP_LENGTH / 2;
-  const localEndVec = new CANNON.Vec3(halfLength, 0, 0);
-  const worldEndOffset = quaternion.vmult(localEndVec);
+  // Add two pairs of vertical struts under the ramp
+  for (const frac of [0.42, 0.84]) {
+    const distFromOrigin = RAMP_LENGTH * frac;
+    const pillarX = -distFromOrigin * Math.cos(rad);
+    const undersideY =
+      distFromOrigin * Math.sin(rad) - RAMP_THICKNESS * Math.cos(rad);
 
-  const rampPos = new CANNON.Vec3(
-    worldEndOffset.x,
-    worldEndOffset.y,
-    worldEndOffset.z
-  );
+    if (undersideY < 0.2) continue;
 
-  rampBody.position.copy(rampPos);
-  rampBody.quaternion.copy(quaternion);
+    for (const side of [-1, 1]) {
+      const z = side * (RAMP_WIDTH / 2 - 0.35);
+      const colGeo = new THREE.BoxGeometry(0.28, undersideY, 0.28);
+      const col = new THREE.Mesh(colGeo, steelMat);
+      col.position.set(pillarX, undersideY / 2, z);
+      col.castShadow = true;
+      col.receiveShadow = true;
+      trestleGroup.add(col);
 
-  // Sync Visual Ramp
-  rampMesh.position.copy(rampBody.position as any);
-  rampMesh.quaternion.copy(rampBody.quaternion as any);
+      const footGeo = new THREE.BoxGeometry(0.56, 0.14, 0.56);
+      const foot = new THREE.Mesh(footGeo, footerMat);
+      foot.position.set(pillarX, 0.07, z);
+      foot.receiveShadow = true;
+      trestleGroup.add(foot);
+    }
 
-  // 4. Position the Ball at the Top
-  // Top edge local X is -L/2.
-  // We place ball slightly offset so it sits on surface.
-  // Local Ball Pos = (-L/2 + margin, BALL_RADIUS + thickness/2, 0)
-  const startMargin = 0.5; // Distance from exact top edge
-  const localBallPos = new CANNON.Vec3(
-    halfLength - startMargin,
-    BALL_RADIUS + 0.11,
-    0
-  );
-
-  // World Ball Pos = RampPos + (Q * LocalBallPos)
-  const worldBallOffset = quaternion.vmult(localBallPos);
-  const startPos = rampPos.vadd(worldBallOffset);
-
-  ballBody.position.copy(startPos);
-  ballBody.velocity.set(0, 0, 0);
-  ballBody.angularVelocity.set(0, 0, 0);
-
-  // Store initial position for distance calc
-  initialPosVec.copy(startPos);
-
-  // Sync Visual Ball
-  ballMesh.position.copy(ballBody.position as any);
-  ballMesh.quaternion.copy(ballBody.quaternion as any);
-
-  // Camera adjustment (Optional: center camera on the slope midpoint)
-  const midX = startPos.x / 2;
-  const midY = startPos.y / 2;
-  controls.target.set(midX, midY, 0);
+    // Horizontal cross-beam tying the pair together
+    const beamGeo = new THREE.BoxGeometry(0.22, 0.22, RAMP_WIDTH - 0.6);
+    const beam = new THREE.Mesh(beamGeo, steelMat);
+    beam.position.set(pillarX, Math.max(0.35, undersideY * 0.55), 0);
+    beam.castShadow = true;
+    trestleGroup.add(beam);
+  }
 }
 
-// --- Simulation Logic ---
+function updateProtractor(rad: number) {
+  while (protractorGroup.children.length > 0) {
+    const child = protractorGroup.children.pop()!;
+    if (child instanceof THREE.Mesh) {
+      child.geometry.dispose();
+    }
+  }
+  if (angleLabelTexture) {
+    angleLabelTexture.dispose();
+    angleLabelTexture = null;
+  }
+
+  const z = RAMP_WIDTH / 2 + 0.18;
+  const arcRadius = 3.2;
+
+  // Baseline reference along -X
+  const baseGeo = new THREE.BoxGeometry(arcRadius + 0.6, 0.06, 0.06);
+  const baseMat = new THREE.MeshBasicMaterial({ color: 0x0f172a });
+  const baseMesh = new THREE.Mesh(baseGeo, baseMat);
+  baseMesh.position.set(-(arcRadius + 0.6) / 2, 0.04, z);
+  protractorGroup.add(baseMesh);
+
+  if (rad > 0.02) {
+    // Filled translucent wedge
+    const wedgeGeo = new THREE.CircleGeometry(
+      arcRadius,
+      24,
+      Math.PI - rad,
+      rad
+    );
+    const wedgeMat = new THREE.MeshBasicMaterial({
+      color: 0xf59e0b,
+      transparent: true,
+      opacity: 0.35,
+      side: THREE.DoubleSide,
+    });
+    const wedge = new THREE.Mesh(wedgeGeo, wedgeMat);
+    wedge.position.set(0, 0.02, z);
+    protractorGroup.add(wedge);
+
+    // Outer arc rim
+    const rimGeo = new THREE.RingGeometry(
+      arcRadius - 0.08,
+      arcRadius,
+      32,
+      1,
+      Math.PI - rad,
+      rad
+    );
+    const rimMat = new THREE.MeshBasicMaterial({
+      color: 0xd97706,
+      side: THREE.DoubleSide,
+    });
+    const rim = new THREE.Mesh(rimGeo, rimMat);
+    rim.position.set(0, 0.02, z + 0.01);
+    protractorGroup.add(rim);
+  }
+
+  // Sprite angle label
+  angleLabelTexture = createAngleSpriteTexture(params.angle);
+  const spriteMat = new THREE.SpriteMaterial({
+    map: angleLabelTexture,
+    transparent: true,
+  });
+  angleLabelSprite = new THREE.Sprite(spriteMat);
+  const labelAngle = Math.PI - Math.max(rad / 2, 0.16);
+  const labelR = arcRadius + 1.05;
+  angleLabelSprite.position.set(
+    Math.cos(labelAngle) * labelR,
+    Math.max(0.7, Math.sin(labelAngle) * labelR),
+    z + 0.1
+  );
+  angleLabelSprite.scale.set(2.4, 1.2, 1);
+  protractorGroup.add(angleLabelSprite);
+}
+
+/**
+ * Align the ramp so its top-surface bottom edge sits at world (0, 0, 0)
+ * and rises upward into negative X (-X, +Y). Place the crate at the top edge.
+ */
+function alignObjects() {
+  if (!world || !rampBody || !crateBody || !rampGroup || !crateGroup) return;
+
+  world.gravity.set(0, -params.gravity, 0);
+  crateBody.mass = params.mass;
+  crateBody.updateMassProperties();
+  // Engine contact stays frictionless; kinetic friction is applied explicitly each step
+  contactMaterial.friction = 0;
+
+  const rad = angleRad.value;
+  const quat = new CANNON.Quaternion();
+  quat.setFromAxisAngle(new CANNON.Vec3(0, 0, 1), -rad);
+
+  // Local point at bottom-right corner of the TOP face: (+L/2, +t/2, 0)
+  const localBottomTopEdge = new CANNON.Vec3(
+    RAMP_LENGTH / 2,
+    RAMP_THICKNESS / 2,
+    0
+  );
+  const worldOffset = quat.vmult(localBottomTopEdge);
+  const rampCenter = new CANNON.Vec3(
+    -worldOffset.x,
+    -worldOffset.y,
+    -worldOffset.z
+  );
+
+  rampBody.position.copy(rampCenter);
+  rampBody.quaternion.copy(quat);
+
+  rampGroup.position.set(rampCenter.x, rampCenter.y, rampCenter.z);
+  rampGroup.quaternion.set(quat.x, quat.y, quat.z, quat.w);
+
+  // Crate start position near top edge of ramp
+  const localCrateStart = new CANNON.Vec3(
+    -RAMP_LENGTH / 2 + START_MARGIN,
+    RAMP_THICKNESS / 2 + crateHalfExtents.y + 0.004,
+    0
+  );
+  const crateWorldOffset = quat.vmult(localCrateStart);
+  const startPos = rampCenter.vadd(crateWorldOffset);
+
+  crateBody.position.copy(startPos);
+  crateBody.quaternion.copy(quat);
+  crateBody.velocity.set(0, 0, 0);
+  crateBody.angularVelocity.set(0, 0, 0);
+  crateBody.force.set(0, 0, 0);
+  crateBody.torque.set(0, 0, 0);
+
+  initialPosVec.copy(startPos);
+  initialHeight = Math.max(0, startPos.y - crateHalfExtents.y * Math.cos(rad));
+  initialTotalEnergy = params.mass * params.gravity * initialHeight;
+  maxSlideDistance = RAMP_LENGTH - START_MARGIN - crateHalfExtents.x - 0.1;
+
+  crateGroup.position.set(startPos.x, startPos.y, startPos.z);
+  crateGroup.quaternion.set(quat.x, quat.y, quat.z, quat.w);
+
+  updateSupportTrestle(rad);
+  updateProtractor(rad);
+  updateForceDisplay(0);
+}
+
+function updateForceDisplay(currentSpeed: number) {
+  if (!arrowsGroup || !crateBody) return;
+
+  const rad = angleRad.value;
+  const weight = params.mass * params.gravity;
+  const fNormal = weight * Math.cos(rad);
+  const fParallel = weight * Math.sin(rad);
+  const fFriction =
+    willSlide.value || currentSpeed > 0.02
+      ? Math.min(params.friction * fNormal, currentSpeed > 0.02 ? params.friction * fNormal : fParallel)
+      : fParallel;
+
+  // Normalize arrow scale cleanly relative to weight
+  const scale = 2.6 / Math.max(weight, 1e-3);
+  const origin = new THREE.Vector3(
+    crateBody.position.x,
+    crateBody.position.y,
+    crateBody.position.z
+  );
+  arrowsGroup.position.copy(origin);
+
+  const downDir = new THREE.Vector3(0, -1, 0);
+  const normalDir = new THREE.Vector3(Math.sin(rad), Math.cos(rad), 0);
+  const downSlopeDir = new THREE.Vector3(Math.cos(rad), -Math.sin(rad), 0);
+  const upSlopeDir = new THREE.Vector3(-Math.cos(rad), Math.sin(rad), 0);
+
+  arrowGravity.setDirection(downDir);
+  arrowGravity.setLength(Math.max(0.2, weight * scale), 0.4, 0.22);
+
+  arrowNormal.setDirection(normalDir);
+  arrowNormal.setLength(Math.max(0.2, fNormal * scale), 0.4, 0.22);
+
+  if (fParallel > 0.01) {
+    arrowParallel.visible = true;
+    arrowParallel.setDirection(downSlopeDir);
+    arrowParallel.setLength(Math.max(0.18, fParallel * scale), 0.36, 0.2);
+  } else {
+    arrowParallel.visible = false;
+  }
+
+  if (fFriction > 0.01) {
+    arrowFriction.visible = true;
+    arrowFriction.setDirection(upSlopeDir);
+    arrowFriction.setLength(Math.max(0.18, fFriction * scale), 0.36, 0.2);
+  } else {
+    arrowFriction.visible = false;
+  }
+}
+
+function updateStaticReadout() {
+  const rad = angleRad.value;
+  const weight = params.mass * params.gravity;
+  const fNormal = weight * Math.cos(rad);
+  const fParallel = weight * Math.sin(rad);
+  const fFriction = willSlide.value ? params.friction * fNormal : fParallel;
+
+  liveData.t = "0.00";
+  liveData.d = "0.00";
+  liveData.h = initialHeight.toFixed(2);
+  liveData.v = "0.00";
+  liveData.a = (willSlide.value ? theoreticalAccel.value : 0).toFixed(2);
+  liveData.fParallel = fParallel.toFixed(2);
+  liveData.fNormal = fNormal.toFixed(2);
+  liveData.fFriction = fFriction.toFixed(2);
+  liveData.ke = "0.00";
+  liveData.pe = initialTotalEnergy.toFixed(2);
+  liveData.eTot = initialTotalEnergy.toFixed(2);
+  liveData.wLoss = "0.00";
+}
+
+// --- Simulation Controls ---
+function onParamInput() {
+  if (isRunning.value) {
+    needsReset.value = true;
+  } else {
+    resetSimulation();
+  }
+}
+
+function setGravity(g: number) {
+  params.gravity = g;
+  onParamInput();
+}
 
 function startSimulation() {
-  if (needsReset.value) {
+  if (needsReset.value || hasFinished.value) {
     resetSimulation();
   }
   isRunning.value = true;
   isPaused.value = false;
   needsReset.value = false;
+  hasFinished.value = false;
 }
 
 function togglePause() {
+  if (!isRunning.value) return;
   isPaused.value = !isPaused.value;
+  if (isPaused.value && logs.value.length > 0) {
+    updateChart();
+  }
 }
 
 function resetSimulation() {
   isRunning.value = false;
   isPaused.value = false;
   needsReset.value = false;
+  hasFinished.value = false;
   currentTime.value = 0;
   currentDistance.value = 0;
-  logs.value = [];
-
-  // Reset Chart
-  if (chartInstance && chartInstance.data.datasets[0]) {
-    chartInstance.data.labels = [];
-    chartInstance.data.datasets[0].data = [];
-    chartInstance.update();
-  }
-
-  alignObjects(); // Resets positions
+  prevSpeed = 0;
+  smoothedAccel = 0;
+  chartFrameCounter = 0;
+  clearLogs();
+  resetChart();
+  alignObjects();
+  updateStaticReadout();
 }
 
 function stepSimulation() {
-  if (!isRunning.value || isPaused.value) return;
+  if (!isRunning.value || isPaused.value || !world || !crateBody) return;
 
-  // Step physics
-  world.step(timeStep);
-  currentTime.value += timeStep;
-
-  const currentPos = ballBody.position;
-
-  // Calculate distance from STARTING point (Top of incline)
-  currentDistance.value = currentPos.distanceTo(initialPosVec);
-
-  // Stop condition:
-  // Ball has reached the origin (End of incline).
-  // Since the end is at X=0, and ball moves from negative X to 0.
-  // We stop when X >= 0.
-  if (currentPos.x <= 0) {
-    isRunning.value = false;
-    isPaused.value = false;
-
-    // Clamp at zero for visual neatness
-    // (Optional, but prevents overshooting in visual frame)
+  // Enforce clean static hold when tan(theta) <= mu so tiny solver creep doesn't occur
+  if (!willSlide.value) {
+    currentTime.value += FIXED_TIME_STEP;
+    crateBody.velocity.set(0, 0, 0);
+    updateForceDisplay(0);
+    logFrame(buildCurrentState(0, 0));
+    return;
   }
 
-  // Sync Visuals
-  ballMesh.position.copy(ballBody.position as any);
-  ballMesh.quaternion.copy(ballBody.quaternion as any);
+  // Apply exact kinetic friction up the slope: f_k = μ * m * g * cos(θ)
+  const rad = angleRad.value;
+  const fKinetic = params.friction * params.mass * params.gravity * Math.cos(rad);
+  crateBody.force.set(
+    -Math.cos(rad) * fKinetic,
+    Math.sin(rad) * fKinetic,
+    0
+  );
 
-  // Data Logging
-  logFrame();
+  world.step(FIXED_TIME_STEP);
+  currentTime.value += FIXED_TIME_STEP;
+
+  // Calculate slide distance along ramp surface
+  const dist = crateBody.position.distanceTo(initialPosVec);
+  currentDistance.value = Math.min(dist, maxSlideDistance);
+
+  // Sync visual crate
+  crateGroup.position.set(
+    crateBody.position.x,
+    crateBody.position.y,
+    crateBody.position.z
+  );
+  crateGroup.quaternion.set(
+    crateBody.quaternion.x,
+    crateBody.quaternion.y,
+    crateBody.quaternion.z,
+    crateBody.quaternion.w
+  );
+
+  const speed = crateBody.velocity.length();
+  const rawAccel = (speed - prevSpeed) / FIXED_TIME_STEP;
+  smoothedAccel = smoothedAccel * 0.8 + rawAccel * 0.2;
+  prevSpeed = speed;
+
+  updateForceDisplay(speed);
+  logFrame(buildCurrentState(speed, Math.max(0, smoothedAccel)));
+
+  // Stop condition when crate reaches the bottom finish line
+  if (dist >= maxSlideDistance) {
+    isRunning.value = false;
+    isPaused.value = false;
+    hasFinished.value = true;
+    updateChart();
+  }
 }
 
-function logFrame() {
-  const b = ballBody;
-  // Approximate acceleration from force (F=ma -> a=F/m)
-  // Note: Cannon-es doesn't always persist 'force' unless applied manually,
-  // but we can derive it or just log velocity changes.
-  // Better to calculate numerical acceleration from previous velocity if needed,
-  // but for this simple demo, we'll just use the force vector if available or gravity.
-  // A sliding object has constant acceleration down the slope: g * sin(theta) - friction...
-  // Let's just compute magnitude of change for display or store 0 if easier.
-  // Actually, let's calculate acceleration scalar based on physics theory or numerical diff.
+function buildCurrentState(speed: number, accel: number): SimulationLog {
+  const rad = angleRad.value;
+  const height = Math.max(
+    0,
+    crateBody.position.y - crateHalfExtents.y * Math.cos(rad)
+  );
+  const weight = params.mass * params.gravity;
+  const fNormal = weight * Math.cos(rad);
+  const fParallel = weight * Math.sin(rad);
+  const fFriction = willSlide.value ? params.friction * fNormal : fParallel;
+  const ke = 0.5 * params.mass * speed * speed;
+  const pe = params.mass * params.gravity * height;
+  const eTotal = ke + pe;
+  const wLoss = Math.max(0, initialTotalEnergy - eTotal);
 
-  // Simple numerical diff for display:
-  const log: SimulationLog = {
+  return {
     t: currentTime.value,
-    x: b.position.x,
-    y: b.position.y,
-    z: b.position.z,
-    vx: b.velocity.x,
-    vy: b.velocity.y,
-    vz: b.velocity.z,
-    ax: 0, // simplified for log
-    ay: 0,
-    az: 0,
     distance: currentDistance.value,
+    height,
+    x: crateBody.position.x,
+    y: crateBody.position.y,
+    speed,
+    vx: crateBody.velocity.x,
+    vy: crateBody.velocity.y,
+    acceleration: accel,
+    fParallel,
+    fNormal,
+    fFriction,
+    ke,
+    pe,
+    eTotal,
+    wLoss,
   };
-
-  // Use theoretical or previous frame for accel if strictly needed,
-  // but here we focus on Pos/Vel/Dist.
-
-  logs.value.push(log);
-
-  // Update Live Data Panel
-  liveData.t = log.t.toFixed(2);
-  liveData.d = log.distance.toFixed(2);
-  liveData.x = log.x.toFixed(2);
-  liveData.y = log.y.toFixed(2);
-  liveData.v = b.velocity.length().toFixed(2);
-
-  // Calculate apparent acceleration magnitude (roughly)
-  const gravity = 9.81;
-  const angleRad = (params.angle * Math.PI) / 180;
-  const theoreticalAccel =
-    gravity * (Math.sin(angleRad) - params.friction * Math.cos(angleRad));
-  liveData.a = Math.max(0, theoreticalAccel).toFixed(2);
 }
 
+// --- Data Logging ---
+function logFrame(state: SimulationLog) {
+  logs.value.push(state);
+
+  liveData.t = state.t.toFixed(2);
+  liveData.d = state.distance.toFixed(2);
+  liveData.h = state.height.toFixed(2);
+  liveData.v = state.speed.toFixed(2);
+  liveData.a = state.acceleration.toFixed(2);
+  liveData.fParallel = state.fParallel.toFixed(2);
+  liveData.fNormal = state.fNormal.toFixed(2);
+  liveData.fFriction = state.fFriction.toFixed(2);
+  liveData.ke = state.ke.toFixed(2);
+  liveData.pe = state.pe.toFixed(2);
+  liveData.eTot = state.eTotal.toFixed(2);
+  liveData.wLoss = state.wLoss.toFixed(2);
+
+  // Live real-time chart update (throttled for smooth 60 FPS rendering)
+  chartFrameCounter++;
+  if (chartFrameCounter >= CHART_UPDATE_INTERVAL || logs.value.length === 1) {
+    chartFrameCounter = 0;
+    updateChart();
+  }
+}
+
+function clearLogs() {
+  logs.value = [];
+}
+
+function exportLogsToCSV() {
+  if (logs.value.length === 0) return;
+
+  const headers = [
+    "time_s",
+    "distance_m",
+    "height_m",
+    "x_m",
+    "y_m",
+    "speed_m_s",
+    "vx_m_s",
+    "vy_m_s",
+    "acceleration_m_s2",
+    "f_parallel_N",
+    "f_normal_N",
+    "f_friction_N",
+    "kinetic_energy_J",
+    "potential_energy_J",
+    "total_energy_J",
+    "friction_loss_J",
+  ];
+  const rows = logs.value.map((l) =>
+    [
+      l.t.toFixed(4),
+      l.distance.toFixed(4),
+      l.height.toFixed(4),
+      l.x.toFixed(4),
+      l.y.toFixed(4),
+      l.speed.toFixed(4),
+      l.vx.toFixed(4),
+      l.vy.toFixed(4),
+      l.acceleration.toFixed(4),
+      l.fParallel.toFixed(4),
+      l.fNormal.toFixed(4),
+      l.fFriction.toFixed(4),
+      l.ke.toFixed(4),
+      l.pe.toFixed(4),
+      l.eTotal.toFixed(4),
+      l.wLoss.toFixed(4),
+    ].join(",")
+  );
+  downloadFile([headers.join(","), ...rows].join("\n"), "incline_logs.csv");
+}
+
+// --- Render Loop ---
 function renderLoop() {
   animationFrameId = requestAnimationFrame(renderLoop);
   stepSimulation();
-  controls.update();
-  renderer.render(scene, camera);
+  controls?.update();
+  renderer?.render(scene, camera);
 }
 
 // --- Chart.js ---
@@ -727,18 +1942,7 @@ function initChart() {
     type: "line",
     data: {
       labels: [],
-      datasets: [
-        {
-          label: "Distance",
-          data: [],
-          borderColor: "#3b82f6",
-          backgroundColor: "rgba(59, 130, 246, 0.1)",
-          borderWidth: 2,
-          pointRadius: 0,
-          fill: true,
-          tension: 0.1,
-        },
-      ],
+      datasets: [],
     },
     options: {
       responsive: true,
@@ -747,159 +1951,203 @@ function initChart() {
       scales: {
         x: {
           title: { display: true, text: "Time (s)" },
-          ticks: { maxTicksLimit: 10 },
+          ticks: { maxTicksLimit: 8 },
         },
         y: {
           title: { display: true, text: "Value" },
         },
       },
       plugins: {
-        legend: { display: false },
+        legend: { display: true, position: "top" },
       },
     },
   });
 }
 
-function updateChart() {
+function resetChart() {
+  hasPlottedChart.value = false;
   if (!chartInstance) return;
-
-  // Downsample
-  const step = Math.ceil(logs.value.length / 300) || 1;
-  const dataset = [];
-  const labels = [];
-
-  for (let i = 0; i < logs.value.length; i += step) {
-    const l = logs.value[i];
-    labels.push(l.t.toFixed(2));
-
-    let val = 0;
-    switch (chartConfig.variable) {
-      case "distance":
-        val = l.distance;
-        break;
-      case "velocity":
-        val = Math.sqrt(l.vx * l.vx + l.vy * l.vy + l.vz * l.vz);
-        break;
-      case "acceleration":
-        // Theoretical constant accel for plot smoothness
-        const g = 9.81;
-        const rad = (params.angle * Math.PI) / 180;
-        val = g * (Math.sin(rad) - params.friction * Math.cos(rad));
-        if (val < 0) val = 0;
-        break;
-      case "height":
-        val = l.y;
-        break;
-    }
-    dataset.push(val);
-  }
-
-  chartInstance.data.labels = labels;
-  chartInstance.data.datasets[0].data = dataset;
-  chartInstance.data.datasets[0].label = chartConfig.variable;
+  chartInstance.data.labels = [];
+  chartInstance.data.datasets = [];
   chartInstance.update();
 }
 
-// --- Export Logic ---
-function exportCSV() {
-  const headers = ["t", "x", "y", "z", "vx", "vy", "vz", "distance"];
-  const csvContent = [
-    headers.join(","),
-    ...logs.value.map(
-      (l) => `${l.t},${l.x},${l.y},${l.z},${l.vx},${l.vy},${l.vz},${l.distance}`
-    ),
-  ].join("\n");
+function updateChart() {
+  if (!chartInstance || logs.value.length === 0) return;
 
-  downloadFile(csvContent, "simulation_logs.csv");
+  const step = Math.max(1, Math.ceil(logs.value.length / 280));
+  const sampled: SimulationLog[] = [];
+  for (let i = 0; i < logs.value.length; i += step) {
+    sampled.push(logs.value[i]!);
+  }
+  const last = logs.value[logs.value.length - 1]!;
+  if (sampled[sampled.length - 1] !== last) {
+    sampled.push(last);
+  }
+
+  const labels = sampled.map((l) => l.t.toFixed(2));
+  plottedVariable = chartConfig.variable;
+
+  let yTitle = "Value";
+  if (plottedVariable === "energy") {
+    yTitle = "Energy (J)";
+    chartInstance.data.datasets = [
+      {
+        label: "Kinetic K (J)",
+        data: sampled.map((l) => l.ke),
+        borderColor: "#10b981",
+        backgroundColor: "rgba(16,185,129,0.12)",
+        borderWidth: 2,
+        pointRadius: 0,
+        tension: 0.15,
+      },
+      {
+        label: "Potential U (J)",
+        data: sampled.map((l) => l.pe),
+        borderColor: "#3b82f6",
+        backgroundColor: "rgba(59,130,246,0.12)",
+        borderWidth: 2,
+        pointRadius: 0,
+        tension: 0.15,
+      },
+      {
+        label: "Total E (J)",
+        data: sampled.map((l) => l.eTotal),
+        borderColor: "#f59e0b",
+        backgroundColor: "rgba(245,158,11,0.1)",
+        borderWidth: 2,
+        borderDash: [5, 4],
+        pointRadius: 0,
+        tension: 0.15,
+      },
+    ];
+  } else {
+    let label = "";
+    let color = "#3b82f6";
+    let values: number[] = [];
+
+    switch (plottedVariable) {
+      case "distance":
+        label = "Distance d (m)";
+        yTitle = "Distance along Slope (m)";
+        color = "#3b82f6";
+        values = sampled.map((l) => l.distance);
+        break;
+      case "velocity":
+        label = "Speed v (m/s)";
+        yTitle = "Speed (m/s)";
+        color = "#10b981";
+        values = sampled.map((l) => l.speed);
+        break;
+      case "acceleration":
+        label = "Acceleration a (m/s²)";
+        yTitle = "Acceleration (m/s²)";
+        color = "#f97316";
+        values = sampled.map((l) => l.acceleration);
+        break;
+      case "height":
+        label = "Height h (m)";
+        yTitle = "Vertical Height (m)";
+        color = "#8b5cf6";
+        values = sampled.map((l) => l.height);
+        break;
+    }
+
+    chartInstance.data.datasets = [
+      {
+        label,
+        data: values,
+        borderColor: color,
+        backgroundColor: color + "20",
+        borderWidth: 2,
+        pointRadius: 0,
+        fill: true,
+        tension: 0.15,
+      },
+    ];
+  }
+
+  chartInstance.data.labels = labels;
+  if (chartInstance.options.scales?.y) {
+    chartInstance.options.scales.y.title = { display: true, text: yTitle };
+  }
+  chartInstance.update();
+  hasPlottedChart.value = true;
 }
 
 function exportChartCSV() {
-  if (!chartInstance) return;
-  const labels = chartInstance.data.labels as string[];
-  const data = chartInstance.data.datasets[0].data as number[];
+  if (!chartInstance || !hasPlottedChart.value) return;
+  const labels = (chartInstance.data.labels as string[]) || [];
+  const datasets = chartInstance.data.datasets;
+  if (datasets.length === 0) return;
 
-  const csvContent = [
-    `time,${chartConfig.variable}`,
-    ...labels.map((t, i) => `${t},${data[i]}`),
-  ].join("\n");
+  const header = ["time_s", ...datasets.map((d) => d.label || "value")].join(
+    ","
+  );
+  const rows = labels.map((t, i) => {
+    const vals = datasets.map((d) => {
+      const v = d.data[i];
+      return typeof v === "number" ? v.toFixed(4) : String(v ?? "");
+    });
+    return [t, ...vals].join(",");
+  });
 
-  downloadFile(csvContent, `chart_${chartConfig.variable}.csv`);
+  downloadFile([header, ...rows].join("\n"), `incline_chart_${plottedVariable}.csv`);
 }
 
 function downloadFile(content: string, filename: string) {
   const blob = new Blob([content], { type: "text/csv;charset=utf-8;" });
   const url = URL.createObjectURL(blob);
   const link = document.createElement("a");
-  link.setAttribute("href", url);
-  link.setAttribute("download", filename);
+  link.href = url;
+  link.download = filename;
   link.style.visibility = "hidden";
   document.body.appendChild(link);
   link.click();
   document.body.removeChild(link);
+  URL.revokeObjectURL(url);
 }
 
-// // --- Resize Logic ---
-// function startResize() {
-//   isResizing.value = true;
-//   document.body.style.cursor = "col-resize";
-// }
-
-// function handleMouseMove(e: MouseEvent) {
-//   if (!isResizing.value) return;
-//   const newWidth = document.body.clientWidth - e.clientX;
-//   if (newWidth >= 260 && newWidth <= 600) {
-//     sidebarWidth.value = newWidth;
-//     handleResize();
-//   }
-// }
-
-// function handleMouseUp() {
-//   isResizing.value = false;
-//   document.body.style.cursor = "";
-// }
-
-// function handleResize() {
-//   if (!canvasContainer.value || !renderer || !camera) return;
-//   const width = canvasContainer.value.clientWidth;
-//   const height = canvasContainer.value.clientHeight;
-
-//   camera.aspect = width / height;
-//   camera.updateProjectionMatrix();
-//   renderer.setSize(width, height);
-// }
-
-// --- Resize Logic (ratio-based) ---
+// --- Sidebar Resize Logic (strict pixel clamping) ---
 function startResize() {
-  isResizing.value = true;
+  isResizing = true;
   document.body.style.cursor = "col-resize";
 }
 
 function handleMouseMove(e: MouseEvent) {
-  if (!isResizing.value) return;
-  const container = canvasContainer.value?.parentElement;
-  const totalWidth = container?.clientWidth ?? document.body.clientWidth;
-  // Sidebar is on the right; ratio = sidebar width / total width
-  const newRatio = (totalWidth - e.clientX) / totalWidth;
-  const min = 0.3;
-  const max = 0.7;
-  if (newRatio >= min && newRatio <= max) {
-    sidebarRatio.value = newRatio;
-    SimRatio.value = 1 - newRatio;
-    handleResize();
-  }
+  if (!isResizing) return;
+  const maxDynamic = window.innerWidth - MIN_CANVAS_WIDTH - RESIZER_WIDTH;
+  const maxAllowed = Math.max(
+    MIN_SIDEBAR_WIDTH,
+    Math.min(MAX_SIDEBAR_WIDTH, maxDynamic)
+  );
+  const desired = window.innerWidth - e.clientX;
+  sidebarWidth.value = Math.min(maxAllowed, Math.max(MIN_SIDEBAR_WIDTH, desired));
+  handleResize();
 }
 
 function handleMouseUp() {
-  isResizing.value = false;
+  if (!isResizing) return;
+  isResizing = false;
   document.body.style.cursor = "";
 }
 
 function handleResize() {
   if (!canvasContainer.value || !renderer || !camera) return;
-  const container = canvasContainer.value?.parentElement;
-  const totalWidth = container?.clientWidth ?? document.body.clientWidth;
-  const width = totalWidth * SimRatio.value;
+
+  const maxDynamic = window.innerWidth - MIN_CANVAS_WIDTH - RESIZER_WIDTH;
+  const maxAllowed = Math.max(
+    MIN_SIDEBAR_WIDTH,
+    Math.min(MAX_SIDEBAR_WIDTH, maxDynamic)
+  );
+  if (sidebarWidth.value > maxAllowed) {
+    sidebarWidth.value = maxAllowed;
+  }
+
+  const width = canvasContainer.value.clientWidth;
   const height = canvasContainer.value.clientHeight;
+  if (width <= 0 || height <= 0) return;
+
   camera.aspect = width / height;
   camera.updateProjectionMatrix();
   renderer.setSize(width, height);

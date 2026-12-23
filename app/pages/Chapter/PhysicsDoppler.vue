@@ -1,92 +1,370 @@
 <template>
   <div
-    class="flex h-screen w-full overflow-hidden bg-base-100"
-    @mousemove="handleMouseMove"
-    @mouseup="handleMouseUp"
+    class="flex h-screen w-full overflow-hidden bg-base-100 text-base-content select-none"
+    :class="{ 'cursor-col-resize': isDragging }"
   >
-    <!-- 3D Canvas Area -->
+    <!-- Left: 3D Simulation Canvas -->
     <div
       ref="canvasContainer"
-      class="flex-grow relative bg-black overflow-hidden"
+      class="relative flex-grow overflow-hidden bg-sky-200 min-w-[300px]"
     >
-      <canvas ref="canvasRef" class="block w-full h-full outline-none"></canvas>
+      <canvas ref="canvasRef" class="block h-full w-full outline-none"></canvas>
 
-      <!-- Overlay Info -->
+      <!-- Asset Loading Overlay -->
       <div
-        class="absolute top-4 left-4 pointer-events-none text-white/80 font-mono text-sm bg-black/50 p-2 rounded"
+        v-if="isLoadingAssets"
+        class="absolute inset-0 z-20 flex items-center justify-center bg-base-100/70 backdrop-blur-sm"
       >
-        <div>Time: {{ time.toFixed(2) }} s</div>
-        <div>Source X: {{ sourcePos.x.toFixed(2) }} m</div>
-        <div>
-          Observed Freq:
-          {{ observedFreq ? observedFreq.toFixed(2) + " Hz" : "---" }}
+        <div
+          class="flex items-center gap-3 rounded-xl bg-base-100 px-5 py-3 shadow-lg border border-base-300"
+        >
+          <span class="loading loading-spinner loading-md text-primary"></span>
+          <span class="font-medium text-sm">Loading low-poly 3D assets...</span>
         </div>
       </div>
 
-      <!-- Help Button (Top Left Overlay) -->
-      <button
-        @click="showHelpModal = true"
-        class="absolute top-20 left-4 btn btn-circle btn-ghost btn-md z-10 text-primary-focus bg-base-100/50 backdrop-blur hover:bg-base-200 transition-all pointer-events-auto"
-        title="Physics Explanation"
+      <!-- Asset Fallback Notice -->
+      <div
+        v-if="assetLoadError"
+        class="absolute bottom-4 left-4 z-10 alert alert-warning py-2 px-3 text-xs max-w-sm shadow"
       >
-        <Icon name="heroicons:question-mark-circle" class="text-3xl" />
-      </button>
+        <Icon name="lucide:alert-triangle" class="h-4 w-4 shrink-0" />
+        <span>Some 3D models failed to load; using fallback geometry.</span>
+      </div>
+
+      <!-- Top-Left Live HUD -->
+      <div
+        class="absolute top-4 left-4 pointer-events-none rounded-xl bg-slate-900/75 text-white backdrop-blur-sm px-4 py-3 font-mono text-xs sm:text-sm shadow-lg border border-white/10 space-y-0.5 min-w-[215px]"
+      >
+        <div class="flex items-center justify-between gap-3 mb-1">
+          <span class="font-bold text-sky-300 tracking-wide">Doppler Effect</span>
+          <span
+            class="badge badge-xs border-0 font-sans font-semibold"
+            :class="regimeBadgeClass"
+          >
+            {{ regimeLabel }}
+          </span>
+        </div>
+        <div class="flex justify-between gap-4">
+          <span class="text-slate-300">Time:</span>
+          <span>{{ simulationTime.toFixed(2) }} s</span>
+        </div>
+        <div class="flex justify-between gap-4">
+          <span class="text-slate-300">Source x:</span>
+          <span>{{ sourcePos.x.toFixed(1) }} m</span>
+        </div>
+        <div class="flex justify-between gap-4">
+          <span class="text-slate-300">Mach M:</span>
+          <span :class="machNumber >= 1 ? 'text-rose-300 font-bold' : ''">
+            {{ machNumber.toFixed(2) }}
+          </span>
+        </div>
+        <div class="flex justify-between gap-4 pt-0.5 border-t border-white/10">
+          <span class="text-slate-300">f₀ (obs):</span>
+          <span class="text-amber-300 font-bold">
+            {{
+              isShockAtObserver
+                ? "SHOCK"
+                : observedFreq !== null
+                  ? observedFreq.toFixed(2) + " Hz"
+                  : "---"
+            }}
+          </span>
+        </div>
+      </div>
+
+      <!-- Bottom-Center Legend Pill -->
+      <div
+        class="hidden md:flex items-center gap-3 absolute bottom-4 left-1/2 -translate-x-1/2 pointer-events-none rounded-full bg-slate-900/65 text-white/90 backdrop-blur-sm px-4 py-1.5 text-[11px] border border-white/10 shadow"
+      >
+        <span class="flex items-center gap-1.5">
+          <span class="w-2.5 h-2.5 rounded-full bg-amber-400 inline-block"></span>
+          Wavefronts
+        </span>
+        <span class="flex items-center gap-1.5">
+          <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 inline-block"></span>
+          Receiver Hit
+        </span>
+        <span class="flex items-center gap-1.5">
+          <span class="w-2.5 h-2.5 rounded-full bg-sky-400 inline-block"></span>
+          Velocity Vector
+        </span>
+        <span v-if="machNumber >= 1" class="flex items-center gap-1.5 text-rose-300 font-semibold">
+          <span class="w-2.5 h-2.5 rounded-full bg-rose-400 inline-block"></span>
+          Mach Cone
+        </span>
+      </div>
+
+      <!-- Top-Right View & Utility Controls -->
+      <div class="absolute top-4 right-4 z-10 flex items-center gap-1.5 flex-wrap justify-end">
+        <button
+          @click="setCameraView('perspective')"
+          class="btn btn-sm rounded-full shadow backdrop-blur border"
+          :class="
+            cameraMode === 'perspective'
+              ? 'btn-primary border-primary'
+              : 'bg-base-100/80 border-base-300 hover:bg-base-200'
+          "
+          title="3D Perspective View"
+        >
+          <Icon name="lucide:box" class="h-4 w-4" />
+          <span class="hidden sm:inline">3D</span>
+        </button>
+        <button
+          @click="setCameraView('top')"
+          class="btn btn-sm rounded-full shadow backdrop-blur border"
+          :class="
+            cameraMode === 'top'
+              ? 'btn-primary border-primary'
+              : 'bg-base-100/80 border-base-300 hover:bg-base-200'
+          "
+          title="Top-Down Wavefront View"
+        >
+          <Icon name="lucide:scan" class="h-4 w-4" />
+          <span class="hidden sm:inline">Top</span>
+        </button>
+        <button
+          @click="setCameraView('follow')"
+          class="btn btn-sm rounded-full shadow backdrop-blur border"
+          :class="
+            cameraMode === 'follow'
+              ? 'btn-primary border-primary'
+              : 'bg-base-100/80 border-base-300 hover:bg-base-200'
+          "
+          title="Follow Moving Source"
+        >
+          <Icon name="lucide:video" class="h-4 w-4" />
+          <span class="hidden sm:inline">Follow</span>
+        </button>
+        <button
+          @click="toggleAudio"
+          class="btn btn-circle btn-sm shadow backdrop-blur border"
+          :class="
+            audioEnabled
+              ? 'btn-accent border-accent'
+              : 'bg-base-100/80 border-base-300 hover:bg-base-200'
+          "
+          :title="audioEnabled ? 'Mute Synthesized Siren' : 'Enable Synthesized Siren'"
+        >
+          <Icon
+            :name="audioEnabled ? 'lucide:volume-2' : 'lucide:volume-x'"
+            class="h-4 w-4"
+          />
+        </button>
+        <button
+          @click="showHelpModal = true"
+          class="btn btn-circle btn-sm shadow backdrop-blur bg-base-100/80 border border-base-300 hover:bg-base-200 text-primary"
+          title="Physics Explanation"
+        >
+          <Icon name="lucide:help-circle" class="h-4 w-4" />
+        </button>
+      </div>
 
       <!-- Physics Help Modal -->
       <dialog class="modal" :class="{ 'modal-open': showHelpModal }">
-        <div class="modal-box max-w-2xl bg-base-100 border border-base-300 text-base-content">
+        <div
+          class="modal-box max-w-2xl bg-base-100 border border-base-300 text-base-content select-text"
+        >
           <h3 class="font-bold text-2xl mb-4 flex items-center gap-2">
-            <Icon name="heroicons:academic-cap" class="text-primary text-3xl" />
+            <Icon name="lucide:graduation-cap" class="text-primary h-7 w-7" />
             Physics Concepts: Doppler Effect
           </h3>
 
-          <div class="space-y-4 text-sm leading-relaxed overflow-y-auto max-h-[70vh] pr-2">
+          <div
+            class="space-y-4 text-sm leading-relaxed overflow-y-auto max-h-[70vh] pr-2"
+          >
             <section>
-              <h4 class="font-bold text-lg text-secondary">1. Wave Propagation</h4>
+              <h4 class="font-bold text-lg text-secondary">
+                1. Wavefront Compression &amp; Stretching
+              </h4>
               <p>
-                The Doppler effect is the change in frequency of a wave in relation to an observer who is moving relative to the wave source. In this simulation:
+                An ambulance moving along a straight highway emits acoustic
+                wavefronts periodically at source frequency
+                <MathLatex formula="f_s" />. Each circular wavefront expands
+                outward at the speed of sound <MathLatex formula="c" /> from the
+                point where it was emitted:
               </p>
               <ul class="list-disc ml-6 mt-2 space-y-1">
-                <li><strong>Red Sphere:</strong> The sound source emitting waves at frequency <MathLatex formula="f_s" />.</li>
-                <li><strong>Blue Sphere:</strong> The stationary receiver detecting the wavefronts.</li>
-                <li><strong>Yellow Rings:</strong> Representing the propagation of wavefronts at the speed of sound (<MathLatex formula="c" />).</li>
+                <li>
+                  <strong>Ahead of the source:</strong> Wavefronts crowd together
+                  (<MathLatex formula="\lambda_- = \frac{c - v_s}{f_s}" />),
+                  raising the detected pitch.
+                </li>
+                <li>
+                  <strong>Behind the source:</strong> Wavefronts spread apart
+                  (<MathLatex formula="\lambda_+ = \frac{c + v_s}{f_s}" />),
+                  lowering the detected pitch.
+                </li>
               </ul>
             </section>
 
             <section>
-              <h4 class="font-bold text-lg text-secondary">2. The Doppler Formula</h4>
+              <h4 class="font-bold text-lg text-secondary">
+                2. Off-Axis (2D Roadside) Doppler Formula
+              </h4>
               <p>
-                The observed frequency (<MathLatex formula="f_o" />) depends on the relative velocity component of the source towards the receiver (<MathLatex formula="v_s" />):
+                Because the listener and microphone stand at a perpendicular
+                distance <MathLatex formula="d_\perp" /> beside the road, only
+                the <strong>radial velocity component</strong>
+                <MathLatex formula="v_r = \vec{v}_s \cdot \hat{u}_{s \to o}" />
+                toward the receiver determines the frequency shift:
               </p>
-              <div class="bg-base-200 p-3 rounded-lg font-mono text-center my-2 italic">
-                <MathLatex formula="f_o = f_s \left( \frac{c}{c - v_s} \right)" :inline="false" />
+              <div
+                class="bg-base-200 p-3 rounded-lg font-mono text-center my-2"
+              >
+                <MathLatex
+                  formula="f_o = f_s \left( \frac{c}{c - v_r} \right), \quad v_r = v_s \cos\theta = \frac{v_s (x_o - x_s)}{\sqrt{(x_o - x_s)^2 + d_\perp^2}}"
+                  :inline="false"
+                />
               </div>
               <p>
-                where <MathLatex formula="c \approx 343" /> m/s is the speed of sound.
+                Notice how <MathLatex formula="f_o" /> transitions smoothly
+                through <MathLatex formula="f_s" /> when the source passes
+                directly opposite the observer (<MathLatex formula="x_s = x_o" />),
+                delayed by the sound travel time
+                <MathLatex formula="\Delta t = d / c" />.
               </p>
             </section>
 
             <section>
-              <h4 class="font-bold text-lg text-secondary">3. Approaching vs. Receding</h4>
-              <ul class="list-disc ml-6 space-y-2">
-                <li><strong>Approaching:</strong> When the source moves towards the receiver, <MathLatex formula="v_s" /> is positive, wavefronts are "compressed," and <MathLatex formula="f_o > f_s" />.</li>
-                <li><strong>Receding:</strong> When the source moves away, <MathLatex formula="v_s" /> is negative, wavefronts are "stretched," and <MathLatex formula="f_o < f_s" />.</li>
-                <li><strong>Sonic Boom:</strong> If <MathLatex formula="v_s \ge c" />, the source catches up with its own wavefronts, forming a shock wave.</li>
-              </ul>
+              <h4 class="font-bold text-lg text-secondary">
+                3. Mach Number &amp; Sonic Boom
+              </h4>
+              <p>
+                The Mach number is the ratio of source speed to the speed of
+                sound, <MathLatex formula="M = |v_s| / c" />. When
+                <MathLatex formula="M \ge 1" />, the vehicle outruns its own
+                wavefronts, piling them into a conical shock wave whose half-angle
+                satisfies:
+              </p>
+              <div
+                class="bg-base-200 p-3 rounded-lg font-mono text-center my-2"
+              >
+                <MathLatex
+                  formula="\sin\alpha = \frac{c}{|v_s|} = \frac{1}{M}"
+                  :inline="false"
+                />
+              </div>
             </section>
 
             <section>
               <h4 class="font-bold text-lg text-secondary">4. Controls Guide</h4>
-              <ul class="list-disc ml-6 space-y-2">
-                <li><strong>Source Velocity:</strong> Adjust how fast the source travels. Positive values move towards the receiver.</li>
-                <li><strong>Source Frequency:</strong> The rate at which new wavefronts are emitted.</li>
-                <li><strong>Chart:</strong> Tracks the real-time frequency detected by the blue receiver.</li>
+              <ul class="list-disc ml-6 space-y-1.5">
+                <li>
+                  <strong>Source Velocity (v<sub>s</sub>):</strong> Positive
+                  moves left-to-right (+X); negative moves right-to-left (-X).
+                  Values beyond <MathLatex formula="\pm c" /> trigger a live
+                  Mach cone.
+                </li>
+                <li>
+                  <strong>Source Frequency (f<sub>s</sub>):</strong> Controls
+                  the emission rate of new wavefront rings.
+                </li>
+                <li>
+                  <strong>Speed of Sound (c):</strong> Adjust the propagation
+                  speed in the medium (default 343 m/s for dry air at 20 °C).
+                </li>
+                <li>
+                  <strong>Observer Offset (d<sub>⊥</sub>):</strong> Moves the
+                  bus shelter, listener, and microphone perpendicular to the
+                  highway.
+                </li>
+                <li>
+                  <strong>Top View &amp; Audio:</strong> Switch to Top view to
+                  inspect wavefront spacing cleanly, or unmute the audio toggle
+                  to hear a pitch-mapped siren.
+                </li>
               </ul>
+            </section>
+
+            <section class="pt-3 border-t border-base-300">
+              <h4
+                class="font-bold text-sm text-base-content/80 mb-1 flex items-center gap-1.5"
+              >
+                <Icon name="lucide:box" class="h-4 w-4 text-primary" />
+                3D Asset Credits (CC BY 4.0)
+              </h4>
+              <p class="text-xs opacity-75">
+                Low-poly models provided by
+                <a
+                  href="https://polyfork.dev"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="link link-primary"
+                  >Polyfork</a
+                >
+                under CC BY 4.0:
+                <a
+                  href="https://polyfork.dev/asset/ambulance-van-29919a"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="link"
+                  >Ambulance Van</a
+                >,
+                <a
+                  href="https://polyfork.dev/asset/bus-shelter-f786b4"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="link"
+                  >Bus Shelter</a
+                >,
+                <a
+                  href="https://polyfork.dev/asset/vintage-microphone-stand-c5ba82"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="link"
+                  >Vintage Microphone Stand</a
+                >,
+                <a
+                  href="https://polyfork.dev/asset/traveller-92f20c"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="link"
+                  >Traveller</a
+                >,
+                <a
+                  href="https://polyfork.dev/asset/granite-plaza-bench-bd4b97"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="link"
+                  >Granite Plaza Bench</a
+                >,
+                <a
+                  href="https://polyfork.dev/asset/traffic-cone-33e81e"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="link"
+                  >Traffic Cone</a
+                >,
+                <a
+                  href="https://polyfork.dev/asset/guardrail-d3bd42"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="link"
+                  >Guardrail</a
+                >,
+                <a
+                  href="https://polyfork.dev/asset/street-lamp-136745"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="link"
+                  >Street Lamp</a
+                >,
+                <a
+                  href="https://polyfork.dev/asset/pine-tree-3ea075"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="link"
+                  >Pine Tree</a
+                >.
+              </p>
             </section>
           </div>
 
           <div class="modal-action mt-6">
-            <button class="btn btn-primary" @click="showHelpModal = false">Got it!</button>
+            <button class="btn btn-primary" @click="showHelpModal = false">
+              Got it!
+            </button>
           </div>
         </div>
         <form method="dialog" class="modal-backdrop">
@@ -97,154 +375,392 @@
 
     <!-- Resizer Handle -->
     <div
-      class="w-2 bg-base-300 hover:bg-primary cursor-col-resize flex items-center justify-center transition-colors z-10"
-      @mousedown="handleMouseDown"
+      class="w-2 cursor-col-resize bg-base-300 hover:bg-primary transition-colors z-10 flex items-center justify-center shrink-0"
+      @mousedown="startResize"
     >
-      <div class="w-1 h-8 bg-base-content/20 rounded-full"></div>
+      <div class="h-8 w-1 bg-base-content/20 rounded-full"></div>
     </div>
 
-    <!-- Sidebar -->
+    <!-- Right: Always-Visible Resizable Sidebar -->
     <div
-      class="flex flex-col bg-base-200 border-l border-base-300 shadow-xl z-10"
-      :style="{ width: sidebarWidth + 'px', minWidth: '260px' }"
+      class="flex flex-col bg-base-200 border-l border-base-300 shadow-xl z-20 shrink-0"
+      :style="{ width: sidebarWidth + 'px', minWidth: '260px', maxWidth: '600px' }"
     >
       <div
-        class="p-4 border-b border-base-300 font-bold text-lg flex items-center justify-between"
+        class="p-4 border-b border-base-300 font-bold text-lg bg-base-100 flex justify-between items-center"
       >
         <div class="flex items-center gap-2">
-          <i class="fa fa-cogs"></i> <span>Controls</span>
+          <Icon name="lucide:waves" class="h-5 w-5 text-primary" />
+          <span>Doppler Lab</span>
         </div>
-        <UButton
-          icon="i-lucide-book-open"
-          color="neutral"
-          variant="ghost"
-          size="xs"
+        <button
+          class="btn btn-ghost btn-xs btn-circle"
+          title="Physics Explanation"
           @click.stop="showHelpModal = true"
-        />
+        >
+          <Icon name="lucide:book-open" class="h-4 w-4" />
+        </button>
       </div>
 
-      <div class="overflow-y-auto flex-1 p-4 space-y-4">
+      <div class="flex-grow overflow-y-auto p-2 space-y-2 select-text">
         <!-- Panel 1: Control Panel -->
         <div class="collapse collapse-arrow bg-base-100 border border-base-300">
-          <input type="radio" name="my-accordion-1" checked="checked" />
-          <div class="collapse-title text-md font-medium">
-            Simulation Parameters
+          <input type="checkbox" checked />
+          <div class="collapse-title text-md font-medium flex items-center gap-2">
+            <Icon name="lucide:sliders-horizontal" class="h-4 w-4 text-primary" />
+            Control Panel
           </div>
-          <div class="collapse-content space-y-4 pt-2">
-            <!-- Velocity Control -->
+          <div class="collapse-content space-y-3 pt-1">
+            <!-- Quick Scenario Presets -->
+            <div class="grid grid-cols-3 gap-1.5">
+              <button
+                class="btn btn-xs btn-outline"
+                @click="applyPreset('subsonic')"
+              >
+                Subsonic
+              </button>
+              <button
+                class="btn btn-xs btn-outline btn-warning"
+                @click="applyPreset('mach1')"
+              >
+                Mach 1.0
+              </button>
+              <button
+                class="btn btn-xs btn-outline btn-error"
+                @click="applyPreset('supersonic')"
+              >
+                Mach 1.25
+              </button>
+            </div>
+
+            <!-- Source Velocity -->
             <div class="form-control w-full">
-              <label class="label">
-                <span class="label-text">Source Velocity (v)</span>
-                <span class="label-text-alt font-mono"
-                  >{{ params.velocity }} m/s</span
-                >
+              <label class="label py-1">
+                <span class="label-text text-xs">Source Velocity (v<sub>s</sub>)</span>
+                <span class="label-text-alt font-mono text-xs">
+                  {{ params.velocity }} m/s
+                </span>
               </label>
               <input
                 type="range"
-                min="-300"
-                max="300"
-                step="10"
-                class="range range-primary range-xs"
+                min="-450"
+                max="450"
+                step="5"
                 v-model.number="params.velocity"
-                :disabled="isPlaying"
+                class="range range-xs range-primary"
+                @change="onDirectionParamChange"
               />
-              <div
-                class="w-full flex justify-between text-xs px-2 mt-1 text-base-content/50"
-              >
-                <span>-300</span>
+              <div class="flex justify-between text-[10px] opacity-50 px-0.5 mt-0.5 font-mono">
+                <span>-450</span>
                 <span>0</span>
-                <span>300</span>
+                <span>+450</span>
               </div>
             </div>
 
-            <!-- Frequency Control -->
+            <!-- Source Frequency -->
             <div class="form-control w-full">
-              <label class="label">
-                <span class="label-text">Source Frequency (f)</span>
-                <span class="label-text-alt font-mono"
-                  >{{ params.frequency }} Hz</span
-                >
+              <label class="label py-1">
+                <span class="label-text text-xs">Source Frequency (f<sub>s</sub>)</span>
+                <span class="label-text-alt font-mono text-xs">
+                  {{ params.frequency }} Hz
+                </span>
               </label>
               <input
                 type="range"
-                min="1"
-                max="20"
+                min="4"
+                max="40"
                 step="1"
-                class="range range-secondary range-xs"
                 v-model.number="params.frequency"
-                :disabled="isPlaying"
+                class="range range-xs range-secondary"
               />
             </div>
 
-            <!-- Buttons -->
-            <div class="flex gap-2 pt-2">
-              <button
-                class="btn btn-primary flex-1 btn-sm"
-                @click="toggleSimulation"
+            <!-- Speed of Sound -->
+            <div class="form-control w-full">
+              <label class="label py-1">
+                <span class="label-text text-xs">Speed of Sound (c)</span>
+                <span class="label-text-alt font-mono text-xs">
+                  {{ params.speedOfSound }} m/s
+                </span>
+              </label>
+              <input
+                type="range"
+                min="120"
+                max="500"
+                step="1"
+                v-model.number="params.speedOfSound"
+                class="range range-xs range-accent"
+              />
+            </div>
+
+            <!-- Observer Perpendicular Offset -->
+            <div class="form-control w-full">
+              <label class="label py-1">
+                <span class="label-text text-xs">Observer Offset (d<sub>⊥</sub>)</span>
+                <span class="label-text-alt font-mono text-xs">
+                  {{ params.observerOffset }} m
+                </span>
+              </label>
+              <input
+                type="range"
+                min="6"
+                max="40"
+                step="1"
+                v-model.number="params.observerOffset"
+                class="range range-xs"
+                @input="updateObserverPosition"
+              />
+            </div>
+
+            <!-- Playback Time Scale -->
+            <div class="form-control w-full">
+              <label class="label py-1">
+                <span class="label-text text-xs">Playback Speed</span>
+                <span class="label-text-alt font-mono text-xs">
+                  {{ params.timeScale }}×
+                </span>
+              </label>
+              <select
+                v-model.number="params.timeScale"
+                class="select select-bordered select-xs w-full"
               >
-                {{ isPlaying ? "Pause" : "Start" }}
+                <option :value="0.1">0.1× (Ultra Slow)</option>
+                <option :value="0.25">0.25× (Recommended)</option>
+                <option :value="0.5">0.5× (Slow)</option>
+                <option :value="1">1.0× (Real Time)</option>
+              </select>
+            </div>
+
+            <!-- Visual Cue Toggles -->
+            <div class="flex items-center justify-between gap-2 pt-1 text-xs">
+              <label class="label cursor-pointer gap-1.5 py-0">
+                <input
+                  type="checkbox"
+                  v-model="showVectors"
+                  class="checkbox checkbox-xs checkbox-primary"
+                />
+                <span>Vectors</span>
+              </label>
+              <label class="label cursor-pointer gap-1.5 py-0">
+                <input
+                  type="checkbox"
+                  v-model="showMachCone"
+                  class="checkbox checkbox-xs checkbox-error"
+                />
+                <span>Mach Cone</span>
+              </label>
+              <label class="label cursor-pointer gap-1.5 py-0">
+                <input
+                  type="checkbox"
+                  v-model="autoLoop"
+                  class="checkbox checkbox-xs checkbox-accent"
+                />
+                <span>Loop</span>
+              </label>
+            </div>
+
+            <!-- Theoretical Extremes Preview -->
+            <div
+              class="rounded-lg bg-base-200 p-2.5 text-[11px] space-y-1 font-mono"
+            >
+              <div class="flex justify-between">
+                <span class="opacity-70 font-sans">Max approach f₀</span>
+                <span class="text-success font-bold">
+                  {{
+                    Math.abs(params.velocity) >= params.speedOfSound
+                      ? "Shock (∞)"
+                      : theoreticalMaxFreq.toFixed(1) + " Hz"
+                  }}
+                </span>
+              </div>
+              <div class="flex justify-between">
+                <span class="opacity-70 font-sans">Min recede f₀</span>
+                <span class="text-info font-bold">
+                  {{ theoreticalMinFreq.toFixed(1) }} Hz
+                </span>
+              </div>
+              <div v-if="machNumber >= 1" class="flex justify-between">
+                <span class="opacity-70 font-sans">Mach angle α</span>
+                <span class="text-error font-bold">
+                  {{ machAngleDeg.toFixed(1) }}°
+                </span>
+              </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="flex gap-2 pt-1">
+              <button class="btn btn-primary btn-sm flex-1" @click="toggleSimulation">
+                <Icon
+                  :name="
+                    isPlaying
+                      ? 'lucide:pause'
+                      : isFinished
+                        ? 'lucide:rotate-ccw'
+                        : 'lucide:play'
+                  "
+                  class="h-4 w-4"
+                />
+                {{ isPlaying ? "Pause" : isFinished ? "Restart" : "Start" }}
               </button>
               <button
-                class="btn btn-outline btn-error flex-1 btn-sm"
+                class="btn btn-outline btn-error btn-sm"
                 @click="resetSimulation"
               >
-                Reset
+                <Icon name="lucide:rotate-ccw" class="h-4 w-4" />
+                Restart
               </button>
             </div>
           </div>
         </div>
 
-        <!-- Panel 2: Live Data Panel -->
+        <!-- Panel 2: Chart Panel (Analysis Charts — Live Real-Time) -->
         <div class="collapse collapse-arrow bg-base-100 border border-base-300">
-          <input type="radio" name="my-accordion-1" />
-          <div class="collapse-title text-md font-medium">Live Data</div>
-          <div class="collapse-content space-y-2 pt-2 font-mono text-xs">
-            <div class="grid grid-cols-2 gap-x-2 gap-y-1">
-              <span class="opacity-70">Time:</span>
-              <span class="text-right">{{ time.toFixed(3) }} s</span>
-
-              <span class="opacity-70">Pos (x):</span>
-              <span class="text-right">{{ sourcePos.x.toFixed(2) }} m</span>
-
-              <span class="opacity-70">Vel (vx):</span>
-              <span class="text-right"
-                >{{ params.velocity.toFixed(1) }} m/s</span
+          <input type="checkbox" checked />
+          <div class="collapse-title text-md font-medium flex items-center gap-2">
+            <Icon name="lucide:line-chart" class="h-4 w-4 text-secondary" />
+            Analysis Charts
+          </div>
+          <div class="collapse-content space-y-2 pt-1">
+            <div class="form-control w-full">
+              <label class="label py-0.5">
+                <span class="label-text text-xs opacity-75">Plot Variable</span>
+              </label>
+              <select
+                v-model="selectedChart"
+                class="select select-bordered select-xs w-full"
               >
+                <option value="freq_time">Observed Frequency f₀ vs Time t</option>
+                <option value="radial_vel">Radial Velocity vᵣ vs Time t</option>
+                <option value="wavelength">Apparent Wavelength λ vs Time t</option>
+                <option value="freq_pos">Freq Ratio f₀/fₛ vs Source xₛ</option>
+              </select>
+            </div>
 
-              <span class="opacity-70">Obs. Freq:</span>
-              <span class="text-right text-primary font-bold">
-                {{ observedFreq ? observedFreq.toFixed(2) : "---" }} Hz
-              </span>
+            <div
+              class="h-52 w-full bg-base-100 rounded border border-base-200 p-1 relative"
+            >
+              <canvas ref="chartCanvasRef"></canvas>
+            </div>
+
+            <div class="flex items-center justify-between gap-2 text-[10px] opacity-65">
+              <span>Live update ({{ chartPointCount }} pts)</span>
+              <span v-if="isPlaying" class="text-success font-medium">● Streaming</span>
             </div>
 
             <button
-              class="btn btn-xs btn-outline w-full mt-2"
-              @click="exportLogsToCSV"
+              class="btn btn-xs btn-outline w-full"
+              :disabled="chartPointCount === 0"
+              @click="exportChartCSV"
             >
-              <i class="fa fa-download"></i> Export CSV
+              <Icon name="lucide:download" class="h-3.5 w-3.5" />
+              Export Chart Data (CSV)
             </button>
           </div>
         </div>
 
-        <!-- Panel 3: Chart Panel -->
+        <!-- Panel 3: Live Data Panel -->
         <div class="collapse collapse-arrow bg-base-100 border border-base-300">
-          <input type="radio" name="my-accordion-1" />
-          <div class="collapse-title text-md font-medium">Charts</div>
-          <div class="collapse-content pt-2">
-            <div class="h-40 w-full relative">
-              <canvas ref="chartCanvas"></canvas>
+          <input type="checkbox" checked />
+          <div class="collapse-title text-md font-medium flex items-center gap-2">
+            <Icon name="lucide:activity" class="h-4 w-4 text-accent" />
+            Live Data
+          </div>
+          <div class="collapse-content space-y-2 pt-1">
+            <div class="overflow-x-auto">
+              <table class="table table-xs w-full">
+                <tbody>
+                  <tr>
+                    <th class="font-medium opacity-75">Time (t)</th>
+                    <td class="font-mono text-right">
+                      {{ simulationTime.toFixed(3) }} s
+                    </td>
+                  </tr>
+                  <tr>
+                    <th class="font-medium opacity-75">Source Position (x<sub>s</sub>)</th>
+                    <td class="font-mono text-right">
+                      {{ sourcePos.x.toFixed(2) }} m
+                    </td>
+                  </tr>
+                  <tr>
+                    <th class="font-medium opacity-75">Distance to Mic (d)</th>
+                    <td class="font-mono text-right">
+                      {{ currentDistance.toFixed(2) }} m
+                    </td>
+                  </tr>
+                  <tr>
+                    <th class="font-medium opacity-75">Radial Velocity (v<sub>r</sub>)</th>
+                    <td class="font-mono text-right">
+                      {{ radialVelocity.toFixed(2) }} m/s
+                    </td>
+                  </tr>
+                  <tr>
+                    <th class="font-medium opacity-75">Mach Number (M)</th>
+                    <td
+                      class="font-mono text-right"
+                      :class="machNumber >= 1 ? 'text-error font-bold' : ''"
+                    >
+                      {{ machNumber.toFixed(3) }}
+                    </td>
+                  </tr>
+                  <tr>
+                    <th class="font-medium opacity-75">Observed Freq (f<sub>o</sub>)</th>
+                    <td class="font-mono text-right text-primary font-bold">
+                      {{
+                        isShockAtObserver
+                          ? "SHOCK"
+                          : observedFreq !== null
+                            ? observedFreq.toFixed(2) + " Hz"
+                            : "---"
+                      }}
+                    </td>
+                  </tr>
+                  <tr>
+                    <th class="font-medium opacity-75">Frequency Shift (Δf)</th>
+                    <td
+                      class="font-mono text-right font-semibold"
+                      :class="
+                        observedFreq === null
+                          ? ''
+                          : observedFreq >= params.frequency
+                            ? 'text-success'
+                            : 'text-info'
+                      "
+                    >
+                      {{
+                        observedFreq !== null && !isShockAtObserver
+                          ? (observedFreq - params.frequency >= 0 ? "+" : "") +
+                            (observedFreq - params.frequency).toFixed(2) +
+                            " Hz"
+                          : "---"
+                      }}
+                    </td>
+                  </tr>
+                  <tr>
+                    <th class="font-medium opacity-75">Apparent λ (c/f<sub>o</sub>)</th>
+                    <td class="font-mono text-right">
+                      {{
+                        observedWavelength !== null
+                          ? observedWavelength.toFixed(2) + " m"
+                          : "---"
+                      }}
+                    </td>
+                  </tr>
+                  <tr>
+                    <th class="font-medium opacity-75">Active Wavefronts</th>
+                    <td class="font-mono text-right">{{ activeWaveCount }}</td>
+                  </tr>
+                </tbody>
+              </table>
             </div>
-            <div class="flex gap-2 mt-2">
-              <button class="btn btn-xs btn-ghost flex-1" @click="resetChart">
-                Clear
-              </button>
-              <button
-                class="btn btn-xs btn-outline flex-1"
-                @click="exportChartData"
-              >
-                Export
-              </button>
-            </div>
+
+            <button
+              class="btn btn-sm btn-block btn-ghost border border-base-300 mt-2"
+              :disabled="logs.length === 0"
+              @click="exportLogsToCSV"
+            >
+              <Icon name="lucide:download" class="h-4 w-4" />
+              Export Simulation Data (CSV)
+            </button>
           </div>
         </div>
       </div>
@@ -253,275 +769,1561 @@
 </template>
 
 <script setup lang="ts">
-import { ref, reactive, onMounted, onUnmounted, watch, computed } from "vue";
+import {
+  ref,
+  reactive,
+  computed,
+  watch,
+  onMounted,
+  onBeforeUnmount,
+} from "vue";
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import * as CANNON from "cannon-es";
 import Chart from "chart.js/auto";
+import {
+  usePolyforkModel,
+  type NormalizedPolyforkModel,
+} from "~/composables/usePolyforkModel";
 
-// --- State ---
-const isPlaying = ref(false);
-const time = ref(0);
-const sidebarWidth = ref(320);
-const isDragging = ref(false);
+// --- Constants ---
+const ROAD_LENGTH = 360;
+const ROAD_WIDTH = 10;
+const START_DISTANCE = 125;
+const END_DISTANCE = 145;
+const VEHICLE_LENGTH = 6.2;
+const FIXED_DT = 1 / 60;
+const MAX_WAVE_RADIUS = 220;
+const MAX_WAVES = 160;
+const CHART_THROTTLE_FRAMES = 4;
+const MIN_SIDEBAR_WIDTH = 260;
+const MAX_SIDEBAR_WIDTH = 600;
+const MIN_CANVAS_WIDTH = 300;
+const WAVE_Y = 0.22;
+
+type CameraMode = "perspective" | "top" | "follow";
+type ChartMode = "freq_time" | "radial_vel" | "wavelength" | "freq_pos";
+
+interface WaveRecord {
+  id: number;
+  emitTime: number;
+  emitX: number;
+  emitZ: number;
+  emitVelX: number;
+  emitFreq: number;
+  emitSoundSpeed: number;
+  hitReceiver: boolean;
+  mesh: THREE.Mesh;
+  material: THREE.MeshBasicMaterial;
+}
+
+interface SimStateSnapshot {
+  t: number;
+  sourceX: number;
+  velocityX: number;
+  distance: number;
+  radialVel: number;
+  mach: number;
+  sourceFreq: number;
+  observedFreq: number | null;
+  freqRatio: number | null;
+  observedWavelength: number | null;
+  soundSpeed: number;
+  observerOffset: number;
+  shockFlag: boolean;
+  waveCount: number;
+}
+
+// --- Reactive UI State ---
 const canvasContainer = ref<HTMLElement | null>(null);
 const canvasRef = ref<HTMLCanvasElement | null>(null);
-const chartCanvas = ref<HTMLCanvasElement | null>(null);
-const showHelpModal = ref(true); // Auto-show on first load
+const chartCanvasRef = ref<HTMLCanvasElement | null>(null);
+
+const sidebarWidth = ref(340);
+const isDragging = ref(false);
+const showHelpModal = ref(false);
+const isLoadingAssets = ref(true);
+const assetLoadError = ref(false);
+
+const isPlaying = ref(false);
+const isFinished = ref(false);
+const cameraMode = ref<CameraMode>("perspective");
+const selectedChart = ref<ChartMode>("freq_time");
+const showVectors = ref(true);
+const showMachCone = ref(true);
+const autoLoop = ref(false);
+const audioEnabled = ref(false);
 
 // Physics Parameters
 const params = reactive({
-  velocity: 200, // m/s
-  frequency: 8, // Hz
-  speedOfSound: 343, // m/s
+  velocity: 140, // m/s (+X right, -X left)
+  frequency: 18, // Hz
+  speedOfSound: 343, // m/s (air at 20 °C)
+  observerOffset: 10, // m perpendicular to road centerline (-Z side)
+  timeScale: 0.25, // Slow-motion factor for visual clarity
 });
 
-// Simulation State
-const sourcePos = reactive({ x: -500, y: 0, z: 0 });
-const receiverPos = reactive({ x: 0, y: 0, z: 0 }); 
+// Live Telemetry
+const simulationTime = ref(0);
+const sourcePos = reactive({ x: -START_DISTANCE, y: 0, z: 0 });
+const currentDistance = ref(Math.hypot(START_DISTANCE, params.observerOffset));
+const radialVelocity = ref(0);
 const observedFreq = ref<number | null>(null);
-const logs = ref<any[]>([]);
-const waves = ref<{ id: number; emitTime: number; emitPos: THREE.Vector3 }[]>(
-  [],
-);
-let nextWaveId = 0;
-let lastEmitTime = -1;
+const observedWavelength = ref<number | null>(null);
+const isShockAtObserver = ref(false);
+const activeWaveCount = ref(0);
+const chartPointCount = ref(0);
 
-// Three.js Globals
+// Data Log
+const logs = ref<SimStateSnapshot[]>([]);
+
+// --- Computed Physics Values ---
+const machNumber = computed(
+  () => Math.abs(params.velocity) / Math.max(1, params.speedOfSound)
+);
+
+const machAngleDeg = computed(() => {
+  if (machNumber.value < 1) return 90;
+  return (Math.asin(1 / machNumber.value) * 180) / Math.PI;
+});
+
+const theoreticalMaxFreq = computed(() => {
+  const v = Math.abs(params.velocity);
+  const c = params.speedOfSound;
+  if (v >= c) return Number.POSITIVE_INFINITY;
+  return params.frequency * (c / (c - v));
+});
+
+const theoreticalMinFreq = computed(() => {
+  const v = Math.abs(params.velocity);
+  const c = params.speedOfSound;
+  return params.frequency * (c / (c + v));
+});
+
+const regimeLabel = computed(() => {
+  if (machNumber.value >= 1.02) return "Supersonic";
+  if (machNumber.value >= 0.98) return "Sonic (M≈1)";
+  if (Math.abs(radialVelocity.value) < 6) return "Passing";
+  return radialVelocity.value > 0 ? "Approaching" : "Receding";
+});
+
+const regimeBadgeClass = computed(() => {
+  if (machNumber.value >= 0.98) return "bg-rose-500 text-white";
+  if (Math.abs(radialVelocity.value) < 6) return "bg-amber-400 text-slate-900";
+  return radialVelocity.value > 0
+    ? "bg-emerald-500 text-white"
+    : "bg-sky-500 text-white";
+});
+
+// --- Three.js / Cannon.js / Chart.js Handles ---
 let scene: THREE.Scene;
 let camera: THREE.PerspectiveCamera;
 let renderer: THREE.WebGLRenderer;
 let controls: OrbitControls;
-let sourceMesh: THREE.Mesh;
-let receiverMesh: THREE.Mesh;
-let waveMeshes: Map<number, THREE.Mesh> = new Map();
 
-// Cannon.js Globals
 let world: CANNON.World;
 let sourceBody: CANNON.Body;
+let vehicleHalfHeight = 1.1;
 
-// Chart.js Globals
+let sourceGroup: THREE.Group;
+let sirenRedLight: THREE.Mesh | null = null;
+let sirenBlueLight: THREE.Mesh | null = null;
+let observerStationGroup: THREE.Group;
+let micPulseRing: THREE.Mesh | null = null;
+let micPulseMaterial: THREE.MeshBasicMaterial | null = null;
+let micPulseIntensity = 0;
+
+let velocityArrow: THREE.ArrowHelper | null = null;
+let radialArrow: THREE.ArrowHelper | null = null;
+let lineOfSight: THREE.Line | null = null;
+let machConeMesh: THREE.Mesh | null = null;
+
+// Shared wavefront ring geometry (disposed on unmount)
+let sharedRingGeo: THREE.RingGeometry | null = null;
+const activeWaves: WaveRecord[] = [];
+let nextWaveId = 1;
+let lastEmitTime = -Infinity;
+
+const loadedModels: NormalizedPolyforkModel[] = [];
 let chartInstance: Chart | null = null;
+let animationId: number | null = null;
+let frameCounter = 0;
+let lastFrameWallTime = 0;
+let physAccumulator = 0;
+let lastSirenPhase = 0;
+let cameraLerpActive = false;
+const targetCamPos = new THREE.Vector3();
+const targetLookAt = new THREE.Vector3();
 
-// Animation Loop
-let animationFrameId: number;
-const clock = new THREE.Clock();
+// Optional Web Audio Synthesizer
+let audioCtx: AudioContext | null = null;
+let audioOsc: OscillatorNode | null = null;
+let audioGain: GainNode | null = null;
 
 // --- Lifecycle ---
+onMounted(async () => {
+  if (!import.meta.client) return;
+  initThree();
+  initOrbitControls();
+  initPhysics();
+  initChart();
+  await loadPolyforkAssets();
+  resetSimulation();
+  window.addEventListener("resize", handleResize);
+  window.addEventListener("mousemove", handleMouseMove);
+  window.addEventListener("mouseup", handleMouseUp);
+  lastFrameWallTime = performance.now();
+  startRenderLoop();
+});
 
-onMounted(() => {
-  if (process.client) {
-    initThree();
-    initPhysics();
-    initChart();
-    startAnimationLoop();
-    window.addEventListener("resize", handleResize);
+onBeforeUnmount(() => {
+  if (!import.meta.client) return;
+  window.removeEventListener("resize", handleResize);
+  window.removeEventListener("mousemove", handleMouseMove);
+  window.removeEventListener("mouseup", handleMouseUp);
+
+  if (animationId !== null) {
+    cancelAnimationFrame(animationId);
+    animationId = null;
+  }
+
+  stopAudioContext();
+
+  // Clear wave meshes and shared geometry
+  clearWaveMeshes();
+  if (sharedRingGeo) {
+    sharedRingGeo.dispose();
+    sharedRingGeo = null;
+  }
+
+  // Dispose Polyfork models
+  for (const model of loadedModels) {
+    model.dispose();
+  }
+  loadedModels.length = 0;
+
+  // Dispose remaining procedural geometries/materials in scene
+  if (scene) {
+    scene.traverse((obj) => {
+      if (obj instanceof THREE.Mesh || obj instanceof THREE.Line) {
+        obj.geometry?.dispose();
+        const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+        for (const m of mats) {
+          m?.dispose();
+        }
+      }
+    });
+  }
+
+  if (controls) controls.dispose();
+  if (renderer) renderer.dispose();
+  if (chartInstance) {
+    chartInstance.destroy();
+    chartInstance = null;
   }
 });
 
-onUnmounted(() => {
-  if (process.client) {
-    window.removeEventListener("resize", handleResize);
-    cancelAnimationFrame(animationFrameId);
-    if (renderer) renderer.dispose();
-    if (chartInstance) chartInstance.destroy();
-  }
+// Watchers
+watch(selectedChart, () => {
+  updateChartData(true);
 });
+
+watch(showVectors, () => {
+  updatePhysicsCues();
+});
+
+watch(showMachCone, () => {
+  updatePhysicsCues();
+});
+
+watch(
+  () => params.observerOffset,
+  () => {
+    updateObserverPosition();
+    updatePhysicsCues();
+  }
+);
 
 // --- Sidebar Resizing ---
-const handleMouseDown = () => { isDragging.value = true; document.body.style.cursor = "col-resize"; };
-const handleMouseMove = (e: MouseEvent) => {
-  if (!isDragging.value) return;
-  const maxWidth = window.innerWidth - 300;
-  const newWidth = window.innerWidth - e.clientX;
-  if (newWidth >= 260 && newWidth <= maxWidth) { sidebarWidth.value = newWidth; handleResize(); }
-};
-const handleMouseUp = () => { isDragging.value = false; document.body.style.cursor = "default"; };
-
-// --- Initialization ---
-function initThree() {
-  if (!canvasContainer.value || !canvasRef.value) return;
-  scene = new THREE.Scene();
-  scene.background = new THREE.Color(0x111111);
-  const gridHelper = new THREE.GridHelper(1000, 50, 0x444444, 0x222222);
-  scene.add(gridHelper);
-  const axesHelper = new THREE.AxesHelper(20);
-  scene.add(axesHelper);
-  const aspect = canvasContainer.value.clientWidth / canvasContainer.value.clientHeight;
-  camera = new THREE.PerspectiveCamera(45, aspect, 0.1, 2000);
-  camera.position.set(0, 150, 200);
-  camera.lookAt(0, 0, 0);
-  renderer = new THREE.WebGLRenderer({ canvas: canvasRef.value, antialias: true, });
-  renderer.setSize(canvasContainer.value.clientWidth, canvasContainer.value.clientHeight,);
-  renderer.setPixelRatio(window.devicePixelRatio);
-  controls = new OrbitControls(camera, renderer.domElement);
-  controls.enableDamping = true;
-  const sourceGeo = new THREE.SphereGeometry(2, 16, 16);
-  const sourceMat = new THREE.MeshBasicMaterial({ color: 0xff0000 });
-  sourceMesh = new THREE.Mesh(sourceGeo, sourceMat);
-  scene.add(sourceMesh);
-  const receiverGeo = new THREE.SphereGeometry(2, 16, 16);
-  const receiverMat = new THREE.MeshBasicMaterial({ color: 0x0088ff });
-  receiverMesh = new THREE.Mesh(receiverGeo, receiverMat);
-  receiverMesh.position.set(receiverPos.x, receiverPos.y, receiverPos.z);
-  scene.add(receiverMesh);
+function clampSidebarWidth(desired: number): number {
+  const maxAllowed = Math.min(
+    MAX_SIDEBAR_WIDTH,
+    Math.max(MIN_SIDEBAR_WIDTH, window.innerWidth - MIN_CANVAS_WIDTH - 8)
+  );
+  return Math.max(MIN_SIDEBAR_WIDTH, Math.min(maxAllowed, desired));
 }
 
+function startResize() {
+  isDragging.value = true;
+}
+
+function handleMouseMove(e: MouseEvent) {
+  if (!isDragging.value) return;
+  const desired = window.innerWidth - e.clientX;
+  sidebarWidth.value = clampSidebarWidth(desired);
+  handleResize();
+}
+
+function handleMouseUp() {
+  if (isDragging.value) {
+    isDragging.value = false;
+  }
+}
+
+// --- Three.js Setup ---
+function initThree() {
+  if (!canvasContainer.value || !canvasRef.value) return;
+
+  scene = new THREE.Scene();
+  scene.background = new THREE.Color(0xcde4f7);
+  scene.fog = new THREE.Fog(0xcde4f7, 175, 430);
+
+  const width = canvasContainer.value.clientWidth || 800;
+  const height = canvasContainer.value.clientHeight || 600;
+
+  camera = new THREE.PerspectiveCamera(45, width / height, 0.5, 900);
+  camera.position.set(-22, 46, 88);
+
+  renderer = new THREE.WebGLRenderer({
+    canvas: canvasRef.value,
+    antialias: true,
+    powerPreference: "high-performance",
+  });
+  renderer.setSize(width, height);
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.05;
+
+  // Lighting
+  const hemiLight = new THREE.HemisphereLight(0xf0f7ff, 0x5c7c4f, 0.95);
+  hemiLight.position.set(0, 120, 0);
+  scene.add(hemiLight);
+
+  const sunLight = new THREE.DirectionalLight(0xfff4e0, 1.55);
+  sunLight.position.set(60, 95, 70);
+  sunLight.castShadow = true;
+  sunLight.shadow.mapSize.set(2048, 2048);
+  sunLight.shadow.camera.near = 10;
+  sunLight.shadow.camera.far = 300;
+  const d = 140;
+  sunLight.shadow.camera.left = -d;
+  sunLight.shadow.camera.right = d;
+  sunLight.shadow.camera.top = d * 0.65;
+  sunLight.shadow.camera.bottom = -d * 0.65;
+  sunLight.shadow.bias = -0.0005;
+  scene.add(sunLight);
+
+  buildEnvironment();
+
+  // Shared ring geometry for expanding wavefronts (unit outer radius = 1)
+  sharedRingGeo = new THREE.RingGeometry(0.985, 1.0, 96);
+  sharedRingGeo.rotateX(-Math.PI / 2);
+
+  // Moving sound source group
+  sourceGroup = new THREE.Group();
+  scene.add(sourceGroup);
+
+  // Rooftop siren glow indicators attached after vehicle model loads
+  const sirenGeo = new THREE.SphereGeometry(0.32, 12, 12);
+  sirenRedLight = new THREE.Mesh(
+    sirenGeo,
+    new THREE.MeshBasicMaterial({ color: 0xef4444 })
+  );
+  sirenBlueLight = new THREE.Mesh(
+    sirenGeo,
+    new THREE.MeshBasicMaterial({ color: 0x3b82f6 })
+  );
+  sirenRedLight.position.set(0.9, 3.1, -0.45);
+  sirenBlueLight.position.set(0.9, 3.1, 0.45);
+  sourceGroup.add(sirenRedLight, sirenBlueLight);
+
+  // Observer station group (moves perpendicular along -Z when d_perp changes)
+  observerStationGroup = new THREE.Group();
+  scene.add(observerStationGroup);
+
+  // Glowing pulse ring at microphone location showing wave arrivals
+  const pulseGeo = new THREE.RingGeometry(0.55, 1.35, 36);
+  pulseGeo.rotateX(-Math.PI / 2);
+  micPulseMaterial = new THREE.MeshBasicMaterial({
+    color: 0x10b981,
+    transparent: true,
+    opacity: 0.0,
+    depthWrite: false,
+    side: THREE.DoubleSide,
+  });
+  micPulseRing = new THREE.Mesh(pulseGeo, micPulseMaterial);
+  micPulseRing.position.set(0, 0.25, 0);
+  observerStationGroup.add(micPulseRing);
+
+  // Velocity vector & radial component arrows
+  velocityArrow = new THREE.ArrowHelper(
+    new THREE.Vector3(1, 0, 0),
+    new THREE.Vector3(0, 2.2, 0),
+    12,
+    0x0284c7,
+    2.4,
+    1.5
+  );
+  scene.add(velocityArrow);
+
+  radialArrow = new THREE.ArrowHelper(
+    new THREE.Vector3(0, 0, -1),
+    new THREE.Vector3(0, 2.2, 0),
+    8,
+    0x10b981,
+    2.0,
+    1.3
+  );
+  scene.add(radialArrow);
+
+  // Line of sight from source to microphone
+  const losGeo = new THREE.BufferGeometry().setFromPoints([
+    new THREE.Vector3(0, 1.6, 0),
+    new THREE.Vector3(0, 1.6, -params.observerOffset),
+  ]);
+  const losMat = new THREE.LineDashedMaterial({
+    color: 0x334155,
+    dashSize: 1.5,
+    gapSize: 1.2,
+    transparent: true,
+    opacity: 0.55,
+  });
+  lineOfSight = new THREE.Line(losGeo, losMat);
+  scene.add(lineOfSight);
+
+  // Supersonic Mach cone (open-ended translucent cone trailing behind vehicle)
+  const coneGeo = new THREE.ConeGeometry(1, 1, 48, 1, true);
+  // Tip at origin (0,0,0), base at (0,-1,0) -> rotate -90 deg around Z so base trails toward -X
+  coneGeo.translate(0, -0.5, 0);
+  coneGeo.rotateZ(-Math.PI / 2);
+  const coneMat = new THREE.MeshBasicMaterial({
+    color: 0xf43f5e,
+    transparent: true,
+    opacity: 0.16,
+    side: THREE.DoubleSide,
+    depthWrite: false,
+  });
+  machConeMesh = new THREE.Mesh(coneGeo, coneMat);
+  machConeMesh.visible = false;
+  scene.add(machConeMesh);
+
+  updateObserverPosition();
+}
+
+function buildEnvironment() {
+  // Ground meadow
+  const ground = new THREE.Mesh(
+    new THREE.PlaneGeometry(900, 700),
+    new THREE.MeshStandardMaterial({
+      color: 0x7cb068,
+      roughness: 0.95,
+      metalness: 0.0,
+    })
+  );
+  ground.rotation.x = -Math.PI / 2;
+  ground.receiveShadow = true;
+  scene.add(ground);
+
+  // Subtle concentric ground distance grid around observer origin
+  const ringRadii = [20, 40, 60, 80, 100, 120];
+  for (const r of ringRadii) {
+    const geo = new THREE.RingGeometry(r - 0.12, r + 0.12, 96);
+    geo.rotateX(-Math.PI / 2);
+    const mat = new THREE.MeshBasicMaterial({
+      color: 0x4b6e3f,
+      transparent: true,
+      opacity: 0.22,
+      depthWrite: false,
+    });
+    const ring = new THREE.Mesh(geo, mat);
+    ring.position.y = 0.015;
+    scene.add(ring);
+  }
+
+  // Asphalt Highway
+  const road = new THREE.Mesh(
+    new THREE.PlaneGeometry(ROAD_LENGTH, ROAD_WIDTH),
+    new THREE.MeshStandardMaterial({
+      color: 0x3b424d,
+      roughness: 0.88,
+      metalness: 0.05,
+    })
+  );
+  road.rotation.x = -Math.PI / 2;
+  road.position.y = 0.02;
+  road.receiveShadow = true;
+  scene.add(road);
+
+  // Shoulder gravel strips
+  const shoulderGeo = new THREE.PlaneGeometry(ROAD_LENGTH, 1.8);
+  const shoulderMat = new THREE.MeshStandardMaterial({
+    color: 0x9ca3af,
+    roughness: 0.95,
+  });
+  for (const side of [-1, 1]) {
+    const shoulder = new THREE.Mesh(shoulderGeo, shoulderMat);
+    shoulder.rotation.x = -Math.PI / 2;
+    shoulder.position.set(0, 0.018, side * (ROAD_WIDTH / 2 + 0.9));
+    shoulder.receiveShadow = true;
+    scene.add(shoulder);
+  }
+
+  // White edge lines
+  const edgeGeo = new THREE.PlaneGeometry(ROAD_LENGTH, 0.22);
+  const edgeMat = new THREE.MeshBasicMaterial({ color: 0xf8fafc });
+  for (const side of [-1, 1]) {
+    const edge = new THREE.Mesh(edgeGeo, edgeMat);
+    edge.rotation.x = -Math.PI / 2;
+    edge.position.set(0, 0.032, side * (ROAD_WIDTH / 2 - 0.45));
+    scene.add(edge);
+  }
+
+  // Dashed yellow centerline
+  const dashGeo = new THREE.PlaneGeometry(4.0, 0.22);
+  const dashMat = new THREE.MeshBasicMaterial({ color: 0xfacc15 });
+  for (let x = -ROAD_LENGTH / 2 + 6; x <= ROAD_LENGTH / 2 - 6; x += 10) {
+    const dash = new THREE.Mesh(dashGeo, dashMat);
+    dash.rotation.x = -Math.PI / 2;
+    dash.position.set(x, 0.032, 0);
+    scene.add(dash);
+  }
+
+  // Closest-approach line at x = 0
+  const zeroLine = new THREE.Mesh(
+    new THREE.PlaneGeometry(0.45, ROAD_WIDTH),
+    new THREE.MeshBasicMaterial({
+      color: 0x10b981,
+      transparent: true,
+      opacity: 0.85,
+    })
+  );
+  zeroLine.rotation.x = -Math.PI / 2;
+  zeroLine.position.set(0, 0.036, 0);
+  scene.add(zeroLine);
+
+  // Distance tick markers every 20m along highway
+  const tickGeo = new THREE.PlaneGeometry(0.35, 1.3);
+  const tickMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8 });
+  for (let x = -120; x <= 120; x += 20) {
+    if (x === 0) continue;
+    const tick = new THREE.Mesh(tickGeo, tickMat);
+    tick.rotation.x = -Math.PI / 2;
+    tick.position.set(x, 0.034, ROAD_WIDTH / 2 - 1.1);
+    scene.add(tick);
+  }
+}
+
+function initOrbitControls() {
+  if (!camera || !renderer) return;
+  controls = new OrbitControls(camera, renderer.domElement);
+  controls.enableDamping = true;
+  controls.dampingFactor = 0.06;
+  controls.maxPolarAngle = Math.PI / 2 - 0.04;
+  controls.minDistance = 14;
+  controls.maxDistance = 300;
+  controls.target.set(0, 2, -3);
+  controls.update();
+  // Cancel smooth transition when user manually drags/zooms
+  controls.addEventListener("start", () => {
+    cameraLerpActive = false;
+  });
+}
+
+// --- Polyfork Asset Loading ---
+async function loadPolyforkAssets() {
+  const { loadPolyforkModel, createFallbackModel } = usePolyforkModel();
+  isLoadingAssets.value = true;
+  assetLoadError.value = false;
+
+  try {
+    const [
+      ambulanceRes,
+      shelterRes,
+      micRes,
+      travellerRes,
+      benchRes,
+      coneRes,
+      guardrailRes,
+      lampRes,
+      pineRes,
+    ] = await Promise.allSettled([
+      loadPolyforkModel("/models/polyfork/ambulance-van.glb", {
+        targetLength: VEHICLE_LENGTH,
+        rotationY: Math.PI / 2, // Ambulance faces +Z in glTF; rotate to +X
+        alignBottomToZero: true,
+      }),
+      loadPolyforkModel("/models/polyfork/bus-shelter.glb", {
+        targetLength: 5.2,
+        rotationY: 0, // Back wall is at -Z; open front faces +Z toward road
+        alignBottomToZero: true,
+      }),
+      loadPolyforkModel("/models/polyfork/vintage-microphone-stand.glb", {
+        targetHeight: 1.9,
+        alignBottomToZero: true,
+      }),
+      loadPolyforkModel("/models/polyfork/traveller.glb", {
+        targetHeight: 1.85,
+        rotationY: 0, // Face features point toward +Z (toward road)
+        alignBottomToZero: true,
+      }),
+      loadPolyforkModel("/models/polyfork/granite-plaza-bench.glb", {
+        targetLength: 2.3,
+        alignBottomToZero: true,
+      }),
+      loadPolyforkModel("/models/polyfork/traffic-cone.glb", {
+        targetHeight: 0.9,
+        alignBottomToZero: true,
+      }),
+      loadPolyforkModel("/models/polyfork/guardrail.glb", {
+        targetLength: 6.0,
+        alignBottomToZero: true,
+      }),
+      loadPolyforkModel("/models/polyfork/street-lamp.glb", {
+        targetHeight: 7.5,
+        alignBottomToZero: true,
+      }),
+      loadPolyforkModel("/models/polyfork/pine-tree.glb", {
+        targetHeight: 8.5,
+        alignBottomToZero: true,
+      }),
+    ]);
+
+    // 1. Hero Ambulance Van (moving sound source)
+    const ambulance =
+      ambulanceRes.status === "fulfilled"
+        ? ambulanceRes.value
+        : createFallbackModel(VEHICLE_LENGTH, 2.6, 2.2, 0xef4444, true);
+    if (ambulanceRes.status === "rejected") assetLoadError.value = true;
+    loadedModels.push(ambulance);
+    sourceGroup.add(ambulance.object);
+
+    // Align cannon-es collision box to actual normalized bounding box
+    vehicleHalfHeight = ambulance.halfExtents.y;
+    if (sourceBody) {
+      sourceBody.shapes = [];
+      sourceBody.addShape(
+        new CANNON.Box(
+          new CANNON.Vec3(
+            ambulance.halfExtents.x,
+            ambulance.halfExtents.y,
+            ambulance.halfExtents.z
+          )
+        )
+      );
+      sourceBody.position.y = vehicleHalfHeight;
+      sourceBody.updateMassProperties();
+    }
+
+    // Place siren glow spheres right on top of ambulance roof cab
+    const sirenY = ambulance.size.y + 0.08;
+    const sirenX = ambulance.size.x * 0.16;
+    if (sirenRedLight && sirenBlueLight) {
+      sirenRedLight.position.set(sirenX, sirenY, -0.45);
+      sirenBlueLight.position.set(sirenX, sirenY, 0.45);
+    }
+
+    // 2. Observer Station: Microphone Stand (at exact receiver origin x=0, z=0 inside group)
+    const micModel =
+      micRes.status === "fulfilled"
+        ? micRes.value
+        : createFallbackModel(0.4, 1.8, 0.4, 0x0ea5e9, true);
+    if (micRes.status === "rejected") assetLoadError.value = true;
+    loadedModels.push(micModel);
+    observerStationGroup.add(micModel.object);
+
+    // 3. Bus Shelter behind the observer
+    if (shelterRes.status === "fulfilled") {
+      loadedModels.push(shelterRes.value);
+      const shelter = shelterRes.value.object;
+      shelter.position.set(0, 0, -3.1);
+      observerStationGroup.add(shelter);
+    } else {
+      assetLoadError.value = true;
+    }
+
+    // 4. Human Listener (Traveller) standing right beside the microphone
+    if (travellerRes.status === "fulfilled") {
+      loadedModels.push(travellerRes.value);
+      const traveller = travellerRes.value.object;
+      traveller.position.set(-1.6, 0, -1.0);
+      observerStationGroup.add(traveller);
+    } else {
+      assetLoadError.value = true;
+    }
+
+    // 5. Bench under the shelter
+    if (benchRes.status === "fulfilled") {
+      loadedModels.push(benchRes.value);
+      const bench = benchRes.value.object;
+      bench.position.set(0.5, 0, -2.9);
+      observerStationGroup.add(bench);
+    } else {
+      assetLoadError.value = true;
+    }
+
+    // 6. Traffic Cones marking the closest-approach measurement gate
+    if (coneRes.status === "fulfilled") {
+      loadedModels.push(coneRes.value);
+      const coneCoords: Array<[number, number]> = [
+        [-20, ROAD_WIDTH / 2 + 0.65],
+        [-20, -ROAD_WIDTH / 2 - 0.65],
+        [0, ROAD_WIDTH / 2 + 0.65],
+        [20, ROAD_WIDTH / 2 + 0.65],
+        [20, -ROAD_WIDTH / 2 - 0.65],
+        [-100, -ROAD_WIDTH / 2 - 0.65],
+        [100, -ROAD_WIDTH / 2 - 0.65],
+      ];
+      for (const [cx, cz] of coneCoords) {
+        const cone = coneRes.value.object.clone();
+        cone.position.set(cx, 0, cz);
+        scene.add(cone);
+      }
+    } else {
+      assetLoadError.value = true;
+    }
+
+    // 7. Guardrails lining both sides (leave a gap around the observer station)
+    if (guardrailRes.status === "fulfilled") {
+      loadedModels.push(guardrailRes.value);
+      const step = Math.max(4.5, guardrailRes.value.size.x - 0.15);
+      for (let x = -150; x <= 150; x += step) {
+        // Near (+Z) side continuous
+        const railPos = guardrailRes.value.object.clone();
+        railPos.position.set(x, 0, ROAD_WIDTH / 2 + 1.85);
+        railPos.rotation.y = Math.PI;
+        scene.add(railPos);
+
+        // Far (-Z) side gap around x = 0 for bus shelter visibility
+        if (Math.abs(x) > 8) {
+          const railNeg = guardrailRes.value.object.clone();
+          railNeg.position.set(x, 0, -ROAD_WIDTH / 2 - 1.85);
+          scene.add(railNeg);
+        }
+      }
+    } else {
+      assetLoadError.value = true;
+    }
+
+    // 8. Street Lamps along highway shoulders
+    if (lampRes.status === "fulfilled") {
+      loadedModels.push(lampRes.value);
+      for (let x = -120; x <= 120; x += 30) {
+        if (Math.abs(x) < 10) continue;
+        const lamp = lampRes.value.object.clone();
+        lamp.position.set(x, 0, -ROAD_WIDTH / 2 - 3.0);
+        scene.add(lamp);
+      }
+    } else {
+      assetLoadError.value = true;
+    }
+
+    // 9. Low-poly Pine Trees framing the countryside backdrop
+    if (pineRes.status === "fulfilled") {
+      loadedModels.push(pineRes.value);
+      for (let i = 0; i < 48; i++) {
+        const seed = Math.sin(i * 19.317 + 1.7) * 43758.5453;
+        const rand = seed - Math.floor(seed);
+        const side = i % 3 === 0 ? 1 : -1;
+        const x = -165 + (i * 330) / 48 + (rand - 0.5) * 6;
+        const z = side * (22 + rand * 48);
+        // Keep clear corridor around observer station when offset is large
+        if (side === -1 && Math.abs(x) < 16 && Math.abs(z) < 46) continue;
+        const tree = pineRes.value.object.clone();
+        tree.position.set(x, 0, z);
+        tree.rotation.y = rand * Math.PI * 2;
+        tree.scale.setScalar(0.75 + rand * 0.7);
+        scene.add(tree);
+      }
+    } else {
+      assetLoadError.value = true;
+    }
+
+    syncSourceVisuals();
+  } catch {
+    assetLoadError.value = true;
+  } finally {
+    isLoadingAssets.value = false;
+  }
+}
+
+// --- Cannon-es Physics Setup ---
 function initPhysics() {
   world = new CANNON.World();
-  world.gravity.set(0, 0, 0);
-  const shape = new CANNON.Sphere(2);
+  world.gravity.set(0, -9.81, 0);
+
+  const groundBody = new CANNON.Body({
+    mass: 0,
+    shape: new CANNON.Plane(),
+  });
+  groundBody.quaternion.setFromEuler(-Math.PI / 2, 0, 0);
+  world.addBody(groundBody);
+
   sourceBody = new CANNON.Body({
-    mass: 1,
-    position: new CANNON.Vec3(-500, 0, 0),
-    shape: shape,
+    mass: 0,
     type: CANNON.Body.KINEMATIC,
+    position: new CANNON.Vec3(-START_DISTANCE, vehicleHalfHeight, 0),
+    shape: new CANNON.Box(new CANNON.Vec3(VEHICLE_LENGTH / 2, 1.3, 1.1)),
   });
   sourceBody.velocity.set(params.velocity, 0, 0);
   world.addBody(sourceBody);
 }
 
-function initChart() {
-  if (!chartCanvas.value) return;
-  chartInstance = new Chart(chartCanvas.value, {
-    type: "line",
-    data: { labels: [], datasets: [{ label: "Observed Frequency (Hz)", data: [], borderColor: "#0088ff", tension: 0.1, pointRadius: 2, },], },
-    options: {
-      responsive: true, maintainAspectRatio: false, animation: false,
-      scales: { x: { title: { display: true, text: "Time (s)" } }, y: { title: { display: true, text: "Freq (Hz)" } }, },
-    },
-  });
+// --- Helpers for Positions & Direction ---
+function getStartX(): number {
+  return params.velocity >= 0 ? -START_DISTANCE : START_DISTANCE;
 }
 
-// --- Simulation Logic ---
-function toggleSimulation() {
-  isPlaying.value = !isPlaying.value;
-  if (isPlaying.value) clock.start(); else clock.stop();
+function updateObserverPosition() {
+  if (!observerStationGroup) return;
+  observerStationGroup.position.set(0, 0, -params.observerOffset);
+  updateKinematicsReadout();
+}
+
+function onDirectionParamChange() {
+  if (!isPlaying.value && simulationTime.value === 0) {
+    resetSimulation();
+  } else {
+    syncSourceVisuals();
+    updatePhysicsCues();
+  }
+}
+
+function applyPreset(preset: "subsonic" | "mach1" | "supersonic") {
+  if (preset === "subsonic") {
+    params.velocity = 140;
+    params.speedOfSound = 343;
+    params.frequency = 18;
+    params.observerOffset = 10;
+    params.timeScale = 0.25;
+  } else if (preset === "mach1") {
+    params.velocity = 343;
+    params.speedOfSound = 343;
+    params.frequency = 20;
+    params.observerOffset = 12;
+    params.timeScale = 0.1;
+  } else {
+    params.velocity = 430;
+    params.speedOfSound = 343;
+    params.frequency = 20;
+    params.observerOffset = 14;
+    params.timeScale = 0.1;
+  }
+  resetSimulation();
+  isPlaying.value = true;
+}
+
+// --- Wave & Simulation Logic ---
+function clearWaveMeshes() {
+  for (const w of activeWaves) {
+    scene?.remove(w.mesh);
+    w.material.dispose();
+  }
+  activeWaves.length = 0;
+  activeWaveCount.value = 0;
 }
 
 function resetSimulation() {
-  isPlaying.value = false; time.value = 0; lastEmitTime = -1; observedFreq.value = null; logs.value = []; waves.value = [];
-  sourceBody.position.set(-500, 0, 0);
-  sourceBody.velocity.set(params.velocity, 0, 0);
-  sourcePos.x = -500; sourcePos.y = 0; sourcePos.z = 0;
-  sourceMesh.position.set(-500, 0, 0);
-  waveMeshes.forEach((mesh) => scene.remove(mesh));
-  waveMeshes.clear();
-  resetChart();
+  isPlaying.value = false;
+  isFinished.value = false;
+  simulationTime.value = 0;
+  physAccumulator = 0;
+  frameCounter = 0;
+  lastEmitTime = -Infinity;
+  observedFreq.value = null;
+  observedWavelength.value = null;
+  isShockAtObserver.value = false;
+  micPulseIntensity = 0;
+
+  clearWaveMeshes();
+  clearLogs();
+
+  const startX = getStartX();
+  if (sourceBody) {
+    sourceBody.position.set(startX, vehicleHalfHeight, 0);
+    sourceBody.velocity.set(params.velocity, 0, 0);
+  }
+  sourcePos.x = startX;
+  sourcePos.y = vehicleHalfHeight;
+  sourcePos.z = 0;
+
+  updateKinematicsReadout();
+  syncSourceVisuals();
+  updatePhysicsCues();
+  updateChartData(true);
 }
 
-function stepSimulation(dt: number) {
-  sourceBody.velocity.set(params.velocity, 0, 0);
-  world.step(1 / 60, dt, 3);
-  sourceMesh.position.copy(sourceBody.position as any);
-  sourcePos.x = sourceBody.position.x;
-  sourcePos.y = sourceBody.position.y;
-  sourcePos.z = sourceBody.position.z;
-  const period = 1 / params.frequency;
-  if (time.value - lastEmitTime >= period) { emitWave(); lastEmitTime = time.value; }
-  updateWaves(dt);
-  logFrame();
+function toggleSimulation() {
+  if (isFinished.value) {
+    resetSimulation();
+    isPlaying.value = true;
+    return;
+  }
+  isPlaying.value = !isPlaying.value;
+  if (!isPlaying.value) {
+    updateChartData(true);
+  }
 }
 
-function emitWave() {
-  const id = nextWaveId++;
-  waves.value.push({ id, emitTime: time.value, emitPos: new THREE.Vector3(sourcePos.x, sourcePos.y, sourcePos.z), });
-  const curve = new THREE.EllipseCurve(0, 0, 1, 1, 0, 2 * Math.PI, false, 0);
-  const points = curve.getPoints(64);
-  const geometry = new THREE.BufferGeometry().setFromPoints(points);
-  geometry.rotateX(-Math.PI / 2);
-  const material = new THREE.LineBasicMaterial({ color: 0xffff00 });
-  const line = new THREE.LineLoop(geometry, material);
-  line.position.copy(sourceMesh.position);
-  scene.add(line);
-  waveMeshes.set(id, line);
+function updateKinematicsReadout() {
+  const dx = 0 - sourcePos.x;
+  const dz = -params.observerOffset - sourcePos.z;
+  const dist = Math.hypot(dx, dz);
+  currentDistance.value = dist;
+  radialVelocity.value = dist > 1e-4 ? (params.velocity * dx) / dist : 0;
+}
+
+function syncSourceVisuals() {
+  if (!sourceGroup) return;
+  // Keep bottom of vehicle aligned with road (y = 0)
+  sourceGroup.position.set(sourcePos.x, 0, sourcePos.z);
+  // Flip vehicle yaw smoothly so it always drives forward
+  sourceGroup.rotation.y = params.velocity >= 0 ? 0 : Math.PI;
+}
+
+function emitWave(emitTime: number, emitX: number) {
+  if (!sharedRingGeo || !scene) return;
+  if (activeWaves.length >= MAX_WAVES) {
+    const oldest = activeWaves.shift();
+    if (oldest) {
+      scene.remove(oldest.mesh);
+      oldest.material.dispose();
+    }
+  }
+
+  const mat = new THREE.MeshBasicMaterial({
+    color: 0xf59e0b,
+    transparent: true,
+    opacity: 0.9,
+    depthWrite: false,
+    side: THREE.DoubleSide,
+  });
+  const mesh = new THREE.Mesh(sharedRingGeo, mat);
+  mesh.position.set(emitX, WAVE_Y, 0);
+  mesh.scale.set(0.5, 1, 0.5);
+  scene.add(mesh);
+
+  activeWaves.push({
+    id: nextWaveId++,
+    emitTime,
+    emitX,
+    emitZ: 0,
+    emitVelX: params.velocity,
+    emitFreq: params.frequency,
+    emitSoundSpeed: params.speedOfSound,
+    hitReceiver: false,
+    mesh,
+    material: mat,
+  });
+  activeWaveCount.value = activeWaves.length;
 }
 
 function updateWaves(dt: number) {
-  const c = params.speedOfSound;
-  const receiverVec = new THREE.Vector3(receiverPos.x, receiverPos.y, receiverPos.z,);
-  for (let i = waves.value.length - 1; i >= 0; i--) {
-    const wave = waves.value[i];
-    const age = time.value - wave.emitTime;
-    const radius = c * age;
-    const mesh = waveMeshes.get(wave.id);
-    if (mesh) mesh.scale.set(radius, radius, radius);
-    const distToReceiver = wave.emitPos.distanceTo(receiverVec);
-    const prevRadius = c * (age - dt);
-    if (distToReceiver >= prevRadius && distToReceiver <= radius) calculateDoppler(wave);
-    if (radius > 1000) {
-      const m = waveMeshes.get(wave.id);
-      if (m) scene.remove(m);
-      waveMeshes.delete(wave.id);
-      waves.value.splice(i, 1);
+  const obsX = 0;
+  const obsZ = -params.observerOffset;
+
+  for (let i = activeWaves.length - 1; i >= 0; i--) {
+    const w = activeWaves[i]!;
+    const age = simulationTime.value - w.emitTime;
+    const radius = w.emitSoundSpeed * age;
+    const prevRadius = w.emitSoundSpeed * Math.max(0, age - dt);
+
+    w.mesh.scale.set(Math.max(0.25, radius), 1, Math.max(0.25, radius));
+
+    // Smooth color & opacity transition from amber (fresh) to sky-blue (distant)
+    const norm = Math.min(1, radius / MAX_WAVE_RADIUS);
+    w.material.opacity = w.hitReceiver
+      ? Math.max(0, 0.72 * (1 - norm))
+      : Math.max(0, 0.92 * (1 - norm));
+
+    if (!w.hitReceiver) {
+      const distToObs = Math.hypot(obsX - w.emitX, obsZ - w.emitZ);
+      if (distToObs >= prevRadius && distToObs <= radius) {
+        w.hitReceiver = true;
+        w.material.color.setHex(0x10b981);
+        onWaveHitReceiver(w, distToObs);
+      } else {
+        // Blend amber -> cyan as wavefront expands
+        w.material.color.setRGB(
+          0.96 - 0.72 * norm,
+          0.62 + 0.12 * norm,
+          0.04 + 0.88 * norm
+        );
+      }
+    }
+
+    if (radius > MAX_WAVE_RADIUS) {
+      scene.remove(w.mesh);
+      w.material.dispose();
+      activeWaves.splice(i, 1);
+    }
+  }
+  activeWaveCount.value = activeWaves.length;
+}
+
+function onWaveHitReceiver(w: WaveRecord, distToObs: number) {
+  const ux = (0 - w.emitX) / Math.max(1e-4, distToObs);
+  const vr = w.emitVelX * ux;
+  const denom = w.emitSoundSpeed - vr;
+
+  micPulseIntensity = 1.0;
+
+  if (denom <= 0.5) {
+    isShockAtObserver.value = true;
+    observedFreq.value = null;
+    observedWavelength.value = null;
+  } else {
+    isShockAtObserver.value = false;
+    const fo = w.emitFreq * (w.emitSoundSpeed / denom);
+    observedFreq.value = fo;
+    observedWavelength.value = w.emitSoundSpeed / fo;
+  }
+}
+
+function updatePhysicsCues() {
+  if (!velocityArrow || !radialArrow || !lineOfSight || !machConeMesh) return;
+
+  const origin = new THREE.Vector3(sourcePos.x, 2.2, 0);
+  const obsPos = new THREE.Vector3(0, 1.5, -params.observerOffset);
+
+  // Line of sight from source to microphone
+  const positions = lineOfSight.geometry.attributes
+    .position as THREE.BufferAttribute;
+  positions.setXYZ(0, sourcePos.x, 1.5, 0);
+  positions.setXYZ(1, obsPos.x, obsPos.y, obsPos.z);
+  positions.needsUpdate = true;
+  lineOfSight.computeLineDistances();
+  lineOfSight.visible = showVectors.value;
+
+  // Source velocity vector arrow
+  const speed = Math.abs(params.velocity);
+  if (showVectors.value && speed > 1) {
+    velocityArrow.visible = true;
+    velocityArrow.position.copy(origin);
+    velocityArrow.setDirection(
+      new THREE.Vector3(params.velocity >= 0 ? 1 : -1, 0, 0)
+    );
+    const len = 4 + (speed / 450) * 18;
+    velocityArrow.setLength(len, Math.min(2.6, len * 0.25), 1.4);
+  } else {
+    velocityArrow.visible = false;
+  }
+
+  // Radial velocity component arrow (pointing toward or away from microphone)
+  const vr = radialVelocity.value;
+  if (showVectors.value && Math.abs(vr) > 2) {
+    const dir = new THREE.Vector3().subVectors(obsPos, origin).normalize();
+    if (vr < 0) dir.negate();
+    radialArrow.visible = true;
+    radialArrow.position.copy(origin);
+    radialArrow.setDirection(dir);
+    const rLen = 2.5 + (Math.abs(vr) / 450) * 14;
+    radialArrow.setLength(rLen, Math.min(2.2, rLen * 0.3), 1.2);
+    radialArrow.setColor(vr >= 0 ? 0x10b981 : 0x0ea5e9);
+  } else {
+    radialArrow.visible = false;
+  }
+
+  // Analytical Supersonic Mach cone (exact half-angle sin(alpha) = 1 / M)
+  const mach = machNumber.value;
+  if (showMachCone.value && mach >= 1.0) {
+    const sinAlpha = Math.min(1, 1 / mach);
+    const cosAlpha = Math.sqrt(Math.max(0, 1 - sinAlpha * sinAlpha));
+    const tanAlpha = sinAlpha / Math.max(0.02, cosAlpha);
+    // Keep cone radius bounded while preserving exact visual Mach angle
+    const coneLen = Math.min(95, 110 / tanAlpha);
+    const baseRadius = coneLen * tanAlpha;
+
+    machConeMesh.visible = true;
+    machConeMesh.position.set(sourcePos.x, 1.4, 0);
+    machConeMesh.scale.set(coneLen, baseRadius, baseRadius);
+    machConeMesh.rotation.y = params.velocity >= 0 ? 0 : Math.PI;
+  } else {
+    machConeMesh.visible = false;
+  }
+}
+
+function stepSimulation(dt: number) {
+  simulationTime.value += dt;
+
+  // Step cannon-es kinematic body
+  sourceBody.velocity.set(params.velocity, 0, 0);
+  world.step(FIXED_DT, dt, 3);
+
+  sourcePos.x = sourceBody.position.x;
+  sourcePos.y = sourceBody.position.y;
+  sourcePos.z = sourceBody.position.z;
+
+  syncSourceVisuals();
+  updateKinematicsReadout();
+
+  // Emit periodic wavefronts
+  const period = 1 / Math.max(1, params.frequency);
+  if (simulationTime.value - lastEmitTime >= period) {
+    emitWave(simulationTime.value, sourcePos.x);
+    lastEmitTime = simulationTime.value;
+  }
+
+  updateWaves(dt);
+  updatePhysicsCues();
+
+  // Log physics frame
+  logFrame({
+    t: simulationTime.value,
+    sourceX: sourcePos.x,
+    velocityX: params.velocity,
+    distance: currentDistance.value,
+    radialVel: radialVelocity.value,
+    mach: machNumber.value,
+    sourceFreq: params.frequency,
+    observedFreq: observedFreq.value,
+    freqRatio:
+      observedFreq.value !== null ? observedFreq.value / params.frequency : null,
+    observedWavelength: observedWavelength.value,
+    soundSpeed: params.speedOfSound,
+    observerOffset: params.observerOffset,
+    shockFlag: isShockAtObserver.value,
+    waveCount: activeWaveCount.value,
+  });
+
+  // Throttle chart updates (~15 Hz) while keeping 3D rendering at 60 FPS
+  frameCounter++;
+  if (frameCounter % CHART_THROTTLE_FRAMES === 0) {
+    updateChartData(false);
+  }
+
+  // Stop condition when source leaves the highway corridor
+  const outOfBounds =
+    (params.velocity >= 0 && sourcePos.x >= END_DISTANCE) ||
+    (params.velocity < 0 && sourcePos.x <= -END_DISTANCE);
+
+  if (outOfBounds || (params.velocity === 0 && simulationTime.value >= 1.5)) {
+    if (autoLoop.value && params.velocity !== 0) {
+      resetSimulation();
+      isPlaying.value = true;
+    } else {
+      isPlaying.value = false;
+      isFinished.value = true;
+      updateChartData(true);
     }
   }
 }
 
-function calculateDoppler(wave: any) {
-  const vecToReceiver = new THREE.Vector3().subVectors(new THREE.Vector3(receiverPos.x, 0, 0), wave.emitPos).normalize();
-  const velVec = new THREE.Vector3(params.velocity, 0, 0);
-  const v_source_component = velVec.dot(vecToReceiver);
-  const c = params.speedOfSound;
-  const f_src = params.frequency;
-  const f_obs = f_src * (c / (c - v_source_component));
-  observedFreq.value = f_obs;
-  if (chartInstance) {
-    chartInstance.data.labels?.push(time.value.toFixed(2));
-    chartInstance.data.datasets[0].data.push(f_obs);
-    if (chartInstance.data.labels && chartInstance.data.labels.length > 50) { chartInstance.data.labels.shift(); chartInstance.data.datasets[0].data.shift(); }
-    chartInstance.update("none");
-  }
+// --- Render Loop ---
+function startRenderLoop() {
+  const animate = (now: number) => {
+    animationId = requestAnimationFrame(animate);
+    const wallDt = Math.min(0.05, Math.max(0, (now - lastFrameWallTime) / 1000));
+    lastFrameWallTime = now;
+
+    if (isPlaying.value) {
+      physAccumulator += wallDt * params.timeScale;
+      let steps = 0;
+      while (physAccumulator >= FIXED_DT && steps < 6) {
+        stepSimulation(FIXED_DT);
+        physAccumulator -= FIXED_DT;
+        steps++;
+        if (!isPlaying.value) {
+          physAccumulator = 0;
+          break;
+        }
+      }
+    }
+
+    // Visual siren beacon flashing
+    lastSirenPhase += wallDt * (isPlaying.value ? 10 : 3);
+    if (sirenRedLight && sirenBlueLight) {
+      const redOn = Math.sin(lastSirenPhase) >= 0;
+      sirenRedLight.scale.setScalar(redOn ? 1.35 : 0.75);
+      sirenBlueLight.scale.setScalar(redOn ? 0.75 : 1.35);
+    }
+
+    // Fade receiver arrival pulse ring
+    if (micPulseMaterial && micPulseRing) {
+      if (micPulseIntensity > 0.01) {
+        micPulseIntensity = Math.max(0, micPulseIntensity - wallDt * 2.8);
+        micPulseMaterial.opacity = micPulseIntensity * 0.85;
+        const s = 1 + (1 - micPulseIntensity) * 2.6;
+        micPulseRing.scale.set(s, 1, s);
+      } else {
+        micPulseMaterial.opacity = 0;
+      }
+    }
+
+    // Update audio synthesizer pitch smoothly
+    updateAudioPitch();
+
+    // Camera modes
+    if (cameraMode.value === "follow" && controls && camera) {
+      const desiredTarget = new THREE.Vector3(sourcePos.x, 2, -params.observerOffset * 0.25);
+      const desiredPos = new THREE.Vector3(
+        sourcePos.x - (params.velocity >= 0 ? 22 : -22),
+        22,
+        42
+      );
+      controls.target.lerp(desiredTarget, 0.08);
+      camera.position.lerp(desiredPos, 0.06);
+    } else if (cameraLerpActive && controls && camera) {
+      camera.position.lerp(targetCamPos, 0.1);
+      controls.target.lerp(targetLookAt, 0.1);
+      if (camera.position.distanceTo(targetCamPos) < 0.5) {
+        cameraLerpActive = false;
+      }
+    }
+
+    if (controls) controls.update();
+    if (renderer && scene && camera) renderer.render(scene, camera);
+  };
+  animationId = requestAnimationFrame(animate);
 }
 
-function startAnimationLoop() {
-  const animate = () => {
-    animationFrameId = requestAnimationFrame(animate);
-    if (isPlaying.value) { const dt = clock.getDelta(); time.value += dt; stepSimulation(dt); }
-    controls.update();
-    renderer.render(scene, camera);
-  };
-  animate();
+function setCameraView(mode: CameraMode) {
+  cameraMode.value = mode;
+  if (mode === "perspective") {
+    targetCamPos.set(-22, 46, 88);
+    targetLookAt.set(0, 2, -3);
+    cameraLerpActive = true;
+  } else if (mode === "top") {
+    targetCamPos.set(0, 170, 0.1);
+    targetLookAt.set(0, 0, -4);
+    cameraLerpActive = true;
+  } else {
+    cameraLerpActive = false;
+  }
 }
 
 function handleResize() {
   if (!canvasContainer.value || !camera || !renderer) return;
+  sidebarWidth.value = clampSidebarWidth(sidebarWidth.value);
   const width = canvasContainer.value.clientWidth;
   const height = canvasContainer.value.clientHeight;
+  if (width <= 0 || height <= 0) return;
   camera.aspect = width / height;
   camera.updateProjectionMatrix();
   renderer.setSize(width, height);
 }
 
-function logFrame() {
-  logs.value.push({ time: time.value.toFixed(3), x: sourcePos.x.toFixed(3), v: params.velocity.toFixed(3), f_obs: observedFreq.value ? observedFreq.value.toFixed(3) : "", });
+// --- Optional Web Audio Siren (Muted by Default) ---
+function toggleAudio() {
+  audioEnabled.value = !audioEnabled.value;
+  if (audioEnabled.value) {
+    try {
+      if (!audioCtx) {
+        audioCtx = new AudioContext();
+        audioOsc = audioCtx.createOscillator();
+        audioOsc.type = "triangle";
+        audioGain = audioCtx.createGain();
+        audioGain.gain.value = 0;
+        audioOsc.connect(audioGain);
+        audioGain.connect(audioCtx.destination);
+        audioOsc.start();
+      } else if (audioCtx.state === "suspended") {
+        audioCtx.resume();
+      }
+    } catch {
+      audioEnabled.value = false;
+    }
+  } else if (audioGain && audioCtx) {
+    audioGain.gain.setTargetAtTime(0, audioCtx.currentTime, 0.04);
+  }
+}
+
+function updateAudioPitch() {
+  if (!audioCtx || !audioOsc || !audioGain) return;
+  if (!audioEnabled.value || !isPlaying.value || isShockAtObserver.value) {
+    audioGain.gain.setTargetAtTime(0, audioCtx.currentTime, 0.05);
+    return;
+  }
+  const freqBase = observedFreq.value ?? params.frequency;
+  // Scale low simulation wave frequency into audible range (20 Hz -> 520 Hz)
+  const audibleHz = Math.max(120, Math.min(2200, freqBase * 26));
+  const atten = Math.min(0.11, 2.2 / Math.max(12, currentDistance.value));
+  audioOsc.frequency.setTargetAtTime(audibleHz, audioCtx.currentTime, 0.04);
+  audioGain.gain.setTargetAtTime(atten, audioCtx.currentTime, 0.06);
+}
+
+function stopAudioContext() {
+  try {
+    if (audioOsc) {
+      audioOsc.stop();
+      audioOsc.disconnect();
+      audioOsc = null;
+    }
+    if (audioGain) {
+      audioGain.disconnect();
+      audioGain = null;
+    }
+    if (audioCtx) {
+      audioCtx.close();
+      audioCtx = null;
+    }
+  } catch {
+    // Ignore close errors during unmount
+  }
+}
+
+// --- Data Logging ---
+function logFrame(state: SimStateSnapshot) {
+  logs.value.push(state);
+}
+
+function clearLogs() {
+  logs.value = [];
+  chartPointCount.value = 0;
 }
 
 function exportLogsToCSV() {
-  const headers = ["Time (s)", "Source X (m)", "Velocity (m/s)", "Observed Freq (Hz)"];
-  const rows = logs.value.map((l) => [l.time, l.x, l.v, l.f_obs]);
-  let csvContent = "data:text/csv;charset=utf-8," + headers.join(",") + "\n" + rows.map((e) => e.join(",")).join("\n");
-  const encodedUri = encodeURI(csvContent);
-  const link = document.createElement("a"); link.setAttribute("href", encodedUri); link.setAttribute("download", "doppler_simulation_data.csv"); document.body.appendChild(link); link.click(); document.body.removeChild(link);
+  if (logs.value.length === 0) return;
+  const headers = [
+    "Time (s)",
+    "Source X (m)",
+    "Source Velocity (m/s)",
+    "Distance to Observer (m)",
+    "Radial Velocity (m/s)",
+    "Mach Number",
+    "Source Freq fs (Hz)",
+    "Observed Freq fo (Hz)",
+    "Freq Ratio fo/fs",
+    "Apparent Wavelength (m)",
+    "Speed of Sound c (m/s)",
+    "Observer Offset (m)",
+    "Shock Wave",
+    "Active Wavefronts",
+  ];
+  const rows = logs.value.map((l) => [
+    l.t.toFixed(4),
+    l.sourceX.toFixed(3),
+    l.velocityX.toFixed(3),
+    l.distance.toFixed(3),
+    l.radialVel.toFixed(3),
+    l.mach.toFixed(4),
+    l.sourceFreq.toFixed(2),
+    l.observedFreq !== null ? l.observedFreq.toFixed(3) : "",
+    l.freqRatio !== null ? l.freqRatio.toFixed(4) : "",
+    l.observedWavelength !== null ? l.observedWavelength.toFixed(3) : "",
+    l.soundSpeed.toFixed(2),
+    l.observerOffset.toFixed(2),
+    l.shockFlag ? "1" : "0",
+    l.waveCount,
+  ]);
+  downloadCSV("doppler_simulation_data.csv", headers, rows);
 }
 
-function resetChart() { if (chartInstance) { chartInstance.data.labels = []; chartInstance.data.datasets[0].data = []; chartInstance.update(); } }
+// --- Chart.js Setup & Real-Time Updates ---
+function initChart() {
+  if (!chartCanvasRef.value) return;
+  chartInstance = new Chart(chartCanvasRef.value, {
+    type: "line",
+    data: {
+      labels: [],
+      datasets: [
+        {
+          label: "Observed Frequency f₀ (Hz)",
+          data: [],
+          borderColor: "#0284c7",
+          backgroundColor: "rgba(2, 132, 199, 0.12)",
+          borderWidth: 2,
+          pointRadius: 0,
+          tension: 0.15,
+          fill: true,
+        },
+        {
+          label: "Source Frequency fₛ (Hz)",
+          data: [],
+          borderColor: "#f59e0b",
+          borderWidth: 1.5,
+          borderDash: [5, 4],
+          pointRadius: 0,
+          fill: false,
+        },
+      ],
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      animation: false,
+      interaction: { mode: "index", intersect: false },
+      plugins: {
+        legend: {
+          display: true,
+          labels: { boxWidth: 12, font: { size: 10 } },
+        },
+      },
+      scales: {
+        x: {
+          title: { display: true, text: "Time t (s)", font: { size: 10 } },
+          ticks: { maxTicksLimit: 6, font: { size: 9 } },
+        },
+        y: {
+          title: {
+            display: true,
+            text: "Frequency (Hz)",
+            font: { size: 10 },
+          },
+          ticks: { maxTicksLimit: 6, font: { size: 9 } },
+        },
+      },
+    },
+  });
+}
 
-function exportChartData() {
+function getPlottedSeries(): {
+  xLabel: string;
+  yLabel: string;
+  labels: string[];
+  primaryLabel: string;
+  primaryColor: string;
+  primaryData: Array<number | null>;
+  refLabel?: string;
+  refData?: Array<number | null>;
+} {
+  // Downsample gently so charts stay crisp for long runs
+  const stride = Math.max(1, Math.floor(logs.value.length / 260));
+  const sampled = logs.value.filter(
+    (_, idx) => idx % stride === 0 || idx === logs.value.length - 1
+  );
+
+  if (selectedChart.value === "radial_vel") {
+    return {
+      xLabel: "Time t (s)",
+      yLabel: "Radial Velocity vᵣ (m/s)",
+      labels: sampled.map((s) => s.t.toFixed(2)),
+      primaryLabel: "Radial Velocity vᵣ (m/s)",
+      primaryColor: "#10b981",
+      primaryData: sampled.map((s) => Number(s.radialVel.toFixed(2))),
+      refLabel: "vᵣ = 0 (Closest Approach)",
+      refData: sampled.map(() => 0),
+    };
+  }
+
+  if (selectedChart.value === "wavelength") {
+    return {
+      xLabel: "Time t (s)",
+      yLabel: "Wavelength λ (m)",
+      labels: sampled.map((s) => s.t.toFixed(2)),
+      primaryLabel: "Apparent λ (m)",
+      primaryColor: "#8b5cf6",
+      primaryData: sampled.map((s) =>
+        s.observedWavelength !== null
+          ? Number(s.observedWavelength.toFixed(2))
+          : null
+      ),
+      refLabel: "Source λ₀ = c/fₛ (m)",
+      refData: sampled.map((s) =>
+        Number((s.soundSpeed / s.sourceFreq).toFixed(2))
+      ),
+    };
+  }
+
+  if (selectedChart.value === "freq_pos") {
+    return {
+      xLabel: "Source Position xₛ (m)",
+      yLabel: "Ratio f₀ / fₛ",
+      labels: sampled.map((s) => s.sourceX.toFixed(1)),
+      primaryLabel: "Frequency Ratio f₀ / fₛ",
+      primaryColor: "#f97316",
+      primaryData: sampled.map((s) =>
+        s.freqRatio !== null ? Number(s.freqRatio.toFixed(3)) : null
+      ),
+      refLabel: "Unshifted (1.0)",
+      refData: sampled.map(() => 1.0),
+    };
+  }
+
+  return {
+    xLabel: "Time t (s)",
+    yLabel: "Frequency (Hz)",
+    labels: sampled.map((s) => s.t.toFixed(2)),
+    primaryLabel: "Observed f₀ (Hz)",
+    primaryColor: "#0284c7",
+    primaryData: sampled.map((s) =>
+      s.observedFreq !== null ? Number(s.observedFreq.toFixed(2)) : null
+    ),
+    refLabel: "Source fₛ (Hz)",
+    refData: sampled.map((s) => s.sourceFreq),
+  };
+}
+
+function updateChartData(force: boolean) {
   if (!chartInstance) return;
-  const labels = chartInstance.data.labels as string[];
-  const data = chartInstance.data.datasets[0].data as number[];
-  const rows = labels.map((label, i) => [label, data[i]]);
-  const headers = ["Time (s)", "Observed Frequency (Hz)"];
-  let csvContent = "data:text/csv;charset=utf-8," + headers.join(",") + "\n" + rows.map((e) => e.join(",")).join("\n");
-  const encodedUri = encodeURI(csvContent);
-  const link = document.createElement("a"); link.setAttribute("href", encodedUri); link.setAttribute("download", "doppler_chart_data.csv"); document.body.appendChild(link); link.click(); document.body.removeChild(link);
+  if (!force && logs.value.length === 0) return;
+
+  const series = getPlottedSeries();
+  chartInstance.data.labels = series.labels;
+
+  const ds0 = chartInstance.data.datasets[0]!;
+  ds0.label = series.primaryLabel;
+  ds0.borderColor = series.primaryColor;
+  ds0.backgroundColor = `${series.primaryColor}1F`;
+  ds0.data = series.primaryData;
+
+  const ds1 = chartInstance.data.datasets[1]!;
+  ds1.label = series.refLabel ?? "";
+  ds1.data = series.refData ?? [];
+
+  const xScale = chartInstance.options.scales?.x as
+    | { title?: { text?: string } }
+    | undefined;
+  const yScale = chartInstance.options.scales?.y as
+    | { title?: { text?: string } }
+    | undefined;
+  if (xScale?.title) xScale.title.text = series.xLabel;
+  if (yScale?.title) yScale.title.text = series.yLabel;
+
+  chartPointCount.value = series.labels.length;
+  chartInstance.update("none");
+}
+
+function exportChartCSV() {
+  if (!chartInstance) return;
+  const series = getPlottedSeries();
+  if (series.labels.length === 0) return;
+
+  const headers = [
+    series.xLabel,
+    series.primaryLabel,
+    ...(series.refLabel ? [series.refLabel] : []),
+  ];
+  const rows = series.labels.map((label, i) => [
+    label,
+    series.primaryData[i] ?? "",
+    ...(series.refData ? [series.refData[i] ?? ""] : []),
+  ]);
+  downloadCSV(`doppler_chart_${selectedChart.value}.csv`, headers, rows);
+}
+
+function downloadCSV(
+  filename: string,
+  headers: string[],
+  rows: Array<Array<string | number>>
+) {
+  const csvContent =
+    headers.join(",") + "\n" + rows.map((row) => row.join(",")).join("\n");
+  const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = filename;
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  URL.revokeObjectURL(url);
 }
 </script>
 
 <style scoped>
-::-webkit-scrollbar { width: 8px; }
-::-webkit-scrollbar-track { background: #f1f1f1; }
-::-webkit-scrollbar-thumb { background: #888; border-radius: 4px; }
-::-webkit-scrollbar-thumb:hover { background: #555; }
+::-webkit-scrollbar {
+  width: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: oklch(var(--bc) / 0.2);
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: oklch(var(--bc) / 0.35);
+}
 </style>

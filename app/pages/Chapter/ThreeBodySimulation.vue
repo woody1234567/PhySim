@@ -1,88 +1,333 @@
 <template>
   <div
-    class="flex h-screen w-full overflow-hidden bg-base-300 font-sans text-base-content"
+    class="flex h-screen w-full overflow-hidden bg-base-200 font-sans text-base-content"
   >
     <!-- Left: 3D Simulation Canvas -->
     <div
       ref="canvasContainer"
-      class="relative flex-grow overflow-hidden bg-black"
+      class="relative flex-grow h-full min-w-[300px] overflow-hidden bg-[#060a16]"
     >
       <canvas
         ref="canvasRef"
-        class="block h-full w-full focus:outline-none"
+        class="block h-full w-full outline-none"
       ></canvas>
 
-      <!-- Overlay Info -->
+      <!-- Loading Indicator -->
       <div
-        class="pointer-events-none absolute left-4 top-4 rounded bg-base-100/80 p-2 text-xs shadow backdrop-blur"
+        v-if="isLoadingAssets"
+        class="absolute inset-0 z-20 flex items-center justify-center bg-slate-950/75 backdrop-blur-sm"
       >
-        <div class="font-bold text-primary">
-          Three-Body Gravitational Simulation
+        <div
+          class="flex items-center gap-3 rounded-xl bg-slate-900 px-5 py-3 text-slate-100 shadow-xl border border-slate-700"
+        >
+          <span class="loading loading-spinner loading-md text-sky-400"></span>
+          <span class="text-sm font-medium">Loading low-poly 3D assets...</span>
         </div>
-        <div>Time: {{ simulationTime.toFixed(2) }} s</div>
-        <div>Status: {{ isRunning ? "Running" : "Paused" }}</div>
       </div>
 
-      <!-- Help Button (Top Left Overlay) -->
-      <button
-        @click="showHelpModal = true"
-        class="absolute top-20 left-4 btn btn-circle btn-ghost btn-md z-10 text-primary-focus bg-base-100/50 backdrop-blur hover:bg-base-200 transition-all pointer-events-auto"
-        title="Physics Explanation"
+      <!-- Asset Fallback Banner -->
+      <div
+        v-if="assetLoadError"
+        class="absolute bottom-4 left-4 z-10 alert alert-warning py-2 px-3 text-xs max-w-sm shadow-lg"
       >
-        <Icon name="heroicons:question-mark-circle" class="text-3xl" />
-      </button>
+        <Icon name="lucide:alert-triangle" class="h-4 w-4 shrink-0" />
+        <span>Some 3D models failed to load; using fallback geometry.</span>
+      </div>
+
+      <!-- Top-Left Simulation HUD -->
+      <div
+        class="pointer-events-none absolute left-4 top-4 z-10 rounded-xl bg-slate-900/78 text-slate-100 backdrop-blur-sm px-4 py-3 font-mono text-xs sm:text-sm shadow-lg border border-white/10 space-y-0.5 min-w-[230px]"
+      >
+        <div class="font-bold text-sky-300 tracking-wide mb-1 flex items-center gap-1.5 font-sans">
+          <Icon name="lucide:orbit" class="h-4 w-4" />
+          Three-Body Simulation
+        </div>
+        <div class="flex justify-between gap-4">
+          <span class="text-slate-300">Status:</span>
+          <span :class="statusColorClass" class="font-semibold">{{
+            simulationStatus
+          }}</span>
+        </div>
+        <div class="flex justify-between gap-4">
+          <span class="text-slate-300">Preset:</span>
+          <span class="text-slate-100 font-medium font-sans text-xs">{{
+            currentPresetLabel
+          }}</span>
+        </div>
+        <div class="flex justify-between gap-4">
+          <span class="text-slate-300">Time:</span>
+          <span>{{ liveData.t }} s</span>
+        </div>
+        <div class="pt-1 mt-1 border-t border-white/15 text-[11px] space-y-0.5">
+          <div class="flex justify-between gap-4 text-amber-300">
+            <span>Total E:</span>
+            <span>{{ liveData.eTotal }} J</span>
+          </div>
+          <div class="flex justify-between gap-4 text-emerald-300">
+            <span>Drift ΔE:</span>
+            <span>{{ liveData.energyDriftPct }} %</span>
+          </div>
+          <div class="flex justify-between gap-4 text-sky-200">
+            <span>|L| Mom:</span>
+            <span>{{ liveData.angMom }}</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Top-Right Action Pills -->
+      <div class="absolute top-4 right-4 z-10 flex items-center gap-2">
+        <button
+          class="btn btn-sm rounded-full shadow backdrop-blur transition-all pointer-events-auto border"
+          :class="
+            showVectors
+              ? 'btn-primary border-primary'
+              : 'bg-slate-900/75 text-slate-100 border-white/15 hover:bg-slate-800'
+          "
+          title="Toggle Velocity & Force Vectors"
+          @click="toggleVectors"
+        >
+          <Icon name="lucide:move-up-right" class="h-4 w-4" />
+          <span class="hidden sm:inline">Vectors</span>
+        </button>
+        <button
+          class="btn btn-sm rounded-full shadow backdrop-blur transition-all pointer-events-auto border"
+          :class="
+            showTrails
+              ? 'btn-secondary border-secondary'
+              : 'bg-slate-900/75 text-slate-100 border-white/15 hover:bg-slate-800'
+          "
+          title="Toggle Orbital Trails"
+          @click="toggleTrails"
+        >
+          <Icon name="lucide:activity" class="h-4 w-4" />
+          <span class="hidden sm:inline">Trails</span>
+        </button>
+        <button
+          class="btn btn-sm rounded-full shadow backdrop-blur transition-all pointer-events-auto border"
+          :class="
+            showBarycenter
+              ? 'btn-accent border-accent'
+              : 'bg-slate-900/75 text-slate-100 border-white/15 hover:bg-slate-800'
+          "
+          title="Toggle Barycenter (Center of Mass)"
+          @click="toggleBarycenter"
+        >
+          <Icon name="lucide:crosshair" class="h-4 w-4" />
+          <span class="hidden sm:inline">CM</span>
+        </button>
+        <button
+          class="btn btn-circle btn-sm md:btn-md bg-slate-900/80 text-sky-300 border border-white/15 backdrop-blur hover:bg-slate-800 shadow transition-all pointer-events-auto"
+          title="Physics Explanation & Credits"
+          @click="showHelpModal = true"
+        >
+          <Icon name="lucide:help-circle" class="h-5 w-5" />
+        </button>
+      </div>
+
+      <!-- Bottom-Right Vector & Body Legend -->
+      <div
+        v-if="showVectors || showBarycenter"
+        class="pointer-events-none absolute bottom-4 right-4 z-10 rounded-xl bg-slate-900/75 text-slate-100 backdrop-blur-sm px-3 py-2 text-[11px] font-mono shadow border border-white/10 flex flex-wrap gap-x-3 gap-y-1"
+      >
+        <template v-if="showVectors">
+          <span class="flex items-center gap-1.5">
+            <span class="inline-block w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+            v (Velocity)
+          </span>
+          <span class="flex items-center gap-1.5">
+            <span class="inline-block w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+            F (Net Gravity)
+          </span>
+        </template>
+        <span v-if="showBarycenter" class="flex items-center gap-1.5">
+          <span class="inline-block w-2.5 h-2.5 rounded-full bg-yellow-300"></span>
+          CM (Barycenter)
+        </span>
+      </div>
 
       <!-- Physics Help Modal -->
       <dialog class="modal" :class="{ 'modal-open': showHelpModal }">
-        <div class="modal-box max-w-2xl bg-base-100 border border-base-300 text-base-content">
+        <div
+          class="modal-box max-w-2xl bg-base-100 border border-base-300 text-base-content"
+        >
           <h3 class="font-bold text-2xl mb-4 flex items-center gap-2">
-            <Icon name="heroicons:academic-cap" class="text-primary text-3xl" />
+            <Icon name="lucide:graduation-cap" class="text-primary h-7 w-7" />
             Physics Concepts: The Three-Body Problem
           </h3>
 
-          <div class="space-y-4 text-sm leading-relaxed overflow-y-auto max-h-[70vh] pr-2">
+          <div
+            class="space-y-4 text-sm leading-relaxed overflow-y-auto max-h-[70vh] pr-2"
+          >
             <section>
-              <h4 class="font-bold text-lg text-secondary">1. Newton's Law of Universal Gravitation</h4>
+              <h4 class="font-bold text-lg text-secondary">
+                1. Softened Universal Gravitation
+              </h4>
               <p>
-                Each body in the system exerts a gravitational force on every other body. The force magnitude between body <MathLatex formula="i" /> and body <MathLatex formula="j" /> is:
+                Every body attracts every other body according to Newton's law
+                of universal gravitation. To prevent numerical singularities
+                during close encounters while keeping force and potential energy
+                consistent, we apply a small Plummer softening length
+                <MathLatex formula="\varepsilon" />:
               </p>
-              <div class="bg-base-200 p-3 rounded-lg font-mono text-center my-2 italic">
-                <MathLatex formula="F_{ij} = G \frac{m_i m_j}{r^2}" :inline="false" />
+              <div class="bg-base-200 p-3 rounded-lg text-center my-2">
+                <MathLatex
+                  formula="\vec{F}_{ij} = G \frac{m_i m_j}{\left(r_{ij}^2 + \varepsilon^2\right)^{3/2}}\,\vec{r}_{ij}, \qquad \vec{F}_i = \sum_{j \neq i} \vec{F}_{ij}"
+                  :inline="false"
+                />
+              </div>
+              <p class="text-xs opacity-80">
+                Each asteroid's visual radius scales as
+                <MathLatex formula="R_i \propto m_i^{1/3}" /> (constant bulk
+                density) so heavier bodies look appropriately larger.
+              </p>
+            </section>
+
+            <section>
+              <h4 class="font-bold text-lg text-secondary">
+                2. Energy, Momentum &amp; Conservation Laws
+              </h4>
+              <p>
+                Because gravity is a conservative, internal central force, the
+                isolated three-body system conserves total mechanical energy
+                <MathLatex formula="E" />, linear momentum
+                <MathLatex formula="\vec{P}" />, and angular momentum
+                <MathLatex formula="\vec{L}" />:
+              </p>
+              <div class="bg-base-200 p-3 rounded-lg text-center my-2">
+                <MathLatex
+                  formula="E = K + U = \sum_{i=1}^{3} \tfrac{1}{2} m_i v_i^2 - \sum_{i < j} \frac{G m_i m_j}{\sqrt{r_{ij}^2 + \varepsilon^2}}"
+                  :inline="false"
+                />
               </div>
               <p>
-                where <MathLatex formula="r" /> is the distance between the centers of mass of the two bodies.
+                The <strong>barycenter</strong> (center of mass) moves at a
+                constant velocity
+                <MathLatex
+                  formula="\vec{r}_{\text{cm}} = \frac{\sum m_i \vec{r}_i}{\sum m_i}"
+                />. Enabling <em>Lock CM Frame</em> subtracts the initial
+                center-of-mass velocity on reset so the system stays centered.
               </p>
             </section>
 
             <section>
-              <h4 class="font-bold text-lg text-secondary">2. Vector Sum of Forces</h4>
-              <p>
-                For any single body, the total force acting on it is the vector sum of the forces exerted by all other bodies:
+              <h4 class="font-bold text-lg text-secondary">
+                3. Orbital Presets &amp; Chaos
+              </h4>
+              <ul class="list-disc ml-6 space-y-1.5">
+                <li>
+                  <strong>Lagrange Triangle:</strong> Exact equilateral circular
+                  equilibrium with
+                  <MathLatex formula="v = \sqrt{Gm / (\sqrt{3} R)}" />.
+                </li>
+                <li>
+                  <strong>Figure-8 Choreography:</strong> The famous periodic
+                  Chenciner–Montgomery solution where three equal masses chase
+                  one another along the same figure-eight path.
+                </li>
+                <li>
+                  <strong>Chaotic Slingshot:</strong> Asymmetric masses in a
+                  perturbed encounter — tiny changes in mass or
+                  <MathLatex formula="\varepsilon" /> yield dramatically
+                  different trajectories.
+                </li>
+                <li>
+                  <strong>Sun–Planet–Moon:</strong> A hierarchical system where
+                  the moon remains deep inside the planet's Hill sphere.
+                </li>
+              </ul>
+              <p class="mt-2 text-xs opacity-80">
+                Numerical integration runs at a fixed frame step of
+                <code>1/60 s</code> split into 8 symplectic substeps inside
+                <code>cannon-es</code> to keep energy drift tiny even during
+                close passages.
               </p>
-              <div class="bg-base-200 p-3 rounded-lg font-mono text-center my-2 italic">
-                <MathLatex formula="\vec{F}_i = \sum_{j \neq i} \vec{F}_{ij}" :inline="false" />
-              </div>
             </section>
 
-            <section>
-              <h4 class="font-bold text-lg text-secondary">3. Chaos and Non-integrability</h4>
-              <p>
-                Unlike the two-body problem, the general three-body problem has no closed-form analytical solution. It is known for its <strong>sensitivity to initial conditions</strong>, leading to chaotic orbital patterns that can only be predicted using numerical integration methods.
+            <section class="pt-2 border-t border-base-300">
+              <h4 class="font-bold text-base text-secondary flex items-center gap-1.5 mb-1">
+                <Icon name="lucide:box" class="h-4 w-4" />
+                3D Asset Credits (CC BY 4.0)
+              </h4>
+              <p class="text-xs opacity-80 mb-2">
+                Free low-poly <code>.glb</code> models from
+                <a
+                  href="https://polyfork.dev"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="link link-primary"
+                  >Polyfork</a
+                >
+                under CC BY 4.0:
               </p>
-            </section>
-
-            <section>
-              <h4 class="font-bold text-lg text-secondary">4. Controls Guide</h4>
-              <ul class="list-disc ml-6 space-y-2">
-                <li><strong>Masses:</strong> Increasing a body's mass increases its gravitational pull and its inertia.</li>
-                <li><strong>G Constant:</strong> Scales the overall strength of gravity in the simulation.</li>
-                <li><strong>Trails:</strong> The glowing lines represent the historical trajectory, helping visualize the complex orbital patterns.</li>
+              <ul class="list-disc ml-5 text-xs space-y-0.5 opacity-80">
+                <li>
+                  <a
+                    href="https://polyfork.dev/asset/large-asteroid-391721"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="link"
+                    >Large Asteroid</a
+                  >
+                  by Polyfork (754 tris)
+                </li>
+                <li>
+                  <a
+                    href="https://polyfork.dev/asset/medium-asteroid-ba674f"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="link"
+                    >Medium Asteroid</a
+                  >
+                  by Polyfork (536 tris)
+                </li>
+                <li>
+                  <a
+                    href="https://polyfork.dev/asset/small-asteroid-7fc86a"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="link"
+                    >Small Asteroid</a
+                  >
+                  by Polyfork (530 tris)
+                </li>
+                <li>
+                  <a
+                    href="https://polyfork.dev/asset/comm-satellite-fdc2cd"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="link"
+                    >Comm Satellite</a
+                  >
+                  by Polyfork (702 tris)
+                </li>
+                <li>
+                  <a
+                    href="https://polyfork.dev/asset/nav-beacon-1211c9"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="link"
+                    >Nav Beacon</a
+                  >
+                  by Polyfork (556 tris)
+                </li>
+                <li>
+                  <a
+                    href="https://polyfork.dev/asset/celestial-beacon-1cea46"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="link"
+                    >Celestial Beacon</a
+                  >
+                  by Polyfork (782 tris)
+                </li>
               </ul>
             </section>
           </div>
 
           <div class="modal-action mt-6">
-            <button class="btn btn-primary" @click="showHelpModal = false">Got it!</button>
+            <button class="btn btn-primary" @click="showHelpModal = false">
+              Got it!
+            </button>
           </div>
         </div>
         <form method="dialog" class="modal-backdrop">
@@ -91,189 +336,417 @@
       </dialog>
     </div>
 
-    <!-- Resizer Handle -->
+    <!-- Draggable Vertical Resizer -->
     <div
-      class="w-2 cursor-col-resize bg-base-content/20 hover:bg-primary transition-colors"
+      class="w-2 h-full bg-base-300 hover:bg-primary cursor-col-resize flex items-center justify-center select-none transition-colors shadow-md shrink-0 z-20"
+      title="Drag to resize sidebar"
       @mousedown="startResize"
-    ></div>
-
-    <!-- Right: Sidebar -->
-    <div
-      class="flex flex-col overflow-y-auto bg-base-200 shadow-xl"
-      :style="{
-        width: sidebarWidth + 'px',
-        minWidth: '260px',
-        maxWidth: '600px',
-      }"
     >
-      <!-- Header -->
-      <div class="bg-base-100 p-4 shadow flex justify-between items-center">
-        <h2 class="text-xl font-bold text-primary">Control Center</h2>
-        <UButton
-          icon="i-lucide-book-open"
-          color="neutral"
-          variant="ghost"
-          size="xs"
-          @click.stop="showHelpModal = true"
-        />
-      </div>
+      <div class="h-8 w-1 bg-base-content/25 rounded"></div>
+    </div>
 
-      <!-- Panel 1: Controls -->
-      <div class="collapse collapse-arrow border-b border-base-300 bg-base-100">
-        <input type="checkbox" checked />
-        <div class="collapse-title text-lg font-medium">
-          Simulation Controls
-        </div>
-        <div class="collapse-content space-y-4">
-          <!-- Global Controls -->
-          <div class="flex flex-wrap gap-2">
-            <button
-              class="btn btn-primary btn-sm flex-1"
-              @click="toggleSimulation"
-            >
-              {{ isRunning ? "Pause" : "Start" }}
-            </button>
-            <button
-              class="btn btn-error btn-sm flex-1"
-              @click="resetSimulation"
-            >
-              Restart
-            </button>
-          </div>
-
-          <div class="divider my-2">Mass Configuration</div>
-
-          <!-- Body 1 Control -->
-          <div class="form-control">
-            <label class="label">
-              <span class="label-text text-red-500 font-bold"
-                >Red Body Mass</span
-              >
-              <span class="label-text-alt">{{ masses[0] }} kg</span>
-            </label>
-            <input
-              type="range"
-              min="1"
-              max="100"
-              step="1"
-              v-model.number="masses[0]"
-              class="range range-error range-xs"
-              :disabled="isRunning"
-            />
-          </div>
-
-          <!-- Body 2 Control -->
-          <div class="form-control">
-            <label class="label">
-              <span class="label-text text-green-500 font-bold"
-                >Green Body Mass</span
-              >
-              <span class="label-text-alt">{{ masses[1] }} kg</span>
-            </label>
-            <input
-              type="range"
-              min="1"
-              max="100"
-              step="1"
-              v-model.number="masses[1]"
-              class="range range-success range-xs"
-              :disabled="isRunning"
-            />
-          </div>
-
-          <!-- Body 3 Control -->
-          <div class="form-control">
-            <label class="label">
-              <span class="label-text text-blue-500 font-bold"
-                >Blue Body Mass</span
-              >
-              <span class="label-text-alt">{{ masses[2] }} kg</span>
-            </label>
-            <input
-              type="range"
-              min="1"
-              max="100"
-              step="1"
-              v-model.number="masses[2]"
-              class="range range-info range-xs"
-              :disabled="isRunning"
-            />
-          </div>
-
-          <div class="form-control">
-            <label class="label cursor-pointer">
-              <span class="label-text">Gravitational Constant (G)</span>
-              <span class="label-text-alt font-mono">{{ G_CONSTANT }}</span>
-            </label>
-            <input
-              type="range"
-              min="1"
-              max="20"
-              step="0.5"
-              v-model.number="G_CONSTANT"
-              class="range range-xs"
-            />
-          </div>
-        </div>
-      </div>
-
-      <!-- Panel 2: Live Data -->
-      <div class="collapse collapse-arrow border-b border-base-300 bg-base-100">
-        <input type="checkbox" />
-        <div class="collapse-title text-lg font-medium">Live Data</div>
-        <div class="collapse-content">
-          <div class="mb-4 flex justify-end">
-            <button class="btn btn-outline btn-xs" @click="exportLogsToCSV">
-              Export CSV
-            </button>
-          </div>
-
-          <div
-            class="h-64 overflow-y-auto rounded bg-base-300 p-2 font-mono text-xs"
+    <!-- Right: Always-Visible Resizable Sidebar -->
+    <div
+      class="flex flex-col h-full bg-base-100 border-l border-base-300 shadow-2xl shrink-0 z-10"
+      :style="{ width: sidebarWidth + 'px' }"
+    >
+      <!-- Sidebar Header -->
+      <div
+        class="p-4 border-b border-base-300 font-bold text-lg bg-base-200 flex justify-between items-center gap-2"
+      >
+        <span class="flex items-center gap-2 truncate">
+          <Icon name="lucide:sliders-horizontal" class="h-5 w-5 text-primary" />
+          Orbital Lab
+        </span>
+        <div class="flex items-center gap-1">
+          <button
+            class="btn btn-ghost btn-xs"
+            title="Reset Camera View"
+            @click="resetCameraView"
           >
-            <div
-              v-for="(body, idx) in liveData"
-              :key="idx"
-              class="mb-2 border-b border-base-content/10 pb-2"
-            >
-              <div :class="['font-bold', bodyColors[idx]]">
-                Body {{ idx + 1 }}
-              </div>
-              <div class="grid grid-cols-2 gap-x-2">
-                <span>Pos:</span>
-                <span>{{ formatVec(body.position) }}</span>
-                <span>Vel:</span>
-                <span>{{ formatVec(body.velocity) }}</span>
-                <span>Acc:</span>
-                <span>{{ formatVec(body.acceleration) }}</span>
-              </div>
-            </div>
-          </div>
+            <Icon name="lucide:camera" class="h-4 w-4" />
+          </button>
+          <button
+            class="btn btn-ghost btn-xs"
+            title="Physics Explanation"
+            @click="showHelpModal = true"
+          >
+            <Icon name="lucide:book-open" class="h-4 w-4" />
+          </button>
         </div>
       </div>
 
-      <!-- Panel 3: Charts -->
-      <div class="collapse collapse-arrow border-b border-base-300 bg-base-100">
-        <input type="checkbox" />
-        <div class="collapse-title text-lg font-medium">Charts</div>
-        <div class="collapse-content">
-          <div class="flex flex-col gap-2">
-            <div class="flex gap-2">
-              <button
-                class="btn btn-sm btn-secondary flex-1"
-                @click="updateCharts"
+      <!-- Scrollable Collapsible Panels -->
+      <div class="flex-grow overflow-y-auto p-2 space-y-2 custom-scrollbar">
+        <!-- PANEL 1: Control Panel -->
+        <div
+          class="collapse collapse-arrow bg-base-100 border border-base-300 rounded-box"
+        >
+          <input type="checkbox" checked />
+          <div class="collapse-title text-sm font-bold uppercase tracking-wider">
+            Control Panel
+          </div>
+          <div class="collapse-content">
+            <div class="flex flex-col gap-3 pt-1">
+              <!-- Orbital Preset Selector -->
+              <div class="form-control w-full">
+                <label class="label py-0.5">
+                  <span class="label-text text-sm font-medium">Orbital Preset</span>
+                </label>
+                <select
+                  v-model="selectedPreset"
+                  class="select select-bordered select-sm w-full"
+                  @change="applyPreset(selectedPreset)"
+                >
+                  <option value="figure8">Figure-8 Choreography</option>
+                  <option value="lagrange">Lagrange Triangle</option>
+                  <option value="chaotic">Chaotic Slingshot</option>
+                  <option value="hierarchical">Sun–Planet–Moon</option>
+                </select>
+              </div>
+
+              <!-- Action Buttons -->
+              <div class="flex gap-2">
+                <button
+                  class="btn btn-primary btn-sm flex-1"
+                  @click="restartSimulation"
+                >
+                  <Icon name="lucide:rotate-ccw" class="h-4 w-4" />
+                  {{ hasStarted ? "Restart" : "Start" }}
+                </button>
+                <button
+                  class="btn btn-sm flex-1"
+                  :class="isRunning ? 'btn-warning' : 'btn-success'"
+                  @click="togglePause"
+                >
+                  <Icon
+                    :name="isRunning ? 'lucide:pause' : 'lucide:play'"
+                    class="h-4 w-4"
+                  />
+                  {{ isRunning ? "Pause" : "Resume" }}
+                </button>
+              </div>
+
+              <div class="divider my-0 text-[11px] uppercase tracking-wider opacity-60">
+                Body Masses
+              </div>
+
+              <!-- Body 1 Mass -->
+              <div class="form-control w-full">
+                <label class="label py-0.5">
+                  <span class="label-text text-xs font-bold flex items-center gap-1.5 text-rose-500">
+                    <span class="inline-block w-2 h-2 rounded-full bg-rose-500"></span>
+                    Body 1 (Alpha)
+                  </span>
+                  <span class="label-text-alt font-mono font-semibold">
+                    {{ masses[0].toFixed(1) }} kg
+                  </span>
+                </label>
+                <input
+                  v-model.number="masses[0]"
+                  type="range"
+                  min="1"
+                  max="100"
+                  step="0.5"
+                  class="range range-error range-xs"
+                />
+              </div>
+
+              <!-- Body 2 Mass -->
+              <div class="form-control w-full">
+                <label class="label py-0.5">
+                  <span class="label-text text-xs font-bold flex items-center gap-1.5 text-emerald-500">
+                    <span class="inline-block w-2 h-2 rounded-full bg-emerald-500"></span>
+                    Body 2 (Beta)
+                  </span>
+                  <span class="label-text-alt font-mono font-semibold">
+                    {{ masses[1].toFixed(1) }} kg
+                  </span>
+                </label>
+                <input
+                  v-model.number="masses[1]"
+                  type="range"
+                  min="1"
+                  max="100"
+                  step="0.5"
+                  class="range range-success range-xs"
+                />
+              </div>
+
+              <!-- Body 3 Mass -->
+              <div class="form-control w-full">
+                <label class="label py-0.5">
+                  <span class="label-text text-xs font-bold flex items-center gap-1.5 text-sky-500">
+                    <span class="inline-block w-2 h-2 rounded-full bg-sky-500"></span>
+                    Body 3 (Gamma)
+                  </span>
+                  <span class="label-text-alt font-mono font-semibold">
+                    {{ masses[2].toFixed(1) }} kg
+                  </span>
+                </label>
+                <input
+                  v-model.number="masses[2]"
+                  type="range"
+                  min="0.5"
+                  max="100"
+                  step="0.5"
+                  class="range range-info range-xs"
+                />
+              </div>
+
+              <div class="divider my-0 text-[11px] uppercase tracking-wider opacity-60">
+                Gravity &amp; Integration
+              </div>
+
+              <!-- G Constant -->
+              <div class="form-control w-full">
+                <label class="label py-0.5">
+                  <span class="label-text text-xs font-medium">
+                    Gravitational Constant (G)
+                  </span>
+                  <span class="label-text-alt font-mono font-semibold">
+                    {{ gConstant.toFixed(1) }}
+                  </span>
+                </label>
+                <input
+                  v-model.number="gConstant"
+                  type="range"
+                  min="1"
+                  max="20"
+                  step="0.5"
+                  class="range range-primary range-xs"
+                />
+              </div>
+
+              <!-- Softening Length -->
+              <div class="form-control w-full">
+                <label class="label py-0.5">
+                  <span class="label-text text-xs font-medium">
+                    Softening Length (ε)
+                  </span>
+                  <span class="label-text-alt font-mono font-semibold">
+                    {{ softening.toFixed(2) }} m
+                  </span>
+                </label>
+                <input
+                  v-model.number="softening"
+                  type="range"
+                  min="0.05"
+                  max="2.5"
+                  step="0.05"
+                  class="range range-secondary range-xs"
+                />
+              </div>
+
+              <!-- Time Scale -->
+              <div class="form-control w-full">
+                <label class="label py-0.5">
+                  <span class="label-text text-xs font-medium">
+                    Time Scale
+                  </span>
+                  <span class="label-text-alt font-mono font-semibold">
+                    {{ simSpeed.toFixed(2) }}×
+                  </span>
+                </label>
+                <input
+                  v-model.number="simSpeed"
+                  type="range"
+                  min="0.25"
+                  max="3"
+                  step="0.25"
+                  class="range range-accent range-xs"
+                />
+              </div>
+
+              <!-- Lock CM Frame -->
+              <label class="label cursor-pointer py-1 justify-between">
+                <span class="label-text text-xs font-medium">
+                  Lock Barycenter (Zero Net P on Reset)
+                </span>
+                <input
+                  v-model="lockCMFrame"
+                  type="checkbox"
+                  class="toggle toggle-xs toggle-primary"
+                />
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- PANEL 2: Analysis Charts (Live Real-Time) -->
+        <div
+          class="collapse collapse-arrow bg-base-100 border border-base-300 rounded-box"
+        >
+          <input type="checkbox" checked />
+          <div class="collapse-title text-sm font-bold uppercase tracking-wider">
+            Analysis Charts
+          </div>
+          <div class="collapse-content">
+            <div class="flex flex-col gap-2.5 pt-1">
+              <div class="form-control w-full">
+                <label class="label py-0.5">
+                  <span class="label-text text-sm font-medium">Plot Variable</span>
+                </label>
+                <select
+                  v-model="chartVariable"
+                  class="select select-bordered select-sm w-full"
+                >
+                  <option value="energy">
+                    Mechanical Energy K / U / E (J vs s)
+                  </option>
+                  <option value="speeds">
+                    Orbital Speeds |v₁|, |v₂|, |v₃| (m/s vs s)
+                  </option>
+                  <option value="separations">
+                    Pairwise Separations r₁₂, r₁₃, r₂₃ (m vs s)
+                  </option>
+                  <option value="baryDistance">
+                    Distance from Barycenter (m vs s)
+                  </option>
+                  <option value="forces">
+                    Net Gravitational Force |F| (N vs s)
+                  </option>
+                </select>
+              </div>
+
+              <div
+                class="h-52 w-full bg-white rounded-lg border border-base-300 p-1.5 relative"
               >
-                Plot Chart
-              </button>
+                <canvas ref="chartCanvas"></canvas>
+              </div>
+
               <button
-                class="btn btn-sm btn-outline flex-1"
-                @click="exportChartData"
+                class="btn btn-xs btn-secondary w-full"
+                :disabled="logCount === 0"
+                @click="exportChartCSV"
               >
-                Export Data
+                <Icon name="lucide:download" class="h-3.5 w-3.5" />
+                Export Chart Data (CSV)
               </button>
             </div>
-            <div class="relative h-64 w-full">
-              <canvas ref="chartCanvas"></canvas>
+          </div>
+        </div>
+
+        <!-- PANEL 3: Live Data Panel -->
+        <div
+          class="collapse collapse-arrow bg-base-100 border border-base-300 rounded-box"
+        >
+          <input type="checkbox" checked />
+          <div class="collapse-title text-sm font-bold uppercase tracking-wider">
+            Live Data
+          </div>
+          <div class="collapse-content">
+            <div class="space-y-2.5 pt-1">
+              <!-- Conserved System Quantities -->
+              <table class="table table-xs table-zebra w-full font-mono">
+                <thead>
+                  <tr>
+                    <th class="font-sans">System Quantity</th>
+                    <th class="text-right font-sans">Value</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td class="font-sans font-semibold">Time (t)</td>
+                    <td class="text-right font-bold">{{ liveData.t }} s</td>
+                  </tr>
+                  <tr>
+                    <td class="font-sans font-semibold">Kinetic Energy (K)</td>
+                    <td class="text-right text-emerald-600 dark:text-emerald-400">
+                      {{ liveData.ke }} J
+                    </td>
+                  </tr>
+                  <tr>
+                    <td class="font-sans font-semibold">Potential Energy (U)</td>
+                    <td class="text-right text-rose-600 dark:text-rose-400">
+                      {{ liveData.pe }} J
+                    </td>
+                  </tr>
+                  <tr class="bg-amber-500/10">
+                    <td class="font-sans font-semibold text-amber-700 dark:text-amber-300">
+                      Total Energy (E)
+                    </td>
+                    <td class="text-right font-bold text-amber-700 dark:text-amber-300">
+                      {{ liveData.eTotal }} J
+                    </td>
+                  </tr>
+                  <tr>
+                    <td class="font-sans font-semibold">Energy Drift (ΔE)</td>
+                    <td class="text-right">{{ liveData.energyDriftPct }} %</td>
+                  </tr>
+                  <tr>
+                    <td class="font-sans font-semibold">Linear Mom (|P|)</td>
+                    <td class="text-right">{{ liveData.linMom }} kg·m/s</td>
+                  </tr>
+                  <tr>
+                    <td class="font-sans font-semibold">Angular Mom (|L|)</td>
+                    <td class="text-right">{{ liveData.angMom }} kg·m²/s</td>
+                  </tr>
+                  <tr>
+                    <td class="font-sans font-semibold">Barycenter (r_cm)</td>
+                    <td class="text-right text-[10px]">
+                      {{ liveData.cmPos }} m
+                    </td>
+                  </tr>
+                  <tr>
+                    <td class="font-sans font-semibold">Separations (r₁₂/₁₃/₂₃)</td>
+                    <td class="text-right text-[10px]">
+                      {{ liveData.r12 }} / {{ liveData.r13 }} / {{ liveData.r23 }}
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+
+              <!-- Per-Body Kinematics & Force -->
+              <div class="grid grid-cols-1 gap-1.5 font-mono text-[11px]">
+                <div
+                  v-for="(body, idx) in liveData.bodies"
+                  :key="body.label"
+                  class="rounded-lg border border-base-300 bg-base-200/70 px-2.5 py-1.5"
+                >
+                  <div class="flex items-center justify-between mb-0.5">
+                    <span
+                      class="font-sans font-bold flex items-center gap-1.5"
+                      :class="BODY_TEXT_CLASSES[idx]"
+                    >
+                      <span
+                        class="inline-block w-2 h-2 rounded-full"
+                        :class="BODY_DOT_CLASSES[idx]"
+                      ></span>
+                      {{ body.label }}
+                    </span>
+                    <span class="text-[10px] opacity-75">
+                      m = {{ masses[idx].toFixed(1) }} kg
+                    </span>
+                  </div>
+                  <div class="grid grid-cols-3 gap-x-2 text-[10px]">
+                    <div>
+                      <span class="opacity-65 font-sans">|v|</span>
+                      {{ body.speed }}
+                    </div>
+                    <div>
+                      <span class="opacity-65 font-sans">|F|</span>
+                      {{ body.force }}
+                    </div>
+                    <div>
+                      <span class="opacity-65 font-sans">|a|</span>
+                      {{ body.accel }}
+                    </div>
+                  </div>
+                  <div class="text-[10px] opacity-75 mt-0.5">
+                    r = ({{ body.pos }}) m
+                  </div>
+                </div>
+              </div>
+
+              <button
+                class="btn btn-xs btn-block btn-outline"
+                :disabled="logCount === 0"
+                @click="exportLogsToCSV"
+              >
+                <Icon name="lucide:file-spreadsheet" class="h-3.5 w-3.5" />
+                Export Simulation Data (CSV)
+              </button>
             </div>
           </div>
         </div>
@@ -285,342 +758,1590 @@
 <script setup lang="ts">
 import {
   ref,
+  reactive,
+  computed,
+  watch,
   onMounted,
   onBeforeUnmount,
-  reactive,
-  watch,
-  nextTick,
 } from "vue";
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import * as CANNON from "cannon-es";
 import Chart from "chart.js/auto";
+import {
+  usePolyforkModel,
+  type NormalizedPolyforkModel,
+} from "~/composables/usePolyforkModel";
 
-// --- State & Config ---
+// --- Types ---
+type PresetKey = "figure8" | "lagrange" | "chaotic" | "hierarchical";
+type ChartVarKey =
+  | "energy"
+  | "speeds"
+  | "separations"
+  | "baryDistance"
+  | "forces";
+
+interface BodyStateSnapshot {
+  x: number;
+  y: number;
+  z: number;
+  vx: number;
+  vy: number;
+  vz: number;
+  speed: number;
+  ax: number;
+  ay: number;
+  az: number;
+  accel: number;
+  fx: number;
+  fy: number;
+  fz: number;
+  force: number;
+  distCM: number;
+}
+
+interface LogEntry {
+  t: number;
+  ke: number;
+  pe: number;
+  eTotal: number;
+  energyDriftPct: number;
+  linMom: number;
+  angMom: number;
+  cmX: number;
+  cmY: number;
+  cmZ: number;
+  r12: number;
+  r13: number;
+  r23: number;
+  bodies: [BodyStateSnapshot, BodyStateSnapshot, BodyStateSnapshot];
+}
+
+// --- Constants & Color Palette ---
+const TIME_STEP = 1 / 60;
+const SUBSTEPS = 8;
+const MAX_TRAIL_POINTS = 600;
+const MAX_CM_TRAIL_POINTS = 300;
+const MAX_CHART_SAMPLES = 220;
+const CHART_UPDATE_INTERVAL = 4; // ~15 Hz redraw at 60 FPS
+const LOG_SAMPLE_INTERVAL = 2; // 30 Hz CSV history to balance fidelity & memory
+const ESCAPE_RADIUS = 240;
+
+const BODY_LABELS = ["Alpha", "Beta", "Gamma"] as const;
+const BODY_HEX = [0xf43f5e, 0x10b981, 0x38bdf8] as const;
+const BODY_CSS = ["#f43f5e", "#10b981", "#38bdf8"] as const;
+const BODY_TEXT_CLASSES = ["text-rose-500", "text-emerald-500", "text-sky-500"];
+const BODY_DOT_CLASSES = ["bg-rose-500", "bg-emerald-500", "bg-sky-500"];
+
+const PRESET_LABELS: Record<PresetKey, string> = {
+  figure8: "Figure-8 Choreography",
+  lagrange: "Lagrange Triangle",
+  chaotic: "Chaotic Slingshot",
+  hierarchical: "Sun–Planet–Moon",
+};
+
+// --- Reactive UI State ---
 const canvasRef = ref<HTMLCanvasElement | null>(null);
 const canvasContainer = ref<HTMLElement | null>(null);
 const chartCanvas = ref<HTMLCanvasElement | null>(null);
 
+const isLoadingAssets = ref(true);
+const assetLoadError = ref(false);
+const showHelpModal = ref(false);
+const showVectors = ref(true);
+const showTrails = ref(true);
+const showBarycenter = ref(true);
+
 const isRunning = ref(false);
+const hasStarted = ref(false);
+const hasEscaped = ref(false);
 const simulationTime = ref(0);
-const sidebarWidth = ref(320);
-const masses = reactive([10, 10, 10]); // Red, Green, Blue
-const G_CONSTANT = ref(5);
-const TIME_STEP = 1 / 60;
-const showHelpModal = ref(true); // Auto-show on first load
+const sidebarWidth = ref(340);
+const isResizing = ref(false);
 
-// Colors for UI and Three.js
-const bodyColors = ["text-red-500", "text-green-500", "text-blue-500"];
-const threeColors = [0xff0000, 0x00ff00, 0x0000ff];
+const selectedPreset = ref<PresetKey>("figure8");
+const chartVariable = ref<ChartVarKey>("energy");
+const masses = reactive<[number, number, number]>([10, 10, 10]);
+const gConstant = ref(5);
+const softening = ref(0.25);
+const simSpeed = ref(1);
+const lockCMFrame = ref(true);
+const logCount = ref(0);
 
-// --- Three.js Globals ---
-let scene: THREE.Scene;
-let camera: THREE.PerspectiveCamera;
-let renderer: THREE.WebGLRenderer;
-let controls: OrbitControls;
-let meshes: THREE.Mesh[] = [];
-let trailLines: THREE.Line[] = [];
-const trailPoints: THREE.Vector3[][] = [[], [], []];
-const MAX_TRAIL_POINTS = 500;
+const liveData = reactive({
+  t: "0.00",
+  ke: "0.00",
+  pe: "0.00",
+  eTotal: "0.00",
+  energyDriftPct: "0.000",
+  linMom: "0.000",
+  angMom: "0.00",
+  cmPos: "0.0, 0.0, 0.0",
+  r12: "0.00",
+  r13: "0.00",
+  r23: "0.00",
+  bodies: BODY_LABELS.map((label) => ({
+    label,
+    speed: "0.00",
+    force: "0.00",
+    accel: "0.00",
+    pos: "0.0, 0.0, 0.0",
+  })),
+});
 
-// --- Cannon.js Globals ---
-let world: CANNON.World;
-let bodies: CANNON.Body[] = [];
+const currentPresetLabel = computed(() => PRESET_LABELS[selectedPreset.value]);
+const simulationStatus = computed(() => {
+  if (hasEscaped.value) return "Escaped";
+  if (isRunning.value) return "Running";
+  if (hasStarted.value) return "Paused";
+  return "Ready";
+});
+const statusColorClass = computed(() => {
+  if (hasEscaped.value) return "text-rose-400";
+  if (isRunning.value) return "text-emerald-400";
+  if (hasStarted.value) return "text-amber-300";
+  return "text-sky-300";
+});
 
-// --- Data Logging ---
-interface LogEntry {
-  t: number;
-  bodies: {
-    x: number;
-    y: number;
-    z: number;
-    vx: number;
-    vy: number;
-    vz: number;
-    ax: number;
-    ay: number;
-    az: number;
-  }[];
+// --- Polyfork Asset Management ---
+const { loadPolyforkModel, createFallbackModel } = usePolyforkModel();
+const loadedModels: NormalizedPolyforkModel[] = [];
+const disposedGeometries: THREE.BufferGeometry[] = [];
+const disposedMaterials: THREE.Material[] = [];
+
+// --- Non-reactive Three.js Objects ---
+let scene: THREE.Scene | null = null;
+let camera: THREE.PerspectiveCamera | null = null;
+let renderer: THREE.WebGLRenderer | null = null;
+let controls: OrbitControls | null = null;
+let resizeObserver: ResizeObserver | null = null;
+let animationFrameId: number | null = null;
+
+interface BodyVisual {
+  root: THREE.Group;
+  modelHolder: THREE.Group;
+  baseRadius: number;
+  ring: THREE.Mesh;
+  halo: THREE.Mesh;
+  glowLight: THREE.PointLight;
+  velArrow: THREE.ArrowHelper;
+  forceArrow: THREE.ArrowHelper;
+  tumbleAxis: THREE.Vector3;
+  tumbleSpeed: number;
 }
-const dataLog = ref<LogEntry[]>([]);
-const liveData = ref<any[]>([{}, {}, {}]);
 
-// --- Chart.js ---
+const bodyVisuals: BodyVisual[] = [];
+const trailLines: THREE.Line[] = [];
+const trailPositions: Float32Array[] = [];
+const trailLengths = [0, 0, 0];
+
+let barycenterGroup: THREE.Group | null = null;
+let cmTrailLine: THREE.Line | null = null;
+let cmTrailPositions: Float32Array | null = null;
+let cmTrailLength = 0;
+
+interface AmbientProp {
+  object: THREE.Object3D;
+  kind: "belt" | "satellite" | "beacon";
+  angle: number;
+  radius: number;
+  height: number;
+  orbitSpeed: number;
+  spinAxis: THREE.Vector3;
+  spinSpeed: number;
+}
+const ambientProps: AmbientProp[] = [];
+let starField: THREE.Points | null = null;
+let gridHelperRef: THREE.GridHelper | null = null;
+
+// Scratch vectors for zero-GC visual syncing
+const tmpVelDir = new THREE.Vector3();
+const tmpForceDir = new THREE.Vector3();
+
+// --- Non-reactive Physics State ---
+let world: CANNON.World | null = null;
+const bodies: CANNON.Body[] = [];
+const lastForces: THREE.Vector3[] = [
+  new THREE.Vector3(),
+  new THREE.Vector3(),
+  new THREE.Vector3(),
+];
+const lastAccels: THREE.Vector3[] = [
+  new THREE.Vector3(),
+  new THREE.Vector3(),
+  new THREE.Vector3(),
+];
+let initialTotalEnergy = 0;
+let frameCounter = 0;
+let lastChartFrame = 0;
+
+// Pre-allocated scratch vectors for zero-GC physics loop
+const tmpDiff = new CANNON.Vec3();
+const tmpForce = new CANNON.Vec3();
+
+// --- Data Log & Chart ---
+const logs: LogEntry[] = [];
 let chartInstance: Chart | null = null;
 
-// --- Initialization ---
+// --- Lifecycle ---
+onMounted(async () => {
+  if (!import.meta.client) return;
 
-onMounted(() => {
-  if (process.client) {
-    initThree();
-    initPhysics();
-    initOrbitControls();
-    initChart();
+  initThree();
+  initOrbitControls();
+  initPhysics();
+  initChart();
+  handleResize();
 
-    requestAnimationFrame(animate);
-
-    handleResize();
-    window.addEventListener("resize", handleResize);
-    window.addEventListener("mouseup", stopResize);
-    window.addEventListener("mousemove", resizeSidebar);
+  if (canvasContainer.value) {
+    resizeObserver = new ResizeObserver(() => handleResize());
+    resizeObserver.observe(canvasContainer.value);
   }
+  window.addEventListener("resize", handleResize);
+  window.addEventListener("mouseup", stopResize);
+  window.addEventListener("mousemove", resizeSidebar);
+
+  await loadPolyforkAssets();
+
+  syncVisualsFromPhysics(0);
+  captureAndLogState(true);
+  updateChart();
+
+  animationFrameId = requestAnimationFrame(animate);
 });
 
 onBeforeUnmount(() => {
-  if (process.client) {
-    window.removeEventListener("resize", handleResize);
-    window.removeEventListener("mouseup", stopResize);
-    window.removeEventListener("mousemove", resizeSidebar);
-    if (chartInstance) chartInstance.destroy();
-    if (renderer) renderer.dispose();
+  if (!import.meta.client) return;
+
+  if (animationFrameId !== null) {
+    cancelAnimationFrame(animationFrameId);
+    animationFrameId = null;
   }
+
+  resizeObserver?.disconnect();
+  resizeObserver = null;
+
+  window.removeEventListener("resize", handleResize);
+  window.removeEventListener("mouseup", stopResize);
+  window.removeEventListener("mousemove", resizeSidebar);
+
+  if (chartInstance) {
+    chartInstance.destroy();
+    chartInstance = null;
+  }
+
+  // Dispose Polyfork models
+  for (const model of loadedModels) {
+    model.dispose();
+  }
+  loadedModels.length = 0;
+
+  // Dispose standalone geometries & materials created in this component
+  for (const geo of disposedGeometries) geo.dispose();
+  disposedGeometries.length = 0;
+  for (const mat of disposedMaterials) mat.dispose();
+  disposedMaterials.length = 0;
+
+  for (const line of trailLines) {
+    line.geometry.dispose();
+    (line.material as THREE.Material).dispose();
+  }
+  trailLines.length = 0;
+
+  if (cmTrailLine) {
+    cmTrailLine.geometry.dispose();
+    (cmTrailLine.material as THREE.Material).dispose();
+    cmTrailLine = null;
+  }
+
+  if (starField) {
+    starField.geometry.dispose();
+    (starField.material as THREE.Material).dispose();
+    starField = null;
+  }
+
+  for (const bv of bodyVisuals) {
+    bv.velArrow.dispose();
+    bv.forceArrow.dispose();
+  }
+  bodyVisuals.length = 0;
+
+  if (gridHelperRef) {
+    gridHelperRef.geometry.dispose();
+    const gridMats = Array.isArray(gridHelperRef.material)
+      ? gridHelperRef.material
+      : [gridHelperRef.material];
+    for (const m of gridMats) m.dispose();
+    gridHelperRef = null;
+  }
+
+  controls?.dispose();
+  controls = null;
+
+  renderer?.dispose();
+  renderer = null;
+  scene = null;
+  camera = null;
+  world = null;
 });
+
+// --- Utility: Track Disposable Resources ---
+function trackGeo<T extends THREE.BufferGeometry>(g: T): T {
+  disposedGeometries.push(g);
+  return g;
+}
+function trackMat<T extends THREE.Material>(m: T): T {
+  disposedMaterials.push(m);
+  return m;
+}
+
+// --- Mass -> Visual Radius (Constant Bulk Density: R ∝ m^(1/3)) ---
+function radiusFromMass(m: number): number {
+  return Math.max(0.75, Math.min(3.4, 0.58 * Math.cbrt(Math.max(0.5, m))));
+}
 
 // --- Three.js Setup ---
 function initThree() {
   if (!canvasRef.value) return;
 
   scene = new THREE.Scene();
-  scene.background = new THREE.Color(0x050510);
+  scene.background = new THREE.Color(0x060a16);
+  scene.fog = new THREE.FogExp2(0x060a16, 0.0042);
 
-  const ambientLight = new THREE.AmbientLight(0x404040, 2);
-  scene.add(ambientLight);
-  const pointLight = new THREE.PointLight(0xffffff, 2, 100);
-  pointLight.position.set(0, 20, 20);
-  scene.add(pointLight);
-
-  camera = new THREE.PerspectiveCamera(
-    45,
-    window.innerWidth / window.innerHeight,
-    0.1,
-    1000
-  );
-  camera.position.set(0, 30, 50);
+  // PerspectiveCamera
+  camera = new THREE.PerspectiveCamera(45, 16 / 9, 0.1, 1000);
+  camera.position.set(0, 29, 44);
   camera.lookAt(0, 0, 0);
 
+  // WebGLRenderer with ACESFilmicToneMapping & soft shadows
   renderer = new THREE.WebGLRenderer({
     canvas: canvasRef.value,
     antialias: true,
+    powerPreference: "high-performance",
   });
-  renderer.setSize(window.innerWidth - sidebarWidth.value, window.innerHeight);
-  renderer.setPixelRatio(window.devicePixelRatio);
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.15;
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
-  const gridHelper = new THREE.GridHelper(100, 50, 0x444444, 0x222222);
-  scene.add(gridHelper);
+  // Lighting: cool starlight hemisphere + warm key directional + cool rim light
+  const hemiLight = new THREE.HemisphereLight(0x9bc2ff, 0x1a1f36, 1.05);
+  scene.add(hemiLight);
 
-  const geometry = new THREE.SphereGeometry(1, 32, 32);
+  const keyLight = new THREE.DirectionalLight(0xfff1dc, 2.0);
+  keyLight.position.set(32, 48, 28);
+  keyLight.castShadow = true;
+  keyLight.shadow.mapSize.set(1024, 1024);
+  keyLight.shadow.camera.near = 1;
+  keyLight.shadow.camera.far = 140;
+  const d = 38;
+  keyLight.shadow.camera.left = -d;
+  keyLight.shadow.camera.right = d;
+  keyLight.shadow.camera.top = d;
+  keyLight.shadow.camera.bottom = -d;
+  scene.add(keyLight);
 
-  meshes = [];
-  trailLines = [];
-  threeColors.forEach((color, i) => {
-    const material = new THREE.MeshStandardMaterial({
-      color: color,
-      roughness: 0.4,
-      metalness: 0.3,
-      emissive: color,
-      emissiveIntensity: 0.2,
+  const rimLight = new THREE.DirectionalLight(0x60a5fa, 0.9);
+  rimLight.position.set(-34, -14, -30);
+  scene.add(rimLight);
+
+  // Deep-space multi-tone starfield
+  const starCount = 1400;
+  const starPos = new Float32Array(starCount * 3);
+  const starColors = new Float32Array(starCount * 3);
+  const palette = [
+    new THREE.Color(0xffffff),
+    new THREE.Color(0xbfdbfe),
+    new THREE.Color(0xfde68a),
+    new THREE.Color(0xc4b5fd),
+  ];
+  for (let i = 0; i < starCount; i++) {
+    const r = 110 + Math.random() * 210;
+    const theta = Math.random() * Math.PI * 2;
+    const phi = Math.acos(2 * Math.random() - 1);
+    starPos[i * 3] = r * Math.sin(phi) * Math.cos(theta);
+    starPos[i * 3 + 1] = r * Math.cos(phi);
+    starPos[i * 3 + 2] = r * Math.sin(phi) * Math.sin(theta);
+    const c = palette[Math.floor(Math.random() * palette.length)]!;
+    const brightness = 0.55 + Math.random() * 0.45;
+    starColors[i * 3] = c.r * brightness;
+    starColors[i * 3 + 1] = c.g * brightness;
+    starColors[i * 3 + 2] = c.b * brightness;
+  }
+  const starGeo = new THREE.BufferGeometry();
+  starGeo.setAttribute("position", new THREE.BufferAttribute(starPos, 3));
+  starGeo.setAttribute("color", new THREE.BufferAttribute(starColors, 3));
+  const starMat = new THREE.PointsMaterial({
+    size: 1.05,
+    vertexColors: true,
+    transparent: true,
+    opacity: 0.9,
+    sizeAttenuation: true,
+  });
+  starField = new THREE.Points(starGeo, starMat);
+  scene.add(starField);
+
+  // Subtle orbital reference grid & concentric range rings
+  gridHelperRef = new THREE.GridHelper(64, 32, 0x2a3b61, 0x151f38);
+  gridHelperRef.position.y = -0.05;
+  scene.add(gridHelperRef);
+
+  for (const radius of [10, 20, 30]) {
+    const ringGeo = trackGeo(new THREE.RingGeometry(radius - 0.05, radius + 0.05, 96));
+    ringGeo.rotateX(-Math.PI / 2);
+    const ringMat = trackMat(
+      new THREE.MeshBasicMaterial({
+        color: radius === 10 ? 0x38bdf8 : 0x475569,
+        transparent: true,
+        opacity: radius === 10 ? 0.25 : 0.16,
+        side: THREE.DoubleSide,
+      })
+    );
+    const ring = new THREE.Mesh(ringGeo, ringMat);
+    ring.position.y = -0.02;
+    scene.add(ring);
+  }
+
+  // Create body visual containers (populated once Polyfork models load)
+  bodyVisuals.length = 0;
+  trailLines.length = 0;
+  trailPositions.length = 0;
+
+  const sharedHaloGeo = trackGeo(new THREE.SphereGeometry(1, 24, 16));
+  const sharedRingGeo = trackGeo(new THREE.TorusGeometry(1.32, 0.045, 10, 48));
+  sharedRingGeo.rotateX(Math.PI / 2);
+
+  for (let i = 0; i < 3; i++) {
+    const color = BODY_HEX[i]!;
+    const root = new THREE.Group();
+    const modelHolder = new THREE.Group();
+    root.add(modelHolder);
+
+    // Translucent atmospheric glow shell for crisp color identity
+    const haloMat = trackMat(
+      new THREE.MeshBasicMaterial({
+        color,
+        transparent: true,
+        opacity: 0.18,
+        depthWrite: false,
+      })
+    );
+    const halo = new THREE.Mesh(sharedHaloGeo, haloMat);
+    halo.scale.setScalar(1.18);
+    root.add(halo);
+
+    // Equatorial identity ring
+    const ringMat = trackMat(
+      new THREE.MeshBasicMaterial({
+        color,
+        transparent: true,
+        opacity: 0.85,
+      })
+    );
+    const ring = new THREE.Mesh(sharedRingGeo, ringMat);
+    root.add(ring);
+
+    // Local soft point light so close encounters cast subtle colored light
+    const glowLight = new THREE.PointLight(color, 1.4, 24, 1.5);
+    root.add(glowLight);
+
+    // Vector arrows (velocity = emerald, net gravitational force = amber)
+    const velArrow = new THREE.ArrowHelper(
+      new THREE.Vector3(1, 0, 0),
+      new THREE.Vector3(0, 0, 0),
+      2,
+      0x34d399,
+      0.55,
+      0.32
+    );
+    velArrow.visible = showVectors.value;
+    root.add(velArrow);
+
+    const forceArrow = new THREE.ArrowHelper(
+      new THREE.Vector3(1, 0, 0),
+      new THREE.Vector3(0, 0, 0),
+      2,
+      0xfbbf24,
+      0.55,
+      0.32
+    );
+    forceArrow.visible = showVectors.value;
+    root.add(forceArrow);
+
+    scene.add(root);
+
+    bodyVisuals.push({
+      root,
+      modelHolder,
+      baseRadius: 1,
+      ring,
+      halo,
+      glowLight,
+      velArrow,
+      forceArrow,
+      tumbleAxis: new THREE.Vector3(
+        Math.sin(i * 2.1) * 0.4,
+        1,
+        Math.cos(i * 1.7) * 0.4
+      ).normalize(),
+      tumbleSpeed: 0.25 + i * 0.12,
     });
-    const mesh = new THREE.Mesh(geometry, material);
-    scene.add(mesh);
-    meshes.push(mesh);
 
+    // Pre-allocated orbital trail buffer
+    const positions = new Float32Array(MAX_TRAIL_POINTS * 3);
     const trailGeo = new THREE.BufferGeometry();
+    trailGeo.setAttribute("position", new THREE.BufferAttribute(positions, 3));
+    trailGeo.setDrawRange(0, 0);
     const trailMat = new THREE.LineBasicMaterial({
-      color: color,
-      opacity: 0.5,
+      color,
       transparent: true,
+      opacity: 0.8,
     });
     const trail = new THREE.Line(trailGeo, trailMat);
+    trail.frustumCulled = false;
+    trail.visible = showTrails.value;
     scene.add(trail);
     trailLines.push(trail);
+    trailPositions.push(positions);
+  }
+
+  // Barycenter (Center of Mass) marker container
+  barycenterGroup = new THREE.Group();
+  const cmBaseGeo = trackGeo(new THREE.RingGeometry(0.45, 0.72, 32));
+  cmBaseGeo.rotateX(-Math.PI / 2);
+  const cmBaseMat = trackMat(
+    new THREE.MeshBasicMaterial({
+      color: 0xfde047,
+      transparent: true,
+      opacity: 0.85,
+      side: THREE.DoubleSide,
+    })
+  );
+  const cmRing = new THREE.Mesh(cmBaseGeo, cmBaseMat);
+  barycenterGroup.add(cmRing);
+  barycenterGroup.visible = showBarycenter.value;
+  scene.add(barycenterGroup);
+
+  // Barycenter trail
+  cmTrailPositions = new Float32Array(MAX_CM_TRAIL_POINTS * 3);
+  const cmTrailGeo = new THREE.BufferGeometry();
+  cmTrailGeo.setAttribute(
+    "position",
+    new THREE.BufferAttribute(cmTrailPositions, 3)
+  );
+  cmTrailGeo.setDrawRange(0, 0);
+  const cmTrailMat = new THREE.LineBasicMaterial({
+    color: 0xfde047,
+    transparent: true,
+    opacity: 0.45,
   });
+  cmTrailLine = new THREE.Line(cmTrailGeo, cmTrailMat);
+  cmTrailLine.frustumCulled = false;
+  cmTrailLine.visible = showBarycenter.value && showTrails.value;
+  scene.add(cmTrailLine);
 }
 
 function initOrbitControls() {
+  if (!camera || !renderer) return;
   controls = new OrbitControls(camera, renderer.domElement);
   controls.enableDamping = true;
-  controls.dampingFactor = 0.05;
+  controls.dampingFactor = 0.06;
+  controls.minDistance = 8;
+  controls.maxDistance = 140;
+}
+
+// --- Load Local Polyfork Low-Poly 3D Assets ---
+async function loadPolyforkAssets() {
+  if (!scene) return;
+  isLoadingAssets.value = true;
+  assetLoadError.value = false;
+
+  const assetSpecs = [
+    {
+      url: "/models/polyfork/large-asteroid.glb",
+      opts: { targetLength: 2, alignBottomToZero: false },
+      fallback: () => createFallbackModel(1.9, 1.9, 1.9, BODY_HEX[0]!, false),
+    },
+    {
+      url: "/models/polyfork/medium-asteroid.glb",
+      opts: { targetLength: 2, alignBottomToZero: false },
+      fallback: () => createFallbackModel(1.9, 1.9, 1.9, BODY_HEX[1]!, false),
+    },
+    {
+      url: "/models/polyfork/small-asteroid.glb",
+      opts: { targetLength: 2, alignBottomToZero: false },
+      fallback: () => createFallbackModel(1.9, 1.9, 1.9, BODY_HEX[2]!, false),
+    },
+    {
+      url: "/models/polyfork/comm-satellite.glb",
+      opts: { targetLength: 3.4, alignBottomToZero: false },
+      fallback: () => createFallbackModel(2.6, 1.4, 1.2, 0x94a3b8, false),
+    },
+    {
+      url: "/models/polyfork/nav-beacon.glb",
+      opts: { targetHeight: 3.8, alignBottomToZero: false },
+      fallback: () => createFallbackModel(0.9, 3.2, 0.9, 0x64748b, false),
+    },
+    {
+      url: "/models/polyfork/celestial-beacon.glb",
+      opts: { targetHeight: 1.5, alignBottomToZero: true },
+      fallback: () => createFallbackModel(0.8, 1.3, 0.8, 0xfde047, true),
+    },
+  ] as const;
+
+  const results = await Promise.allSettled(
+    assetSpecs.map((spec) => loadPolyforkModel(spec.url, spec.opts))
+  );
+
+  // Bail out if component unmounted while awaiting assets
+  if (!scene) {
+    for (const r of results) {
+      if (r.status === "fulfilled") r.value.dispose();
+    }
+    return;
+  }
+
+  const resolved: NormalizedPolyforkModel[] = results.map((r, idx) => {
+    if (r.status === "fulfilled") {
+      loadedModels.push(r.value);
+      return r.value;
+    }
+    assetLoadError.value = true;
+    console.warn(`[ThreeBody] Failed to load ${assetSpecs[idx]!.url}:`, r.reason);
+    const fb = assetSpecs[idx]!.fallback();
+    loadedModels.push(fb);
+    return fb;
+  });
+
+  const [largeAst, medAst, smallAst, commSat, navBeacon, celestialBeacon] =
+    resolved;
+
+  // Mount the 3 gravitational hero asteroid models (tinted subtly with body accent color)
+  const heroModels = [largeAst!, medAst!, smallAst!];
+  for (let i = 0; i < 3; i++) {
+    const hero = heroModels[i]!;
+    const accent = new THREE.Color(BODY_HEX[i]!);
+    hero.object.traverse((child) => {
+      if (child instanceof THREE.Mesh) {
+        const mats = Array.isArray(child.material)
+          ? child.material
+          : [child.material];
+        for (const m of mats) {
+          if (m instanceof THREE.MeshStandardMaterial) {
+            m.emissive.copy(accent);
+            m.emissiveIntensity = 0.22;
+            m.roughness = 0.62;
+            m.metalness = 0.18;
+          }
+        }
+      }
+    });
+    const visual = bodyVisuals[i]!;
+    visual.baseRadius = Math.max(
+      hero.halfExtents.x,
+      hero.halfExtents.y,
+      hero.halfExtents.z,
+      0.5
+    );
+    visual.modelHolder.add(hero.object);
+  }
+
+  // Mount Celestial Beacon on the Barycenter (Center of Mass) marker
+  if (barycenterGroup && celestialBeacon) {
+    celestialBeacon.object.traverse((child) => {
+      if (child instanceof THREE.Mesh) {
+        const mats = Array.isArray(child.material)
+          ? child.material
+          : [child.material];
+        for (const m of mats) {
+          if (m instanceof THREE.MeshStandardMaterial) {
+            m.emissive.setHex(0xfacc15);
+            m.emissiveIntensity = 0.3;
+          }
+        }
+      }
+    });
+    barycenterGroup.add(celestialBeacon.object);
+  }
+
+  // Scatter cloned distant asteroid belt for depth (outside orbital zone)
+  ambientProps.length = 0;
+  const beltCount = 16;
+  for (let i = 0; i < beltCount; i++) {
+    const source = i % 3 === 0 ? medAst! : smallAst!;
+    const clone = source.object.clone();
+    // Neutral rocky tone for background debris (no bright hero emissive glow)
+    clone.traverse((child) => {
+      if (child instanceof THREE.Mesh && child.material instanceof THREE.MeshStandardMaterial) {
+        const clonedMat = trackMat(child.material.clone());
+        clonedMat.emissive.setHex(0x000000);
+        clonedMat.emissiveIntensity = 0;
+        clonedMat.color.multiplyScalar(0.75);
+        child.material = clonedMat;
+        child.castShadow = false;
+        child.receiveShadow = false;
+      }
+    });
+    const angle = (i / beltCount) * Math.PI * 2 + (Math.sin(i * 7.3) * 0.18);
+    const radius = 44 + ((i * 7) % 16);
+    const height = Math.sin(i * 2.9) * 8;
+    const scale = 0.45 + ((i * 13) % 10) * 0.08;
+    clone.scale.setScalar(scale);
+    clone.position.set(
+      Math.cos(angle) * radius,
+      height,
+      Math.sin(angle) * radius
+    );
+    scene.add(clone);
+    ambientProps.push({
+      object: clone,
+      kind: "belt",
+      angle,
+      radius,
+      height,
+      orbitSpeed: 0.015 + (i % 4) * 0.006,
+      spinAxis: new THREE.Vector3(
+        Math.sin(i * 1.3),
+        Math.cos(i * 2.1),
+        Math.sin(i * 3.7)
+      ).normalize(),
+      spinSpeed: 0.18 + (i % 5) * 0.08,
+    });
+  }
+
+  // Place 2 cloned Comm Satellites slowly orbiting the perimeter
+  if (commSat) {
+    for (let i = 0; i < 2; i++) {
+      const sat = commSat.object.clone();
+      const angle = i * Math.PI + 0.65;
+      const radius = 34;
+      const height = i === 0 ? 5.5 : -4.5;
+      sat.position.set(
+        Math.cos(angle) * radius,
+        height,
+        Math.sin(angle) * radius
+      );
+      scene.add(sat);
+      ambientProps.push({
+        object: sat,
+        kind: "satellite",
+        angle,
+        radius,
+        height,
+        orbitSpeed: 0.06,
+        spinAxis: new THREE.Vector3(0, 1, 0),
+        spinSpeed: 0,
+      });
+    }
+  }
+
+  // Place 4 cloned Nav Beacons anchoring the corners of the tracking arena
+  if (navBeacon) {
+    const corners: [number, number][] = [
+      [28, 28],
+      [-28, 28],
+      [-28, -28],
+      [28, -28],
+    ];
+    corners.forEach(([x, z], idx) => {
+      const beacon = navBeacon.object.clone();
+      beacon.position.set(x, 0, z);
+      scene?.add(beacon);
+      ambientProps.push({
+        object: beacon,
+        kind: "beacon",
+        angle: idx * (Math.PI / 2),
+        radius: Math.hypot(x, z),
+        height: 0,
+        orbitSpeed: 0,
+        spinAxis: new THREE.Vector3(0, 1, 0),
+        spinSpeed: 0.25,
+      });
+    });
+  }
+
+  updateBodyScales();
+  isLoadingAssets.value = false;
+}
+
+// --- Preset Initial Conditions ---
+function getPresetInitialConditions(preset: PresetKey) {
+  const G = gConstant.value;
+
+  if (preset === "figure8") {
+    // Classic Chenciner–Montgomery periodic Figure-8 choreography
+    const m = masses[0]; // Uses equal mass based on current Body 1 slider (preset sets all equal)
+    const L = 10;
+    const vScale = Math.sqrt((G * m) / L);
+    const v3x = 0.93240737 * vScale;
+    const v3z = 0.86473146 * vScale;
+    return {
+      positions: [
+        new CANNON.Vec3(-0.97000436 * L, 0, 0.24308753 * L),
+        new CANNON.Vec3(0.97000436 * L, 0, -0.24308753 * L),
+        new CANNON.Vec3(0, 0, 0),
+      ],
+      velocities: [
+        new CANNON.Vec3(-v3x / 2, 0, -v3z / 2),
+        new CANNON.Vec3(-v3x / 2, 0, -v3z / 2),
+        new CANNON.Vec3(v3x, 0, v3z),
+      ],
+    };
+  }
+
+  if (preset === "lagrange") {
+    // Exact equilateral Lagrange triangle equilibrium: v = sqrt(G*m / (sqrt(3)*R))
+    const R = 10.5;
+    const avgM = (masses[0] + masses[1] + masses[2]) / 3;
+    const v = Math.sqrt((G * avgM) / (Math.sqrt(3) * R));
+    const angles = [0, (2 * Math.PI) / 3, (4 * Math.PI) / 3];
+    return {
+      positions: angles.map(
+        (a) => new CANNON.Vec3(R * Math.cos(a), 0, R * Math.sin(a))
+      ),
+      velocities: angles.map(
+        (a) => new CANNON.Vec3(-v * Math.sin(a), 0, v * Math.cos(a))
+      ),
+    };
+  }
+
+  if (preset === "hierarchical") {
+    // Sun (Body 1) – Planet (Body 2) – Moon (Body 3) nested inside Hill sphere
+    const M1 = masses[0];
+    const M2 = masses[1];
+    const M3 = masses[2];
+    const rPlanet = 18;
+    const rMoon = 3.6;
+    const vPlanet = Math.sqrt((G * (M1 + M2)) / rPlanet);
+    const vMoonRel = Math.sqrt((G * (M2 + M3)) / rMoon);
+    return {
+      positions: [
+        new CANNON.Vec3(0, 0, 0),
+        new CANNON.Vec3(rPlanet, 0, 0),
+        new CANNON.Vec3(rPlanet + rMoon, 0, 0),
+      ],
+      velocities: [
+        new CANNON.Vec3(0, 0, 0),
+        new CANNON.Vec3(0, 0, vPlanet),
+        new CANNON.Vec3(0, 0, vPlanet + vMoonRel),
+      ],
+    };
+  }
+
+  // Chaotic Slingshot (asymmetric perturbed 3D encounter)
+  const scale = Math.sqrt(G / 5);
+  return {
+    positions: [
+      new CANNON.Vec3(-9, 1.2, -3.5),
+      new CANNON.Vec3(8.5, -1.0, 2.0),
+      new CANNON.Vec3(0.5, 2.4, 9.5),
+    ],
+    velocities: [
+      new CANNON.Vec3(0.65 * scale, 0.12 * scale, 1.55 * scale),
+      new CANNON.Vec3(-0.95 * scale, -0.18 * scale, -1.45 * scale),
+      new CANNON.Vec3(0.85 * scale, -0.25 * scale, -1.25 * scale),
+    ],
+  };
+}
+
+function applyPreset(preset: PresetKey) {
+  selectedPreset.value = preset;
+  if (preset === "figure8") {
+    masses[0] = 10;
+    masses[1] = 10;
+    masses[2] = 10;
+    gConstant.value = 5;
+    softening.value = 0.25;
+  } else if (preset === "lagrange") {
+    masses[0] = 10;
+    masses[1] = 10;
+    masses[2] = 10;
+    gConstant.value = 5;
+    softening.value = 0.25;
+  } else if (preset === "chaotic") {
+    masses[0] = 18;
+    masses[1] = 12;
+    masses[2] = 6;
+    gConstant.value = 5;
+    softening.value = 0.45;
+  } else if (preset === "hierarchical") {
+    masses[0] = 80;
+    masses[1] = 10;
+    masses[2] = 1;
+    gConstant.value = 5;
+    softening.value = 0.15;
+  }
+  resetSimulation(false);
 }
 
 // --- Physics Setup ---
 function initPhysics() {
-  world = new CANNON.World();
-  world.gravity.set(0, 0, 0);
-  world.broadphase = new CANNON.NaiveBroadphase();
-  world.solver.iterations = 10;
+  if (!world) {
+    world = new CANNON.World();
+    world.gravity.set(0, 0, 0);
+    world.allowSleep = false;
+    world.broadphase = new CANNON.NaiveBroadphase();
+  } else {
+    for (const b of bodies) world.removeBody(b);
+  }
+  bodies.length = 0;
 
-  const initialPositions = [
-    new CANNON.Vec3(10, 0, 0),
-    new CANNON.Vec3(-5, 0, 8.66),
-    new CANNON.Vec3(-5, 0, -8.66),
-  ];
+  const { positions, velocities } = getPresetInitialConditions(
+    selectedPreset.value
+  );
 
-  const initialVelocities = [
-    new CANNON.Vec3(0, 0, 2),
-    new CANNON.Vec3(-1.73, 0, -1),
-    new CANNON.Vec3(1.73, 0, -1),
-  ];
+  // Optionally shift into Center-of-Mass (zero net linear momentum) inertial frame
+  if (lockCMFrame.value) {
+    const totalM = masses[0] + masses[1] + masses[2];
+    const cmPos = new CANNON.Vec3(0, 0, 0);
+    const cmVel = new CANNON.Vec3(0, 0, 0);
+    for (let i = 0; i < 3; i++) {
+      cmPos.x += masses[i]! * positions[i]!.x;
+      cmPos.y += masses[i]! * positions[i]!.y;
+      cmPos.z += masses[i]! * positions[i]!.z;
+      cmVel.x += masses[i]! * velocities[i]!.x;
+      cmVel.y += masses[i]! * velocities[i]!.y;
+      cmVel.z += masses[i]! * velocities[i]!.z;
+    }
+    cmPos.scale(1 / totalM, cmPos);
+    cmVel.scale(1 / totalM, cmVel);
+    for (let i = 0; i < 3; i++) {
+      positions[i]!.vsub(cmPos, positions[i]!);
+      velocities[i]!.vsub(cmVel, velocities[i]!);
+    }
+  }
 
-  bodies = [];
-  masses.forEach((mass, i) => {
-    const shape = new CANNON.Sphere(1);
+  for (let i = 0; i < 3; i++) {
+    const r = radiusFromMass(masses[i]!);
     const body = new CANNON.Body({
-      mass: mass,
-      position: initialPositions[i],
-      velocity: initialVelocities[i],
-      shape: shape,
+      mass: masses[i]!,
+      position: positions[i]!,
+      velocity: velocities[i]!,
+      shape: new CANNON.Sphere(r),
       linearDamping: 0,
       angularDamping: 0,
+      collisionResponse: false, // Pure Newtonian softened gravity on close flybys
     });
     world.addBody(body);
     bodies.push(body);
-  });
+  }
+
+  computeAndApplyGravity(true);
+  const { eTotal } = computeSystemEnergies();
+  initialTotalEnergy = eTotal;
+  updateBodyScales();
 }
 
-// --- Simulation Logic ---
-function applyGravity() {
-  for (let i = 0; i < bodies.length; i++) {
-    for (let j = i + 1; j < bodies.length; j++) {
-      const bi = bodies[i];
-      const bj = bodies[j];
+function computeAndApplyGravity(recordForce: boolean) {
+  const G = gConstant.value;
+  const eps2 = softening.value * softening.value;
 
-      const distVec = new CANNON.Vec3();
-      bj.position.vsub(bi.position, distVec);
+  for (let i = 0; i < 3; i++) {
+    bodies[i]!.force.set(0, 0, 0);
+    if (recordForce) {
+      lastForces[i]!.set(0, 0, 0);
+      lastAccels[i]!.set(0, 0, 0);
+    }
+  }
 
-      const r = distVec.length();
-      if (r < 0.1) continue;
+  for (let i = 0; i < 3; i++) {
+    const bi = bodies[i]!;
+    for (let j = i + 1; j < 3; j++) {
+      const bj = bodies[j]!;
+      bj.position.vsub(bi.position, tmpDiff);
+      const r2 = tmpDiff.lengthSquared() + eps2;
+      const r = Math.sqrt(r2);
+      const fMag = (G * bi.mass * bj.mass) / (r2 * r);
 
-      const forceMagnitude = (G_CONSTANT.value * bi.mass * bj.mass) / (r * r);
+      tmpForce.set(tmpDiff.x * fMag, tmpDiff.y * fMag, tmpDiff.z * fMag);
+      bi.force.vadd(tmpForce, bi.force);
+      bj.force.vsub(tmpForce, bj.force);
+    }
+  }
 
-      distVec.normalize();
-      const force = distVec.scale(forceMagnitude);
-
-      bi.force.vadd(force, bi.force);
-      bj.force.vsub(force, bj.force);
+  if (recordForce) {
+    for (let i = 0; i < 3; i++) {
+      const b = bodies[i]!;
+      lastForces[i]!.set(b.force.x, b.force.y, b.force.z);
+      lastAccels[i]!.set(
+        b.force.x / b.mass,
+        b.force.y / b.mass,
+        b.force.z / b.mass
+      );
     }
   }
 }
 
-function stepSimulation() {
-  applyGravity();
-  world.step(TIME_STEP);
-  simulationTime.value += TIME_STEP;
+function computeSystemEnergies() {
+  const G = gConstant.value;
+  const eps2 = softening.value * softening.value;
+  let ke = 0;
+  let pe = 0;
 
-  bodies.forEach((body, i) => {
-    meshes[i].position.copy(body.position as any);
-    meshes[i].quaternion.copy(body.quaternion as any);
-
-    trailPoints[i].push(
-      new THREE.Vector3(body.position.x, body.position.y, body.position.z)
-    );
-    if (trailPoints[i].length > MAX_TRAIL_POINTS) trailPoints[i].shift();
-    trailLines[i].geometry.setFromPoints(trailPoints[i]);
-  });
-
-  logData();
+  for (let i = 0; i < 3; i++) {
+    const b = bodies[i]!;
+    ke += 0.5 * b.mass * b.velocity.lengthSquared();
+  }
+  for (let i = 0; i < 3; i++) {
+    for (let j = i + 1; j < 3; j++) {
+      const bi = bodies[i]!;
+      const bj = bodies[j]!;
+      bj.position.vsub(bi.position, tmpDiff);
+      const softDist = Math.sqrt(tmpDiff.lengthSquared() + eps2);
+      pe -= (G * bi.mass * bj.mass) / softDist;
+    }
+  }
+  return { ke, pe, eTotal: ke + pe };
 }
 
-function logData() {
-  const entry: LogEntry = {
-    t: simulationTime.value,
-    bodies: bodies.map((b) => ({
+function updateBodyScales() {
+  for (let i = 0; i < bodies.length && i < bodyVisuals.length; i++) {
+    const r = radiusFromMass(masses[i]!);
+    const visual = bodyVisuals[i]!;
+    const s = r / visual.baseRadius;
+    visual.modelHolder.scale.setScalar(s);
+    visual.halo.scale.setScalar(r * 1.15);
+    visual.ring.scale.setScalar(r * 1.05);
+    // Sync collision shape radius for consistency
+    const sphere = bodies[i]!.shapes[0];
+    if (sphere instanceof CANNON.Sphere) {
+      sphere.radius = r;
+      sphere.updateBoundingSphereRadius();
+    }
+  }
+}
+
+// --- Simulation Step ---
+function stepSimulation() {
+  if (!world || bodies.length < 3) return;
+
+  const subDt = (TIME_STEP * simSpeed.value) / SUBSTEPS;
+
+  for (let s = 0; s < SUBSTEPS; s++) {
+    const isLast = s === SUBSTEPS - 1;
+    computeAndApplyGravity(isLast);
+    world.step(subDt);
+  }
+
+  simulationTime.value += TIME_STEP * simSpeed.value;
+  frameCounter++;
+
+  // Detect extreme escape slingshot
+  let escaped = false;
+  for (let i = 0; i < 3; i++) {
+    if (bodies[i]!.position.length() > ESCAPE_RADIUS) {
+      escaped = true;
+      break;
+    }
+  }
+  hasEscaped.value = escaped;
+
+  syncVisualsFromPhysics(TIME_STEP * simSpeed.value);
+  appendTrails();
+
+  const shouldRecord = frameCounter % LOG_SAMPLE_INTERVAL === 0;
+  captureAndLogState(shouldRecord);
+
+  // Throttled live chart updates (~15 Hz)
+  if (frameCounter - lastChartFrame >= CHART_UPDATE_INTERVAL) {
+    updateChart();
+    lastChartFrame = frameCounter;
+  }
+}
+
+function syncVisualsFromPhysics(dt: number) {
+  let totalM = 0;
+  let cmX = 0;
+  let cmY = 0;
+  let cmZ = 0;
+
+  for (let i = 0; i < bodies.length && i < bodyVisuals.length; i++) {
+    const b = bodies[i]!;
+    const v = bodyVisuals[i]!;
+    const r = radiusFromMass(b.mass);
+
+    totalM += b.mass;
+    cmX += b.mass * b.position.x;
+    cmY += b.mass * b.position.y;
+    cmZ += b.mass * b.position.z;
+
+    v.root.position.set(b.position.x, b.position.y, b.position.z);
+
+    // Gentle axial asteroid tumble
+    if (dt > 0) {
+      v.modelHolder.rotateOnAxis(v.tumbleAxis, v.tumbleSpeed * dt);
+    }
+
+    // Velocity arrow
+    tmpVelDir.set(b.velocity.x, b.velocity.y, b.velocity.z);
+    const vMag = tmpVelDir.length();
+    v.velArrow.visible = showVectors.value && vMag > 0.05;
+    if (v.velArrow.visible) {
+      v.velArrow.setDirection(tmpVelDir.normalize());
+      const len = Math.min(7.5, Math.max(r + 0.8, vMag * 1.45));
+      v.velArrow.setLength(len, 0.55, 0.32);
+    }
+
+    // Net gravitational force arrow
+    tmpForceDir.copy(lastForces[i]!);
+    const fMag = tmpForceDir.length();
+    v.forceArrow.visible = showVectors.value && fMag > 0.05;
+    if (v.forceArrow.visible) {
+      v.forceArrow.setDirection(tmpForceDir.normalize());
+      const len = Math.min(8.5, Math.max(r + 0.8, Math.sqrt(fMag) * 1.05));
+      v.forceArrow.setLength(len, 0.55, 0.32);
+    }
+  }
+
+  if (barycenterGroup && totalM > 0) {
+    barycenterGroup.position.set(cmX / totalM, cmY / totalM, cmZ / totalM);
+    barycenterGroup.visible = showBarycenter.value;
+    if (dt > 0) {
+      barycenterGroup.rotation.y += dt * 0.45;
+    }
+  }
+}
+
+function appendTrails() {
+  for (let i = 0; i < 3; i++) {
+    const b = bodies[i]!;
+    const arr = trailPositions[i]!;
+    if (trailLengths[i]! < MAX_TRAIL_POINTS) {
+      const idx = trailLengths[i]! * 3;
+      arr[idx] = b.position.x;
+      arr[idx + 1] = b.position.y;
+      arr[idx + 2] = b.position.z;
+      trailLengths[i] = trailLengths[i]! + 1;
+    } else {
+      arr.copyWithin(0, 3);
+      const last = (MAX_TRAIL_POINTS - 1) * 3;
+      arr[last] = b.position.x;
+      arr[last + 1] = b.position.y;
+      arr[last + 2] = b.position.z;
+    }
+    const line = trailLines[i]!;
+    line.geometry.setDrawRange(0, trailLengths[i]!);
+    line.geometry.attributes.position!.needsUpdate = true;
+  }
+
+  if (cmTrailLine && cmTrailPositions && barycenterGroup) {
+    const p = barycenterGroup.position;
+    if (cmTrailLength < MAX_CM_TRAIL_POINTS) {
+      const idx = cmTrailLength * 3;
+      cmTrailPositions[idx] = p.x;
+      cmTrailPositions[idx + 1] = p.y;
+      cmTrailPositions[idx + 2] = p.z;
+      cmTrailLength++;
+    } else {
+      cmTrailPositions.copyWithin(0, 3);
+      const last = (MAX_CM_TRAIL_POINTS - 1) * 3;
+      cmTrailPositions[last] = p.x;
+      cmTrailPositions[last + 1] = p.y;
+      cmTrailPositions[last + 2] = p.z;
+    }
+    cmTrailLine.geometry.setDrawRange(0, cmTrailLength);
+    cmTrailLine.geometry.attributes.position!.needsUpdate = true;
+  }
+}
+
+function clearTrails() {
+  for (let i = 0; i < 3; i++) {
+    trailLengths[i] = 0;
+    if (trailLines[i]) {
+      trailLines[i]!.geometry.setDrawRange(0, 0);
+    }
+  }
+  cmTrailLength = 0;
+  if (cmTrailLine) {
+    cmTrailLine.geometry.setDrawRange(0, 0);
+  }
+}
+
+// --- Data Logging ---
+function captureAndLogState(pushToHistory: boolean) {
+  if (bodies.length < 3) return;
+
+  const { ke, pe, eTotal } = computeSystemEnergies();
+  const energyDriftPct =
+    Math.abs(initialTotalEnergy) > 1e-6
+      ? ((eTotal - initialTotalEnergy) / Math.abs(initialTotalEnergy)) * 100
+      : 0;
+
+  // Center of mass & total linear momentum
+  let totalM = 0;
+  let cmX = 0;
+  let cmY = 0;
+  let cmZ = 0;
+  let px = 0;
+  let py = 0;
+  let pz = 0;
+  for (let i = 0; i < 3; i++) {
+    const b = bodies[i]!;
+    totalM += b.mass;
+    cmX += b.mass * b.position.x;
+    cmY += b.mass * b.position.y;
+    cmZ += b.mass * b.position.z;
+    px += b.mass * b.velocity.x;
+    py += b.mass * b.velocity.y;
+    pz += b.mass * b.velocity.z;
+  }
+  cmX /= totalM;
+  cmY /= totalM;
+  cmZ /= totalM;
+  const cmVx = px / totalM;
+  const cmVy = py / totalM;
+  const cmVz = pz / totalM;
+  const linMom = Math.hypot(px, py, pz);
+
+  // Total angular momentum about barycenter
+  let lx = 0;
+  let ly = 0;
+  let lz = 0;
+  for (let i = 0; i < 3; i++) {
+    const b = bodies[i]!;
+    const rx = b.position.x - cmX;
+    const ry = b.position.y - cmY;
+    const rz = b.position.z - cmZ;
+    const vx = b.velocity.x - cmVx;
+    const vy = b.velocity.y - cmVy;
+    const vz = b.velocity.z - cmVz;
+    lx += b.mass * (ry * vz - rz * vy);
+    ly += b.mass * (rz * vx - rx * vz);
+    lz += b.mass * (rx * vy - ry * vx);
+  }
+  const angMom = Math.hypot(lx, ly, lz);
+
+  const r12 = bodies[0]!.position.distanceTo(bodies[1]!.position);
+  const r13 = bodies[0]!.position.distanceTo(bodies[2]!.position);
+  const r23 = bodies[1]!.position.distanceTo(bodies[2]!.position);
+
+  const bodySnapshots = bodies.map((b, i): BodyStateSnapshot => {
+    const f = lastForces[i]!;
+    const a = lastAccels[i]!;
+    const speed = b.velocity.length();
+    const force = f.length();
+    const accel = a.length();
+    const distCM = Math.hypot(
+      b.position.x - cmX,
+      b.position.y - cmY,
+      b.position.z - cmZ
+    );
+    return {
       x: b.position.x,
       y: b.position.y,
       z: b.position.z,
       vx: b.velocity.x,
       vy: b.velocity.y,
       vz: b.velocity.z,
-      ax: b.force.x / b.mass,
-      ay: b.force.y / b.mass,
-      az: b.force.z / b.mass,
-    })),
+      speed,
+      ax: a.x,
+      ay: a.y,
+      az: a.z,
+      accel,
+      fx: f.x,
+      fy: f.y,
+      fz: f.z,
+      force,
+      distCM,
+    };
+  }) as [BodyStateSnapshot, BodyStateSnapshot, BodyStateSnapshot];
+
+  const entry: LogEntry = {
+    t: simulationTime.value,
+    ke,
+    pe,
+    eTotal,
+    energyDriftPct,
+    linMom,
+    angMom,
+    cmX,
+    cmY,
+    cmZ,
+    r12,
+    r13,
+    r23,
+    bodies: bodySnapshots,
   };
 
-  liveData.value = entry.bodies.map((b) => ({
-    position: { x: b.x, y: b.y, z: b.z },
-    velocity: { x: b.vx, y: b.vy, z: b.vz },
-    acceleration: { x: b.ax, y: b.ay, z: b.az },
-  }));
+  if (pushToHistory) {
+    logFrame(entry);
+  }
 
-  if (Math.floor(simulationTime.value / TIME_STEP) % 10 === 0) {
-    dataLog.value.push(entry);
+  // Update reactive Live Data table
+  liveData.t = entry.t.toFixed(2);
+  liveData.ke = ke.toFixed(2);
+  liveData.pe = pe.toFixed(2);
+  liveData.eTotal = eTotal.toFixed(2);
+  liveData.energyDriftPct =
+    (energyDriftPct >= 0 ? "+" : "") + energyDriftPct.toFixed(3);
+  liveData.linMom = linMom.toFixed(3);
+  liveData.angMom = angMom.toFixed(2);
+  liveData.cmPos = `${cmX.toFixed(1)}, ${cmY.toFixed(1)}, ${cmZ.toFixed(1)}`;
+  liveData.r12 = r12.toFixed(2);
+  liveData.r13 = r13.toFixed(2);
+  liveData.r23 = r23.toFixed(2);
+
+  for (let i = 0; i < 3; i++) {
+    const s = bodySnapshots[i]!;
+    const ui = liveData.bodies[i]!;
+    ui.speed = s.speed.toFixed(2);
+    ui.force = s.force.toFixed(2);
+    ui.accel = s.accel.toFixed(2);
+    ui.pos = `${s.x.toFixed(1)}, ${s.y.toFixed(1)}, ${s.z.toFixed(1)}`;
   }
 }
 
-function animate() {
-  requestAnimationFrame(animate);
-  if (isRunning.value) stepSimulation();
-  controls.update();
-  renderer.render(scene, camera);
+function logFrame(state: LogEntry) {
+  logs.push(state);
+  logCount.value = logs.length;
 }
 
-// --- Controls ---
-function toggleSimulation() { isRunning.value = !isRunning.value; }
+function clearLogs() {
+  logs.length = 0;
+  logCount.value = 0;
+}
 
-function resetSimulation() {
+// --- Ambient Deep-Space Animation ---
+function animateAmbientProps(dt: number, elapsedSec: number) {
+  const cm = barycenterGroup?.position;
+  for (const p of ambientProps) {
+    if (p.kind === "belt") {
+      p.angle += p.orbitSpeed * dt;
+      p.object.position.set(
+        Math.cos(p.angle) * p.radius,
+        p.height,
+        Math.sin(p.angle) * p.radius
+      );
+      p.object.rotateOnAxis(p.spinAxis, p.spinSpeed * dt);
+    } else if (p.kind === "satellite") {
+      p.angle += p.orbitSpeed * dt;
+      p.object.position.set(
+        Math.cos(p.angle) * p.radius,
+        p.height + Math.sin(elapsedSec * 0.5 + p.angle) * 0.4,
+        Math.sin(p.angle) * p.radius
+      );
+      if (cm) p.object.lookAt(cm);
+    } else if (p.kind === "beacon") {
+      p.object.position.y = Math.sin(elapsedSec * 1.1 + p.angle) * 0.35;
+      p.object.rotation.y += p.spinSpeed * dt;
+    }
+  }
+}
+
+// --- Render Loop ---
+let prevRafMs = 0;
+function animate(nowMs: number) {
+  animationFrameId = requestAnimationFrame(animate);
+  const dt = prevRafMs > 0 ? Math.min(0.05, (nowMs - prevRafMs) / 1000) : 1 / 60;
+  prevRafMs = nowMs;
+
+  if (isRunning.value) {
+    stepSimulation();
+  }
+  animateAmbientProps(dt, nowMs / 1000);
+  controls?.update();
+  if (renderer && scene && camera) {
+    renderer.render(scene, camera);
+  }
+}
+
+// --- Control Handlers ---
+function restartSimulation() {
+  resetSimulation(true);
+}
+
+function resetSimulation(autoStart = false) {
   isRunning.value = false;
+  hasStarted.value = autoStart;
+  hasEscaped.value = false;
   simulationTime.value = 0;
-  dataLog.value = [];
-  bodies.forEach((b) => world.removeBody(b));
+  frameCounter = 0;
+  lastChartFrame = 0;
+
+  clearLogs();
+  clearTrails();
   initPhysics();
-  trailPoints.forEach((arr) => (arr.length = 0));
-  trailLines.forEach((line) => line.geometry.setFromPoints([]));
-  bodies.forEach((body, i) => meshes[i].position.copy(body.position as any));
-  if (chartInstance) {
-    chartInstance.data.labels = [];
-    chartInstance.data.datasets.forEach((ds) => (ds.data = []));
-    chartInstance.update();
+  syncVisualsFromPhysics(0);
+  captureAndLogState(true);
+  updateChart();
+
+  if (autoStart) {
+    isRunning.value = true;
   }
 }
 
-// --- Charting ---
+function togglePause() {
+  if (!hasStarted.value && !isRunning.value) {
+    hasStarted.value = true;
+    isRunning.value = true;
+    return;
+  }
+  isRunning.value = !isRunning.value;
+  if (!isRunning.value) {
+    updateChart();
+  }
+}
+
+function toggleVectors() {
+  showVectors.value = !showVectors.value;
+  syncVisualsFromPhysics(0);
+}
+
+function toggleTrails() {
+  showTrails.value = !showTrails.value;
+  for (const line of trailLines) {
+    line.visible = showTrails.value;
+  }
+  if (cmTrailLine) {
+    cmTrailLine.visible = showTrails.value && showBarycenter.value;
+  }
+}
+
+function toggleBarycenter() {
+  showBarycenter.value = !showBarycenter.value;
+  if (barycenterGroup) {
+    barycenterGroup.visible = showBarycenter.value;
+  }
+  if (cmTrailLine) {
+    cmTrailLine.visible = showBarycenter.value && showTrails.value;
+  }
+}
+
+function resetCameraView() {
+  if (!camera || !controls) return;
+  camera.position.set(0, 29, 44);
+  controls.target.set(0, 0, 0);
+  controls.update();
+}
+
+// --- Chart.js Setup & Live Real-Time Updates ---
+function getChartConfig(variable: ChartVarKey) {
+  if (variable === "energy") {
+    return {
+      yLabel: "Energy (J)",
+      datasets: [
+        { label: "Kinetic K (J)", color: "#10b981", extract: (e: LogEntry) => e.ke },
+        { label: "Potential U (J)", color: "#f43f5e", extract: (e: LogEntry) => e.pe },
+        { label: "Total E (J)", color: "#f59e0b", extract: (e: LogEntry) => e.eTotal },
+      ],
+    };
+  }
+  if (variable === "speeds") {
+    return {
+      yLabel: "Speed |v| (m/s)",
+      datasets: BODY_LABELS.map((name, i) => ({
+        label: `${name} |v| (m/s)`,
+        color: BODY_CSS[i]!,
+        extract: (e: LogEntry) => e.bodies[i]!.speed,
+      })),
+    };
+  }
+  if (variable === "separations") {
+    return {
+      yLabel: "Separation Distance (m)",
+      datasets: [
+        { label: "r₁₂ Alpha–Beta (m)", color: "#a855f7", extract: (e: LogEntry) => e.r12 },
+        { label: "r₁₃ Alpha–Gamma (m)", color: "#f43f5e", extract: (e: LogEntry) => e.r13 },
+        { label: "r₂₃ Beta–Gamma (m)", color: "#0ea5e9", extract: (e: LogEntry) => e.r23 },
+      ],
+    };
+  }
+  if (variable === "baryDistance") {
+    return {
+      yLabel: "Distance from CM (m)",
+      datasets: BODY_LABELS.map((name, i) => ({
+        label: `${name} |r − r_cm| (m)`,
+        color: BODY_CSS[i]!,
+        extract: (e: LogEntry) => e.bodies[i]!.distCM,
+      })),
+    };
+  }
+  return {
+    yLabel: "Net Gravity Force |F| (N)",
+    datasets: BODY_LABELS.map((name, i) => ({
+      label: `${name} |F| (N)`,
+      color: BODY_CSS[i]!,
+      extract: (e: LogEntry) => e.bodies[i]!.force,
+    })),
+  };
+}
+
 function initChart() {
   if (!chartCanvas.value) return;
+  const cfg = getChartConfig(chartVariable.value);
   chartInstance = new Chart(chartCanvas.value, {
     type: "line",
     data: {
       labels: [],
-      datasets: [
-        { label: "R-Vel", data: [], borderColor: "red", borderWidth: 1, pointRadius: 0, },
-        { label: "G-Vel", data: [], borderColor: "green", borderWidth: 1, pointRadius: 0, },
-        { label: "B-Vel", data: [], borderColor: "blue", borderWidth: 1, pointRadius: 0, },
-      ],
+      datasets: cfg.datasets.map((ds) => ({
+        label: ds.label,
+        data: [],
+        borderColor: ds.color,
+        backgroundColor: ds.color + "22",
+        borderWidth: 1.75,
+        pointRadius: 0,
+        tension: 0.15,
+      })),
     },
     options: {
       responsive: true,
       maintainAspectRatio: false,
       animation: false,
       interaction: { mode: "index", intersect: false },
+      plugins: {
+        legend: {
+          display: true,
+          labels: { boxWidth: 10, font: { size: 10 } },
+        },
+      },
       scales: {
-        x: { title: { display: true, text: "Time (s)" } },
-        y: { title: { display: true, text: "Velocity Magnitude" } },
+        x: {
+          title: { display: true, text: "Time t (s)", font: { size: 10 } },
+          ticks: { maxTicksLimit: 6, font: { size: 9 } },
+        },
+        y: {
+          title: { display: true, text: cfg.yLabel, font: { size: 10 } },
+          ticks: { font: { size: 9 } },
+        },
       },
     },
   });
 }
 
-function updateCharts() {
+function updateChart() {
   if (!chartInstance) return;
-  const step = Math.max(1, Math.floor(dataLog.value.length / 100));
-  const sampled = dataLog.value.filter((_, i) => i % step === 0);
-  chartInstance.data.labels = sampled.map((d) => d.t.toFixed(1));
-  chartInstance.data.datasets[0].data = sampled.map((d) => Math.sqrt(d.bodies[0].vx ** 2 + d.bodies[0].vy ** 2 + d.bodies[0].vz ** 2));
-  chartInstance.data.datasets[1].data = sampled.map((d) => Math.sqrt(d.bodies[1].vx ** 2 + d.bodies[1].vy ** 2 + d.bodies[1].vz ** 2));
-  chartInstance.data.datasets[2].data = sampled.map((d) => Math.sqrt(d.bodies[2].vx ** 2 + d.bodies[2].vy ** 2 + d.bodies[2].vz ** 2));
-  chartInstance.update();
+  const cfg = getChartConfig(chartVariable.value);
+  const step = Math.max(1, Math.floor(logs.length / MAX_CHART_SAMPLES));
+  const sampled: LogEntry[] = [];
+  for (let i = 0; i < logs.length; i += step) {
+    sampled.push(logs[i]!);
+  }
+  if (logs.length > 0 && sampled[sampled.length - 1] !== logs[logs.length - 1]) {
+    sampled.push(logs[logs.length - 1]!);
+  }
+
+  chartInstance.data.labels = sampled.map((e) => e.t.toFixed(1));
+  chartInstance.data.datasets = cfg.datasets.map((ds) => ({
+    label: ds.label,
+    data: sampled.map((e) => Number(ds.extract(e).toFixed(4))),
+    borderColor: ds.color,
+    backgroundColor: ds.color + "22",
+    borderWidth: 1.75,
+    pointRadius: 0,
+    tension: 0.15,
+  }));
+
+  const yScale = chartInstance.options.scales?.y;
+  if (yScale && "title" in yScale && yScale.title) {
+    yScale.title.text = cfg.yLabel;
+  }
+
+  chartInstance.update("none");
 }
 
-function exportLogsToCSV() {
-  if (dataLog.value.length === 0) return;
-  let csv = "t,r_x,r_y,r_z,r_vx,r_vy,r_vz,g_x,g_y,g_z,g_vx,g_vy,g_vz,b_x,b_y,b_z,b_vx,b_vy,b_vz\n";
-  dataLog.value.forEach((row) => {
-    const r = row.bodies[0], g = row.bodies[1], b = row.bodies[2];
-    csv += `${row.t.toFixed(3)},${r.x},${r.y},${r.z},${r.vx},${r.vy},${r.vz},${g.x},${g.y},${g.z},${g.vx},${g.vy},${g.vz},${b.x},${b.y},${b.z},${b.vx},${b.vy},${b.vz}\n`;
-  });
-  downloadCSV(csv, "simulation_data.csv");
-}
-function exportChartData() { exportLogsToCSV(); }
-
+// --- CSV Exports ---
 function downloadCSV(content: string, filename: string) {
   const blob = new Blob([content], { type: "text/csv;charset=utf-8;" });
   const url = URL.createObjectURL(blob);
@@ -631,41 +2352,184 @@ function downloadCSV(content: string, filename: string) {
   document.body.appendChild(link);
   link.click();
   document.body.removeChild(link);
+  URL.revokeObjectURL(url);
 }
 
-// --- Resizing ---
-const isResizing = ref(false);
-function startResize() { isResizing.value = true; document.body.style.cursor = "col-resize"; }
-function stopResize() { isResizing.value = false; document.body.style.cursor = ""; }
+function exportChartCSV() {
+  if (logs.length === 0) return;
+  const cfg = getChartConfig(chartVariable.value);
+  const header = ["time_s", ...cfg.datasets.map((d) => `"${d.label}"`)].join(",");
+  const rows = logs.map((entry) =>
+    [
+      entry.t.toFixed(4),
+      ...cfg.datasets.map((d) => d.extract(entry).toFixed(6)),
+    ].join(",")
+  );
+  downloadCSV(
+    [header, ...rows].join("\n"),
+    `three-body-chart-${chartVariable.value}.csv`
+  );
+}
+
+function exportLogsToCSV() {
+  if (logs.length === 0) return;
+  const header = [
+    "time_s",
+    "kinetic_energy_J",
+    "potential_energy_J",
+    "total_energy_J",
+    "energy_drift_pct",
+    "linear_momentum_kgms",
+    "angular_momentum_kgm2s",
+    "cm_x_m",
+    "cm_y_m",
+    "cm_z_m",
+    "r12_m",
+    "r13_m",
+    "r23_m",
+    ...BODY_LABELS.flatMap((name) => {
+      const p = name.toLowerCase();
+      return [
+        `${p}_x`,
+        `${p}_y`,
+        `${p}_z`,
+        `${p}_vx`,
+        `${p}_vy`,
+        `${p}_vz`,
+        `${p}_speed`,
+        `${p}_ax`,
+        `${p}_ay`,
+        `${p}_az`,
+        `${p}_accel`,
+        `${p}_fx`,
+        `${p}_fy`,
+        `${p}_fz`,
+        `${p}_force`,
+        `${p}_dist_cm`,
+      ];
+    }),
+  ].join(",");
+
+  const rows = logs.map((e) =>
+    [
+      e.t.toFixed(4),
+      e.ke.toFixed(6),
+      e.pe.toFixed(6),
+      e.eTotal.toFixed(6),
+      e.energyDriftPct.toFixed(6),
+      e.linMom.toFixed(6),
+      e.angMom.toFixed(6),
+      e.cmX.toFixed(6),
+      e.cmY.toFixed(6),
+      e.cmZ.toFixed(6),
+      e.r12.toFixed(6),
+      e.r13.toFixed(6),
+      e.r23.toFixed(6),
+      ...e.bodies.flatMap((b) => [
+        b.x.toFixed(6),
+        b.y.toFixed(6),
+        b.z.toFixed(6),
+        b.vx.toFixed(6),
+        b.vy.toFixed(6),
+        b.vz.toFixed(6),
+        b.speed.toFixed(6),
+        b.ax.toFixed(6),
+        b.ay.toFixed(6),
+        b.az.toFixed(6),
+        b.accel.toFixed(6),
+        b.fx.toFixed(6),
+        b.fy.toFixed(6),
+        b.fz.toFixed(6),
+        b.force.toFixed(6),
+        b.distCM.toFixed(6),
+      ]),
+    ].join(",")
+  );
+
+  downloadCSV([header, ...rows].join("\n"), "three-body-simulation-data.csv");
+}
+
+// --- Sidebar Resizing (Strict Bounds) ---
+function clampSidebarWidth(raw: number): number {
+  const maxDynamic = Math.max(260, window.innerWidth - 300 - 8);
+  const maxAllowed = Math.min(600, maxDynamic);
+  return Math.max(260, Math.min(maxAllowed, raw));
+}
+
+function startResize() {
+  isResizing.value = true;
+  document.body.style.cursor = "col-resize";
+  document.body.style.userSelect = "none";
+}
+
+function stopResize() {
+  if (!isResizing.value) return;
+  isResizing.value = false;
+  document.body.style.cursor = "";
+  document.body.style.userSelect = "";
+}
+
 function resizeSidebar(e: MouseEvent) {
   if (!isResizing.value) return;
-  const newWidth = window.innerWidth - e.clientX;
-  if (newWidth >= 260 && newWidth <= 600 && (window.innerWidth - newWidth >= 300)) {
-    sidebarWidth.value = newWidth;
-    handleResize();
-  }
+  sidebarWidth.value = clampSidebarWidth(window.innerWidth - e.clientX);
+  handleResize();
 }
+
 function handleResize() {
+  if (!import.meta.client) return;
+  sidebarWidth.value = clampSidebarWidth(sidebarWidth.value);
   if (!canvasContainer.value || !renderer || !camera) return;
-  const w = window.innerWidth - sidebarWidth.value - 8;
-  const h = window.innerHeight;
+  const w = Math.max(300, canvasContainer.value.clientWidth);
+  const h = Math.max(200, canvasContainer.value.clientHeight);
   camera.aspect = w / h;
   camera.updateProjectionMatrix();
-  renderer.setSize(w, h);
+  renderer.setSize(w, h, false);
 }
-function formatVec(v: { x: number; y: number; z: number } | undefined) {
-  if (!v) return "0.00, 0.00, 0.00";
-  return `${v.x.toFixed(2)}, ${v.y.toFixed(2)}, ${v.z.toFixed(2)}`;
-}
-watch(masses, (newMasses) => {
-  if (!world) return;
-  bodies.forEach((b, i) => { b.mass = newMasses[i]; b.updateMassProperties(); });
-}, { deep: true });
+
+// --- Reactive Parameter Watchers ---
+watch(
+  masses,
+  (newMasses) => {
+    if (!world || bodies.length < 3) return;
+    for (let i = 0; i < 3; i++) {
+      bodies[i]!.mass = newMasses[i]!;
+      bodies[i]!.updateMassProperties();
+    }
+    updateBodyScales();
+    // Re-baseline energy so live drift reflects subsequent numerical integration
+    computeAndApplyGravity(true);
+    initialTotalEnergy = computeSystemEnergies().eTotal;
+    captureAndLogState(false);
+    syncVisualsFromPhysics(0);
+  },
+  { deep: true }
+);
+
+watch([gConstant, softening], () => {
+  if (!world || bodies.length < 3) return;
+  computeAndApplyGravity(true);
+  initialTotalEnergy = computeSystemEnergies().eTotal;
+  captureAndLogState(false);
+  syncVisualsFromPhysics(0);
+});
+
+watch(chartVariable, () => {
+  updateChart();
+});
 </script>
 
 <style scoped>
-::-webkit-scrollbar { width: 8px; }
-::-webkit-scrollbar-track { background: #1f2937; }
-::-webkit-scrollbar-thumb { background: #4b5563; border-radius: 4px; }
-::-webkit-scrollbar-thumb:hover { background: #6b7280; }
+.custom-scrollbar::-webkit-scrollbar {
+  width: 6px;
+}
+.custom-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background: color-mix(in oklab, var(--color-base-content) 25%, transparent);
+  border-radius: 3px;
+}
+.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: color-mix(in oklab, var(--color-base-content) 45%, transparent);
+}
 </style>

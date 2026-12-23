@@ -5,90 +5,197 @@
     <!-- Left: 3D Simulation Canvas -->
     <div
       ref="canvasContainer"
-      class="relative flex-grow overflow-hidden bg-black"
+      class="relative flex-grow overflow-hidden bg-sky-200"
     >
       <canvas ref="canvasRef" class="block h-full w-full outline-none"></canvas>
 
-      <!-- Overlay Info -->
+      <!-- Loading Indicator -->
       <div
-        class="absolute top-4 left-4 pointer-events-none text-white/80 font-mono text-sm"
+        v-if="isLoadingAssets"
+        class="absolute inset-0 z-20 flex items-center justify-center bg-base-100/70 backdrop-blur-sm"
       >
-        <div>Stopping Distance Simulation</div>
-        <div>Time: {{ simulationTime.toFixed(2) }} s</div>
-        <div>Velocity: {{ currentVelocity.toFixed(2) }} m/s</div>
-        <div>Distance: {{ currentPosition.toFixed(2) }} m</div>
+        <div class="flex items-center gap-3 rounded-xl bg-base-100 px-5 py-3 shadow-lg border border-base-300">
+          <span class="loading loading-spinner loading-md text-primary"></span>
+          <span class="font-medium text-sm">Loading low-poly 3D assets...</span>
+        </div>
       </div>
 
-      <!-- Help Button (Top Right Overlay) -->
-      <button
-        @click="showHelpModal = true"
-        class="absolute top-4 right-4 btn btn-circle btn-ghost btn-md z-10 text-primary-focus bg-base-100/50 backdrop-blur hover:bg-base-200 transition-all pointer-events-auto"
-        title="Physics Explanation"
+      <!-- Asset Fallback Banner -->
+      <div
+        v-if="assetLoadError"
+        class="absolute bottom-4 left-4 z-10 alert alert-warning py-2 px-3 text-xs max-w-sm shadow"
       >
-        <Icon name="heroicons:question-mark-circle" class="text-3xl" />
-      </button>
+        <Icon name="lucide:alert-triangle" class="h-4 w-4 shrink-0" />
+        <span>Some 3D models failed to load; using fallback geometry.</span>
+      </div>
+
+      <!-- Overlay Info -->
+      <div
+        class="absolute top-4 left-4 pointer-events-none rounded-xl bg-slate-900/75 text-white backdrop-blur-sm px-4 py-3 font-mono text-xs sm:text-sm shadow-lg border border-white/10 space-y-0.5"
+      >
+        <div class="font-bold text-sky-300 tracking-wide mb-1">
+          Stopping Distance Simulation
+        </div>
+        <div>Time: {{ simulationTime.toFixed(2) }} s</div>
+        <div>Velocity: {{ currentVelocity.toFixed(2) }} m/s</div>
+        <div>Distance: {{ distanceTraveled.toFixed(2) }} m</div>
+        <div class="text-amber-300">
+          Predicted d: {{ theoreticalDistance.toFixed(2) }} m
+        </div>
+      </div>
+
+      <!-- Top Right Actions -->
+      <div class="absolute top-4 right-4 z-10 flex items-center gap-2">
+        <button
+          @click="followCamera = !followCamera"
+          class="btn btn-sm rounded-full shadow backdrop-blur transition-all pointer-events-auto border"
+          :class="
+            followCamera
+              ? 'btn-primary border-primary'
+              : 'bg-base-100/80 border-base-300 hover:bg-base-200'
+          "
+          title="Toggle Follow Camera"
+        >
+          <Icon name="lucide:video" class="h-4 w-4" />
+          <span class="hidden sm:inline">Follow Car</span>
+        </button>
+        <button
+          @click="showHelpModal = true"
+          class="btn btn-circle btn-ghost btn-md text-primary-focus bg-base-100/75 backdrop-blur hover:bg-base-200 shadow transition-all pointer-events-auto"
+          title="Physics Explanation"
+        >
+          <Icon name="heroicons:question-mark-circle" class="text-3xl" />
+        </button>
+      </div>
 
       <!-- Physics Help Modal -->
       <dialog class="modal" :class="{ 'modal-open': showHelpModal }">
-        <div class="modal-box max-w-2xl bg-base-100 border border-base-300 text-base-content">
+        <div
+          class="modal-box max-w-2xl bg-base-100 border border-base-300 text-base-content"
+        >
           <h3 class="font-bold text-2xl mb-4 flex items-center gap-2">
             <Icon name="heroicons:academic-cap" class="text-primary text-3xl" />
             Physics Concepts: Stopping Distance
           </h3>
 
-          <div class="space-y-4 text-sm leading-relaxed overflow-y-auto max-h-[70vh] pr-2">
+          <div
+            class="space-y-4 text-sm leading-relaxed overflow-y-auto max-h-[70vh] pr-2"
+          >
             <section>
-              <h4 class="font-bold text-lg text-secondary">1. Newton's Second Law</h4>
+              <h4 class="font-bold text-lg text-secondary">
+                1. Newton's Second Law
+              </h4>
               <p>
-                When braking, a constant force (<MathLatex formula="F" />) is applied opposite to the direction of motion. The resulting deceleration (<MathLatex formula="a" />) is given by:
+                When braking, a constant force (<MathLatex formula="F" />) is
+                applied opposite to the direction of motion. The resulting
+                deceleration (<MathLatex formula="a" />) is given by:
               </p>
-              <div class="bg-base-200 p-3 rounded-lg font-mono text-center my-2 italic">
+              <div
+                class="bg-base-200 p-3 rounded-lg font-mono text-center my-2 italic"
+              >
                 <MathLatex formula="a = \frac{F}{m}" :inline="false" />
               </div>
             </section>
 
             <section>
-              <h4 class="font-bold text-lg text-secondary">2. Work-Energy Theorem</h4>
+              <h4 class="font-bold text-lg text-secondary">
+                2. Work-Energy Theorem
+              </h4>
               <p>
-                The stopping distance (<MathLatex formula="d" />) can be derived by equating the work done by the braking force to the change in kinetic energy:
+                The stopping distance (<MathLatex formula="d" />) can be derived
+                by equating the work done by the braking force to the change in
+                kinetic energy:
               </p>
-              <div class="bg-base-200 p-3 rounded-lg font-mono text-center my-2 italic">
-                <MathLatex formula="F \cdot d = \frac{1}{2} m v_0^2" :inline="false" />
+              <div
+                class="bg-base-200 p-3 rounded-lg font-mono text-center my-2 italic"
+              >
+                <MathLatex
+                  formula="F \cdot d = \frac{1}{2} m v_0^2"
+                  :inline="false"
+                />
               </div>
-              <p>
-                Solving for <MathLatex formula="d" />:
-              </p>
-              <div class="bg-base-200 p-3 rounded-lg font-mono text-center my-2 italic">
+              <p>Solving for <MathLatex formula="d" />:</p>
+              <div
+                class="bg-base-200 p-3 rounded-lg font-mono text-center my-2 italic"
+              >
                 <MathLatex formula="d = \frac{m v_0^2}{2 F}" :inline="false" />
               </div>
-              <p class="text-xs italic opacity-70">Note: Notice that stopping distance is proportional to the square of the initial velocity!</p>
+              <p class="text-xs italic opacity-70">
+                Note: Notice that stopping distance is proportional to the
+                square of the initial velocity!
+              </p>
             </section>
 
             <section>
-              <h4 class="font-bold text-lg text-secondary">3. Kinematic Equations</h4>
-              <p>
-                Alternatively, using kinematics for constant acceleration:
-              </p>
-              <div class="bg-base-200 p-3 rounded-lg font-mono text-center my-2 italic">
-                <MathLatex formula="v_f^2 = v_0^2 + 2 a d" :inline="false" />
+              <h4 class="font-bold text-lg text-secondary">
+                3. Kinematic Equations
+              </h4>
+              <p>Alternatively, using kinematics for constant acceleration:</p>
+              <div
+                class="bg-base-200 p-3 rounded-lg font-mono text-center my-2 italic"
+              >
+                <MathLatex
+                  formula="v_f^2 = v_0^2 + 2 a d"
+                  :inline="false"
+                />
               </div>
               <p>
-                Setting final velocity <MathLatex formula="v_f = 0" /> and deceleration <MathLatex formula="a = -F/m" /> yields the same distance formula.
+                Setting final velocity <MathLatex formula="v_f = 0" /> and
+                deceleration <MathLatex formula="a = -F/m" /> yields the same
+                distance formula.
               </p>
             </section>
 
             <section>
               <h4 class="font-bold text-lg text-secondary">4. Controls Guide</h4>
               <ul class="list-disc ml-6 space-y-2">
-                <li><strong>Mass (m):</strong> Increasing mass increases the inertia, requiring more distance to stop for the same force.</li>
-                <li><strong>Initial Velocity (v₀):</strong> Doubling the velocity will quadruple the stopping distance.</li>
-                <li><strong>Braking Force (F):</strong> A stronger force leads to a shorter stopping distance and time.</li>
+                <li>
+                  <strong>Mass (m):</strong> Increasing mass increases the
+                  inertia, requiring more distance to stop for the same force.
+                </li>
+                <li>
+                  <strong>Initial Velocity (v₀):</strong> Doubling the velocity
+                  will quadruple the stopping distance.
+                </li>
+                <li>
+                  <strong>Braking Force (F):</strong> A stronger force leads to
+                  a shorter stopping distance and time.
+                </li>
+                <li>
+                  <strong>Amber Target Marker:</strong> The glowing marker on
+                  the track shows the theoretical stopping distance computed
+                  from the formula.
+                </li>
               </ul>
+            </section>
+
+            <section class="pt-3 border-t border-base-300">
+              <h4 class="font-bold text-sm text-base-content/80 mb-1 flex items-center gap-1.5">
+                <Icon name="lucide:box" class="h-4 w-4 text-primary" />
+                3D Asset Credits (CC BY 4.0)
+              </h4>
+              <p class="text-xs opacity-75">
+                Low-poly models provided by
+                <a
+                  href="https://polyfork.dev"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="link link-primary"
+                >Polyfork</a>
+                under CC BY 4.0:
+                <a href="https://polyfork.dev/asset/boxy-sedan-70s-7d55f7" target="_blank" rel="noopener noreferrer" class="link">Boxy-sedan-70s</a>,
+                <a href="https://polyfork.dev/asset/traffic-cone-33e81e" target="_blank" rel="noopener noreferrer" class="link">Traffic Cone</a>,
+                <a href="https://polyfork.dev/asset/guardrail-d3bd42" target="_blank" rel="noopener noreferrer" class="link">Guardrail</a>,
+                <a href="https://polyfork.dev/asset/street-lamp-136745" target="_blank" rel="noopener noreferrer" class="link">Street Lamp</a>,
+                <a href="https://polyfork.dev/asset/pine-tree-3ea075" target="_blank" rel="noopener noreferrer" class="link">Pine Tree</a>.
+              </p>
             </section>
           </div>
 
           <div class="modal-action mt-6">
-            <button class="btn btn-primary" @click="showHelpModal = false">Got it!</button>
+            <button class="btn btn-primary" @click="showHelpModal = false">
+              Got it!
+            </button>
           </div>
         </div>
         <form method="dialog" class="modal-backdrop">
@@ -110,28 +217,33 @@
       class="flex flex-col bg-base-200 border-l border-base-300 shadow-xl z-20"
       :style="{ width: sidebarWidth + 'px', minWidth: '260px' }"
     >
-      <div class="p-4 border-b border-base-300 font-bold text-lg bg-base-100 flex justify-between items-center">
+      <div
+        class="p-4 border-b border-base-300 font-bold text-lg bg-base-100 flex justify-between items-center"
+      >
         <span>Simulation Controls</span>
-        <UButton
-          icon="i-lucide-book-open"
-          color="neutral"
-          variant="ghost"
-          size="xs"
+        <button
+          class="btn btn-ghost btn-xs btn-circle"
+          title="Physics Explanation"
           @click.stop="showHelpModal = true"
-        />
+        >
+          <Icon name="lucide:book-open" class="h-4 w-4" />
+        </button>
       </div>
 
       <div class="flex-grow overflow-y-auto p-2 space-y-2">
         <!-- Panel 1: Control Panel -->
         <div class="collapse collapse-arrow bg-base-100 border border-base-300">
           <input type="checkbox" checked />
-          <div class="collapse-title text-md font-medium">⚙️ Parameters</div>
+          <div class="collapse-title text-md font-medium flex items-center gap-2">
+            <Icon name="lucide:sliders-horizontal" class="h-4 w-4 text-primary" />
+            Parameters
+          </div>
           <div class="collapse-content space-y-4">
             <!-- Mass -->
             <div class="form-control w-full">
               <label class="label">
                 <span class="label-text">Mass (kg)</span>
-                <span class="label-text-alt">{{ params.mass }}</span>
+                <span class="label-text-alt font-mono">{{ params.mass }}</span>
               </label>
               <input
                 type="range"
@@ -148,7 +260,9 @@
             <div class="form-control w-full">
               <label class="label">
                 <span class="label-text">Initial Velocity (m/s)</span>
-                <span class="label-text-alt">{{ params.initialVelocity }}</span>
+                <span class="label-text-alt font-mono">{{
+                  params.initialVelocity
+                }}</span>
               </label>
               <input
                 type="range"
@@ -165,7 +279,9 @@
             <div class="form-control w-full">
               <label class="label">
                 <span class="label-text">Braking Force (N)</span>
-                <span class="label-text-alt">{{ params.brakingForce }}</span>
+                <span class="label-text-alt font-mono">{{
+                  params.brakingForce
+                }}</span>
               </label>
               <input
                 type="range"
@@ -182,7 +298,9 @@
             <div class="form-control w-full">
               <label class="label">
                 <span class="label-text">Time Step (s)</span>
-                <span class="label-text-alt">{{ params.timeStep }}</span>
+                <span class="label-text-alt font-mono">{{
+                  params.timeStep
+                }}</span>
               </label>
               <select
                 class="select select-bordered select-sm w-full"
@@ -195,9 +313,29 @@
               </select>
             </div>
 
+            <!-- Theoretical Preview -->
+            <div
+              class="rounded-lg bg-base-200 p-2.5 text-xs flex justify-between items-center"
+            >
+              <span class="opacity-75">Theoretical Stopping d</span>
+              <span class="font-mono font-bold text-amber-600 dark:text-amber-400">
+                {{ theoreticalDistance.toFixed(2) }} m
+              </span>
+            </div>
+
             <!-- Action Buttons -->
-            <div class="flex gap-2 pt-2">
+            <div class="flex gap-2 pt-1">
               <button class="btn btn-primary flex-1" @click="toggleSimulation">
+                <Icon
+                  :name="
+                    isPlaying
+                      ? 'lucide:pause'
+                      : isFinished
+                        ? 'lucide:rotate-ccw'
+                        : 'lucide:play'
+                  "
+                  class="h-4 w-4"
+                />
                 {{ isPlaying ? "Pause" : isFinished ? "Restart" : "Start" }}
               </button>
               <button
@@ -212,8 +350,11 @@
 
         <!-- Panel 2: Live Data Panel -->
         <div class="collapse collapse-arrow bg-base-100 border border-base-300">
-          <input type="checkbox" />
-          <div class="collapse-title text-md font-medium">📊 Live Data</div>
+          <input type="checkbox" checked />
+          <div class="collapse-title text-md font-medium flex items-center gap-2">
+            <Icon name="lucide:table" class="h-4 w-4 text-secondary" />
+            Live Data
+          </div>
           <div class="collapse-content">
             <div class="overflow-x-auto">
               <table class="table table-xs w-full">
@@ -226,6 +367,12 @@
                     <th>Position X</th>
                     <td class="font-mono">
                       {{ currentPosition.toFixed(3) }} m
+                    </td>
+                  </tr>
+                  <tr>
+                    <th>Distance Traveled</th>
+                    <td class="font-mono">
+                      {{ distanceTraveled.toFixed(3) }} m
                     </td>
                   </tr>
                   <tr>
@@ -248,7 +395,8 @@
                 class="btn btn-sm btn-block btn-ghost border-base-300"
                 @click="exportLogsToCSV"
               >
-                📥 Export CSV
+                <Icon name="lucide:download" class="h-4 w-4" />
+                Export CSV
               </button>
             </div>
           </div>
@@ -257,7 +405,10 @@
         <!-- Panel 3: Chart Panel -->
         <div class="collapse collapse-arrow bg-base-100 border border-base-300">
           <input type="checkbox" />
-          <div class="collapse-title text-md font-medium">📈 Charts</div>
+          <div class="collapse-title text-md font-medium flex items-center gap-2">
+            <Icon name="lucide:line-chart" class="h-4 w-4 text-accent" />
+            Charts
+          </div>
           <div class="collapse-content">
             <div
               class="h-48 w-full bg-base-100 rounded border border-base-200 p-1 relative"
@@ -288,22 +439,37 @@
 <script setup lang="ts">
 import {
   ref,
+  computed,
   onMounted,
   onBeforeUnmount,
   reactive,
   watch,
-  nextTick,
 } from "vue";
 import * as THREE from "three";
-import { OrbitControls } from "three/examples/jsm/controls/OrbitControls";
+import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import * as CANNON from "cannon-es";
 import Chart from "chart.js/auto";
+import {
+  usePolyforkModel,
+  type NormalizedPolyforkModel,
+} from "~/composables/usePolyforkModel";
+
+// --- Constants ---
+const START_X = -50;
+const CAR_LENGTH = 4.6;
+const ROAD_LENGTH = 360;
+const ROAD_WIDTH = 11;
+const ROAD_CENTER_X = 60;
 
 // --- State & Refs ---
 const sidebarWidth = ref(320);
 const canvasContainer = ref<HTMLElement | null>(null);
 const canvasRef = ref<HTMLCanvasElement | null>(null);
 const chartCanvasRef = ref<HTMLCanvasElement | null>(null);
+
+const isLoadingAssets = ref(true);
+const assetLoadError = ref(false);
+const followCamera = ref(true);
 
 // Simulation Parameters
 const params = reactive({
@@ -317,13 +483,27 @@ const params = reactive({
 const isPlaying = ref(false);
 const isFinished = ref(false);
 const simulationTime = ref(0);
-const currentPosition = ref(0);
+const currentPosition = ref(START_X);
 const currentVelocity = ref(0);
 const currentAcceleration = ref(0);
-const showHelpModal = ref(true); // Auto-show on first load
+const showHelpModal = ref(true);
+
+const distanceTraveled = computed(() =>
+  Math.max(0, currentPosition.value - START_X)
+);
+const theoreticalDistance = computed(
+  () =>
+    (params.mass * params.initialVelocity * params.initialVelocity) /
+    (2 * params.brakingForce)
+);
 
 // Logging
-interface LogEntry { t: number; x: number; v: number; a: number; }
+interface LogEntry {
+  t: number;
+  x: number;
+  v: number;
+  a: number;
+}
 const logs = ref<LogEntry[]>([]);
 
 // Three.js Globals
@@ -331,161 +511,720 @@ let scene: THREE.Scene;
 let camera: THREE.PerspectiveCamera;
 let renderer: THREE.WebGLRenderer;
 let controls: OrbitControls;
-let ballMesh: THREE.Mesh;
-let floorMesh: THREE.Mesh;
+let carGroup: THREE.Group;
+let brakeLightMesh: THREE.Mesh;
+let targetMarkerGroup: THREE.Group;
+let skidLeftMesh: THREE.Mesh;
+let skidRightMesh: THREE.Mesh;
 let animationId: number | null = null;
+const loadedModels: NormalizedPolyforkModel[] = [];
 
 // Cannon.js Globals
 let world: CANNON.World;
-let ballBody: CANNON.Body;
+let carBody: CANNON.Body;
+let carHalfHeight = 0.9;
 
 // Chart.js Globals
 let chartInstance: Chart | null = null;
 
-// --- Initialization ---
-
-onMounted(() => {
-  if (process.client) {
-    initThree(); initPhysics(); initChart(); resetSimulation();
-    window.addEventListener("resize", onWindowResize);
-    animate();
-  }
+// --- Lifecycle ---
+onMounted(async () => {
+  if (!import.meta.client) return;
+  initThree();
+  initPhysics();
+  initChart();
+  buildEnvironment();
+  updateTargetMarker();
+  resetSimulation();
+  window.addEventListener("resize", onWindowResize);
+  animate();
+  await loadPolyforkAssets();
 });
 
 onBeforeUnmount(() => {
-  if (process.client) {
-    window.removeEventListener("resize", onWindowResize);
-    if (animationId) cancelAnimationFrame(animationId);
-    if (renderer) renderer.dispose();
-    if (chartInstance) chartInstance.destroy();
+  if (!import.meta.client) return;
+  window.removeEventListener("resize", onWindowResize);
+  document.removeEventListener("mousemove", handleResize);
+  document.removeEventListener("mouseup", stopResize);
+  if (animationId !== null) cancelAnimationFrame(animationId);
+  for (const model of loadedModels) {
+    model.dispose();
   }
+  loadedModels.length = 0;
+  controls?.dispose();
+  renderer?.dispose();
+  chartInstance?.destroy();
 });
+
+watch(
+  () => [params.mass, params.initialVelocity, params.brakingForce],
+  () => {
+    updateTargetMarker();
+  }
+);
 
 // --- Three.js Setup ---
 function initThree() {
   if (!canvasRef.value || !canvasContainer.value) return;
+
   scene = new THREE.Scene();
-  scene.background = new THREE.Color(0x111111);
-  scene.fog = new THREE.Fog(0x111111, 20, 200);
-  const aspect = canvasContainer.value.clientWidth / canvasContainer.value.clientHeight;
-  camera = new THREE.PerspectiveCamera(45, aspect, 0.1, 1000);
-  camera.position.set(0, 10, 100);
-  renderer = new THREE.WebGLRenderer({ canvas: canvasRef.value, antialias: true, });
-  renderer.setSize(canvasContainer.value.clientWidth, canvasContainer.value.clientHeight);
+  scene.background = new THREE.Color(0xbfe0f7);
+  scene.fog = new THREE.Fog(0xbfe0f7, 85, 320);
+
+  const width = canvasContainer.value.clientWidth;
+  const height = canvasContainer.value.clientHeight;
+
+  camera = new THREE.PerspectiveCamera(45, width / height, 0.1, 600);
+  camera.position.set(START_X - 10, 7.5, 16);
+
+  renderer = new THREE.WebGLRenderer({
+    canvas: canvasRef.value,
+    antialias: true,
+  });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.setSize(width, height);
   renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.05;
+
   controls = new OrbitControls(camera, renderer.domElement);
   controls.enableDamping = true;
-  const ambientLight = new THREE.AmbientLight(0xffffff, 0.4);
-  scene.add(ambientLight);
-  const dirLight = new THREE.DirectionalLight(0xffffff, 0.8);
-  dirLight.position.set(10, 20, 10);
-  dirLight.castShadow = true;
-  scene.add(dirLight);
-  const floorGeo = new THREE.PlaneGeometry(200, 20);
-  const floorMat = new THREE.MeshStandardMaterial({ color: 0x333333, roughness: 0.8, metalness: 0.2, });
-  floorMesh = new THREE.Mesh(floorGeo, floorMat);
-  floorMesh.rotation.x = -Math.PI / 2;
-  floorMesh.receiveShadow = true;
-  scene.add(floorMesh);
-  const gridHelper = new THREE.GridHelper(200, 20, 0x444444, 0x222222);
-  scene.add(gridHelper);
-  const ballGeo = new THREE.SphereGeometry(1, 32, 32);
-  const ballMat = new THREE.MeshStandardMaterial({ color: 0x00ff88, roughness: 0.4, metalness: 0.5, });
-  ballMesh = new THREE.Mesh(ballGeo, ballMat);
-  ballMesh.castShadow = true;
-  scene.add(ballMesh);
+  controls.dampingFactor = 0.08;
+  controls.maxPolarAngle = Math.PI / 2 - 0.04;
+  controls.minDistance = 6;
+  controls.maxDistance = 160;
+  controls.target.set(START_X + 6, 1.2, 0);
+
+  // Daylight Lighting
+  const hemiLight = new THREE.HemisphereLight(0xdff2ff, 0x5c7c48, 0.9);
+  scene.add(hemiLight);
+
+  const sunLight = new THREE.DirectionalLight(0xfff6e5, 1.4);
+  sunLight.position.set(20, 45, 30);
+  sunLight.castShadow = true;
+  sunLight.shadow.mapSize.set(2048, 2048);
+  sunLight.shadow.camera.near = 5;
+  sunLight.shadow.camera.far = 220;
+  const d = 95;
+  sunLight.shadow.camera.left = -d;
+  sunLight.shadow.camera.right = d;
+  sunLight.shadow.camera.top = d;
+  sunLight.shadow.camera.bottom = -d;
+  sunLight.shadow.bias = -0.0005;
+  scene.add(sunLight);
+
+  // Car root container (origin at bottom center of car)
+  carGroup = new THREE.Group();
+  scene.add(carGroup);
+
+  // Brake light glow strip attached to the rear of the sedan (-X side)
+  const brakeMat = new THREE.MeshBasicMaterial({
+    color: 0xff2a2a,
+    transparent: true,
+    opacity: 0,
+  });
+  brakeLightMesh = new THREE.Mesh(
+    new THREE.BoxGeometry(0.12, 0.24, 1.45),
+    brakeMat
+  );
+  brakeLightMesh.position.set(-CAR_LENGTH / 2 - 0.02, 0.78, 0);
+  carGroup.add(brakeLightMesh);
 }
 
+function buildEnvironment() {
+  // Wide grass ground plane
+  const grassGeo = new THREE.PlaneGeometry(520, 260);
+  const grassMat = new THREE.MeshStandardMaterial({
+    color: 0x6ea65b,
+    roughness: 0.95,
+    metalness: 0.0,
+  });
+  const grass = new THREE.Mesh(grassGeo, grassMat);
+  grass.rotation.x = -Math.PI / 2;
+  grass.position.set(ROAD_CENTER_X, -0.02, 0);
+  grass.receiveShadow = true;
+  scene.add(grass);
+
+  // Asphalt road surface
+  const roadGeo = new THREE.PlaneGeometry(ROAD_LENGTH, ROAD_WIDTH);
+  const roadMat = new THREE.MeshStandardMaterial({
+    color: 0x3b414a,
+    roughness: 0.88,
+    metalness: 0.05,
+  });
+  const road = new THREE.Mesh(roadGeo, roadMat);
+  road.rotation.x = -Math.PI / 2;
+  road.position.set(ROAD_CENTER_X, 0, 0);
+  road.receiveShadow = true;
+  scene.add(road);
+
+  // Gravel shoulders on both sides
+  const shoulderGeo = new THREE.PlaneGeometry(ROAD_LENGTH, 2.2);
+  const shoulderMat = new THREE.MeshStandardMaterial({
+    color: 0x8d887d,
+    roughness: 0.95,
+  });
+  for (const side of [-1, 1]) {
+    const shoulder = new THREE.Mesh(shoulderGeo, shoulderMat);
+    shoulder.rotation.x = -Math.PI / 2;
+    shoulder.position.set(ROAD_CENTER_X, -0.005, side * (ROAD_WIDTH / 2 + 1.1));
+    shoulder.receiveShadow = true;
+    scene.add(shoulder);
+  }
+
+  // Painted edge lines
+  const edgeGeo = new THREE.PlaneGeometry(ROAD_LENGTH, 0.22);
+  const edgeMat = new THREE.MeshBasicMaterial({ color: 0xf5f5f5 });
+  for (const side of [-1, 1]) {
+    const edge = new THREE.Mesh(edgeGeo, edgeMat);
+    edge.rotation.x = -Math.PI / 2;
+    edge.position.set(ROAD_CENTER_X, 0.012, side * (ROAD_WIDTH / 2 - 0.5));
+    scene.add(edge);
+  }
+
+  // Dashed center line
+  const dashGeo = new THREE.PlaneGeometry(3.5, 0.2);
+  const dashMat = new THREE.MeshBasicMaterial({ color: 0xfacc15 });
+  for (let x = -110; x <= 230; x += 8) {
+    const dash = new THREE.Mesh(dashGeo, dashMat);
+    dash.rotation.x = -Math.PI / 2;
+    dash.position.set(x, 0.012, 0);
+    scene.add(dash);
+  }
+
+  // Starting line stripe
+  const startLine = new THREE.Mesh(
+    new THREE.PlaneGeometry(0.6, ROAD_WIDTH - 1),
+    new THREE.MeshBasicMaterial({ color: 0xffffff })
+  );
+  startLine.rotation.x = -Math.PI / 2;
+  startLine.position.set(START_X, 0.014, 0);
+  scene.add(startLine);
+
+  // Distance tick markers every 10m from START_X
+  const tickGeo = new THREE.PlaneGeometry(0.35, 1.4);
+  const tickMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8 });
+  for (let d = 10; d <= 200; d += 10) {
+    const tick = new THREE.Mesh(tickGeo, tickMat);
+    tick.rotation.x = -Math.PI / 2;
+    tick.position.set(START_X + d, 0.013, ROAD_WIDTH / 2 - 1.2);
+    scene.add(tick);
+  }
+
+  // Braking skid marks (scaled dynamically along X as the car brakes)
+  const skidGeo = new THREE.PlaneGeometry(1, 0.26);
+  const skidMat = new THREE.MeshBasicMaterial({
+    color: 0x16181d,
+    transparent: true,
+    opacity: 0.72,
+  });
+  skidLeftMesh = new THREE.Mesh(skidGeo, skidMat);
+  skidLeftMesh.rotation.x = -Math.PI / 2;
+  skidLeftMesh.position.set(START_X, 0.016, -0.78);
+  skidLeftMesh.visible = false;
+  scene.add(skidLeftMesh);
+
+  skidRightMesh = new THREE.Mesh(skidGeo, skidMat);
+  skidRightMesh.rotation.x = -Math.PI / 2;
+  skidRightMesh.position.set(START_X, 0.016, 0.78);
+  skidRightMesh.visible = false;
+  scene.add(skidRightMesh);
+
+  // Theoretical stopping distance marker
+  targetMarkerGroup = new THREE.Group();
+  const strip = new THREE.Mesh(
+    new THREE.PlaneGeometry(0.55, ROAD_WIDTH - 0.8),
+    new THREE.MeshBasicMaterial({
+      color: 0xf59e0b,
+      transparent: true,
+      opacity: 0.85,
+    })
+  );
+  strip.rotation.x = -Math.PI / 2;
+  strip.position.y = 0.02;
+  targetMarkerGroup.add(strip);
+
+  const pole = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.08, 0.08, 4.2, 8),
+    new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.4 })
+  );
+  pole.position.set(0, 2.1, -ROAD_WIDTH / 2 + 0.3);
+  pole.castShadow = true;
+  targetMarkerGroup.add(pole);
+
+  const flag = new THREE.Mesh(
+    new THREE.BoxGeometry(0.15, 0.9, 1.5),
+    new THREE.MeshStandardMaterial({
+      color: 0xf59e0b,
+      emissive: 0xb45309,
+      emissiveIntensity: 0.35,
+    })
+  );
+  flag.position.set(0, 3.8, -ROAD_WIDTH / 2 + 1.05);
+  flag.castShadow = true;
+  targetMarkerGroup.add(flag);
+
+  scene.add(targetMarkerGroup);
+}
+
+function updateTargetMarker() {
+  if (!targetMarkerGroup) return;
+  const targetX = START_X + theoreticalDistance.value;
+  targetMarkerGroup.position.set(targetX, 0, 0);
+}
+
+function updateSkidMarks() {
+  if (!skidLeftMesh || !skidRightMesh) return;
+  const dist = distanceTraveled.value;
+  if (dist > 0.2) {
+    const centerX = START_X + dist / 2;
+    skidLeftMesh.visible = true;
+    skidRightMesh.visible = true;
+    skidLeftMesh.scale.set(dist, 1, 1);
+    skidRightMesh.scale.set(dist, 1, 1);
+    skidLeftMesh.position.x = centerX;
+    skidRightMesh.position.x = centerX;
+  } else {
+    skidLeftMesh.visible = false;
+    skidRightMesh.visible = false;
+  }
+}
+
+async function loadPolyforkAssets() {
+  const { loadPolyforkModel, createFallbackModel } = usePolyforkModel();
+  isLoadingAssets.value = true;
+  assetLoadError.value = false;
+
+  try {
+    const [sedanResult, coneResult, guardrailResult, lampResult, pineResult] =
+      await Promise.allSettled([
+        loadPolyforkModel("/models/polyfork/boxy-sedan-70s.glb", {
+          targetLength: CAR_LENGTH,
+          rotationY: Math.PI / 2,
+          alignBottomToZero: true,
+        }),
+        loadPolyforkModel("/models/polyfork/traffic-cone.glb", {
+          targetHeight: 0.85,
+          alignBottomToZero: true,
+        }),
+        loadPolyforkModel("/models/polyfork/guardrail.glb", {
+          targetLength: 6.0,
+          alignBottomToZero: true,
+        }),
+        loadPolyforkModel("/models/polyfork/street-lamp.glb", {
+          targetHeight: 7.5,
+          alignBottomToZero: true,
+        }),
+        loadPolyforkModel("/models/polyfork/pine-tree.glb", {
+          targetHeight: 6.5,
+          alignBottomToZero: true,
+        }),
+      ]);
+
+    // 1. Hero Sedan (or fallback box)
+    const sedan =
+      sedanResult.status === "fulfilled"
+        ? sedanResult.value
+        : createFallbackModel(CAR_LENGTH, 1.5, 1.9, 0x3b82f6, true);
+    if (sedanResult.status === "rejected") assetLoadError.value = true;
+    loadedModels.push(sedan);
+    carGroup.add(sedan.object);
+
+    // Align physics body box half-height with actual model height
+    carHalfHeight = sedan.halfExtents.y;
+    carBody.shapes = [];
+    carBody.addShape(
+      new CANNON.Box(
+        new CANNON.Vec3(
+          sedan.halfExtents.x,
+          sedan.halfExtents.y,
+          sedan.halfExtents.z
+        )
+      )
+    );
+    carBody.position.y = carHalfHeight;
+    carBody.updateMassProperties();
+    brakeLightMesh.position.set(
+      -sedan.size.x / 2 - 0.03,
+      sedan.size.y * 0.45,
+      0
+    );
+
+    // 2. Traffic Cones marking the start zone & braking lane shoulders
+    if (coneResult.status === "fulfilled") {
+      loadedModels.push(coneResult.value);
+      const conePositions: Array<[number, number]> = [];
+      for (let x = START_X; x <= START_X + 180; x += 20) {
+        conePositions.push([x, ROAD_WIDTH / 2 + 0.65]);
+        conePositions.push([x, -ROAD_WIDTH / 2 - 0.65]);
+      }
+      // Extra start gate cluster
+      conePositions.push([START_X - 0.8, ROAD_WIDTH / 2 + 0.65]);
+      conePositions.push([START_X - 0.8, -ROAD_WIDTH / 2 - 0.65]);
+
+      for (const [cx, cz] of conePositions) {
+        const clone = coneResult.value.object.clone();
+        clone.position.set(cx, 0, cz);
+        scene.add(clone);
+      }
+    } else {
+      assetLoadError.value = true;
+    }
+
+    // 3. Guardrails lining both sides of the highway
+    if (guardrailResult.status === "fulfilled") {
+      loadedModels.push(guardrailResult.value);
+      const step = Math.max(4.5, guardrailResult.value.size.x - 0.15);
+      for (let x = -90; x <= 210; x += step) {
+        for (const side of [-1, 1]) {
+          const rail = guardrailResult.value.object.clone();
+          rail.position.set(x, 0, side * (ROAD_WIDTH / 2 + 1.9));
+          if (side === 1) rail.rotation.y = Math.PI;
+          scene.add(rail);
+        }
+      }
+    } else {
+      assetLoadError.value = true;
+    }
+
+    // 4. Street Lamps along the far edge
+    if (lampResult.status === "fulfilled") {
+      loadedModels.push(lampResult.value);
+      for (let x = -60; x <= 200; x += 26) {
+        const lamp = lampResult.value.object.clone();
+        lamp.position.set(x, 0, -ROAD_WIDTH / 2 - 3.1);
+        scene.add(lamp);
+      }
+    } else {
+      assetLoadError.value = true;
+    }
+
+    // 5. Low-poly Pine Trees scattered along the backdrop
+    if (pineResult.status === "fulfilled") {
+      loadedModels.push(pineResult.value);
+      for (let i = 0; i < 42; i++) {
+        const side = i % 2 === 0 ? -1 : 1;
+        const seed = Math.sin(i * 12.9898) * 43758.5453;
+        const rand = seed - Math.floor(seed);
+        const x = -95 + i * 7.5 + (rand - 0.5) * 4;
+        const z = side * (13 + rand * 18);
+        const scale = 0.78 + rand * 0.6;
+        const tree = pineResult.value.object.clone();
+        tree.position.set(x, 0, z);
+        tree.rotation.y = rand * Math.PI * 2;
+        tree.scale.setScalar(scale);
+        scene.add(tree);
+      }
+    } else {
+      assetLoadError.value = true;
+    }
+
+    syncCarMesh();
+  } catch {
+    assetLoadError.value = true;
+  } finally {
+    isLoadingAssets.value = false;
+  }
+}
+
+// --- Physics Setup ---
 function initPhysics() {
   world = new CANNON.World();
   world.gravity.set(0, -9.81, 0);
-  const groundMat = new CANNON.Material();
-  const ballMat = new CANNON.Material();
-  const contactMat = new CANNON.ContactMaterial(groundMat, ballMat, { friction: 0.0, restitution: 0.5, });
+
+  const groundMat = new CANNON.Material("ground");
+  const carMat = new CANNON.Material("car");
+  const contactMat = new CANNON.ContactMaterial(groundMat, carMat, {
+    friction: 0.0,
+    restitution: 0.0,
+  });
   world.addContactMaterial(contactMat);
-  const groundBody = new CANNON.Body({ mass: 0, shape: new CANNON.Plane(), material: groundMat, });
+
+  const groundBody = new CANNON.Body({
+    mass: 0,
+    shape: new CANNON.Plane(),
+    material: groundMat,
+  });
   groundBody.quaternion.setFromEuler(-Math.PI / 2, 0, 0);
   world.addBody(groundBody);
-  ballBody = new CANNON.Body({ mass: params.mass, shape: new CANNON.Sphere(1), material: ballMat, });
-  ballBody.linearDamping = 0; ballBody.angularDamping = 0;
-  world.addBody(ballBody);
+
+  carBody = new CANNON.Body({
+    mass: params.mass,
+    shape: new CANNON.Box(new CANNON.Vec3(CAR_LENGTH / 2, carHalfHeight, 0.95)),
+    material: carMat,
+  });
+  carBody.linearDamping = 0;
+  carBody.angularDamping = 0.9;
+  carBody.angularFactor.set(0, 0, 0);
+  world.addBody(carBody);
 }
 
+function syncCarMesh() {
+  // carGroup origin is bottom-center (y = 0); carBody center is at y = carHalfHeight
+  carGroup.position.set(
+    carBody.position.x,
+    Math.max(0, carBody.position.y - carHalfHeight),
+    carBody.position.z
+  );
+  carGroup.quaternion.copy(carBody.quaternion as unknown as THREE.Quaternion);
+}
+
+// --- Chart.js Setup ---
 function initChart() {
   if (!chartCanvasRef.value) return;
   chartInstance = new Chart(chartCanvasRef.value, {
     type: "line",
-    data: { labels: [], datasets: [{ label: "Velocity (m/s)", data: [], borderColor: "rgb(75, 192, 192)", tension: 0.1, pointRadius: 0, }, { label: "Position (m)", data: [], borderColor: "rgb(255, 99, 132)", tension: 0.1, pointRadius: 0, yAxisID: "y1", },], },
-    options: { responsive: true, maintainAspectRatio: false, animation: false, interaction: { mode: "index", intersect: false, }, scales: { x: { title: { display: true, text: "Time (s)" } }, y: { type: "linear", display: true, position: "left", title: { display: true, text: "Velocity" } }, y1: { type: "linear", display: true, position: "right", title: { display: true, text: "Position" }, grid: { drawOnChartArea: false, }, }, }, },
+    data: {
+      labels: [],
+      datasets: [
+        {
+          label: "Velocity (m/s)",
+          data: [],
+          borderColor: "rgb(56, 189, 248)",
+          tension: 0.1,
+          pointRadius: 0,
+        },
+        {
+          label: "Distance (m)",
+          data: [],
+          borderColor: "rgb(245, 158, 11)",
+          tension: 0.1,
+          pointRadius: 0,
+          yAxisID: "y1",
+        },
+      ],
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      animation: false,
+      interaction: { mode: "index", intersect: false },
+      scales: {
+        x: { title: { display: true, text: "Time (s)" } },
+        y: {
+          type: "linear",
+          display: true,
+          position: "left",
+          title: { display: true, text: "Velocity (m/s)" },
+        },
+        y1: {
+          type: "linear",
+          display: true,
+          position: "right",
+          title: { display: true, text: "Distance (m)" },
+          grid: { drawOnChartArea: false },
+        },
+      },
+    },
   });
 }
 
 function updateChart() {
   if (!chartInstance) return;
   chartInstance.data.labels = logs.value.map((l) => l.t.toFixed(2));
-  chartInstance.data.datasets[0].data = logs.value.map((l) => l.v);
-  chartInstance.data.datasets[1].data = logs.value.map((l) => l.x);
+  chartInstance.data.datasets[0]!.data = logs.value.map((l) => l.v);
+  chartInstance.data.datasets[1]!.data = logs.value.map((l) =>
+    Math.max(0, l.x - START_X)
+  );
   chartInstance.update();
 }
 
+// --- Simulation Controls ---
 function resetSimulation() {
-  isPlaying.value = false; isFinished.value = false; simulationTime.value = 0; logs.value = [];
-  ballBody.mass = params.mass; ballBody.updateMassProperties();
-  ballBody.position.set(-50, 1, 0); ballBody.velocity.set(0, 0, 0); ballBody.angularVelocity.set(0, 0, 0); ballBody.force.set(0, 0, 0);
-  ballMesh.position.copy(ballBody.position as any); ballMesh.quaternion.copy(ballBody.quaternion as any);
-  currentPosition.value = ballBody.position.x; currentVelocity.value = 0; currentAcceleration.value = 0;
-  if (chartInstance) { chartInstance.data.labels = []; chartInstance.data.datasets.forEach((ds) => (ds.data = [])); chartInstance.update(); }
+  isPlaying.value = false;
+  isFinished.value = false;
+  simulationTime.value = 0;
+  logs.value = [];
+
+  carBody.mass = params.mass;
+  carBody.updateMassProperties();
+  carBody.position.set(START_X, carHalfHeight, 0);
+  carBody.velocity.set(0, 0, 0);
+  carBody.angularVelocity.set(0, 0, 0);
+  carBody.force.set(0, 0, 0);
+  carBody.quaternion.set(0, 0, 0, 1);
+
+  syncCarMesh();
+  currentPosition.value = carBody.position.x;
+  currentVelocity.value = 0;
+  currentAcceleration.value = 0;
+
+  if (brakeLightMesh) {
+    (brakeLightMesh.material as THREE.MeshBasicMaterial).opacity = 0;
+  }
+  updateSkidMarks();
+  updateTargetMarker();
+
+  if (followCamera.value && camera && controls) {
+    camera.position.set(START_X - 10, 7.5, 16);
+    controls.target.set(START_X + 6, 1.2, 0);
+  }
+
+  if (chartInstance) {
+    chartInstance.data.labels = [];
+    chartInstance.data.datasets.forEach((ds) => (ds.data = []));
+    chartInstance.update();
+  }
   logFrame();
 }
 
 function toggleSimulation() {
-  if (isFinished.value) { resetSimulation(); setTimeout(() => { isPlaying.value = true; ballBody.velocity.set(params.initialVelocity, 0, 0); }, 100); }
-  else { isPlaying.value = !isPlaying.value; if (isPlaying.value && simulationTime.value === 0) ballBody.velocity.set(params.initialVelocity, 0, 0); }
+  if (isFinished.value) {
+    resetSimulation();
+    setTimeout(() => {
+      isPlaying.value = true;
+      carBody.velocity.set(params.initialVelocity, 0, 0);
+    }, 80);
+  } else {
+    isPlaying.value = !isPlaying.value;
+    if (isPlaying.value && simulationTime.value === 0) {
+      carBody.velocity.set(params.initialVelocity, 0, 0);
+    }
+  }
 }
 
 function stepSimulation() {
   if (!isPlaying.value || isFinished.value) return;
-  const velX = ballBody.velocity.x;
-  if (velX > 0.01) { ballBody.force.set(-params.brakingForce, 0, 0); currentAcceleration.value = -params.brakingForce / params.mass; }
-  else { ballBody.velocity.set(0, 0, 0); ballBody.force.set(0, 0, 0); currentAcceleration.value = 0; isPlaying.value = false; isFinished.value = true; logFrame(); return; }
+
+  const velX = carBody.velocity.x;
+  if (velX > 0.01) {
+    carBody.force.set(-params.brakingForce, 0, 0);
+    currentAcceleration.value = -params.brakingForce / params.mass;
+    if (brakeLightMesh) {
+      (brakeLightMesh.material as THREE.MeshBasicMaterial).opacity = 0.95;
+    }
+  } else {
+    carBody.velocity.set(0, 0, 0);
+    carBody.force.set(0, 0, 0);
+    currentAcceleration.value = 0;
+    currentVelocity.value = 0;
+    isPlaying.value = false;
+    isFinished.value = true;
+    if (brakeLightMesh) {
+      (brakeLightMesh.material as THREE.MeshBasicMaterial).opacity = 0.25;
+    }
+    logFrame();
+    return;
+  }
+
   world.step(params.timeStep);
   simulationTime.value += params.timeStep;
-  ballMesh.position.copy(ballBody.position as any); ballMesh.quaternion.copy(ballBody.quaternion as any);
-  currentPosition.value = ballBody.position.x; currentVelocity.value = ballBody.velocity.x;
+  syncCarMesh();
+  currentPosition.value = carBody.position.x;
+  currentVelocity.value = Math.max(0, carBody.velocity.x);
+  updateSkidMarks();
   logFrame();
 }
 
-function logFrame() { logs.value.push({ t: simulationTime.value, x: currentPosition.value, v: currentVelocity.value, a: currentAcceleration.value, }); }
-function animate() { animationId = requestAnimationFrame(animate); stepSimulation(); controls.update(); renderer.render(scene, camera); }
+function logFrame() {
+  logs.value.push({
+    t: simulationTime.value,
+    x: currentPosition.value,
+    v: currentVelocity.value,
+    a: currentAcceleration.value,
+  });
+}
 
+function animate() {
+  animationId = requestAnimationFrame(animate);
+  stepSimulation();
+
+  if (followCamera.value && isPlaying.value) {
+    const desiredTargetX = carBody.position.x + 5;
+    const dx = desiredTargetX - controls.target.x;
+    controls.target.x += dx * 0.1;
+    camera.position.x += dx * 0.1;
+  }
+
+  controls.update();
+  renderer.render(scene, camera);
+}
+
+// --- Sidebar Resize ---
 let isResizing = false;
-function startResize(e: MouseEvent) { isResizing = true; document.addEventListener("mousemove", handleResize); document.addEventListener("mouseup", stopResize); document.body.style.cursor = "col-resize"; }
-function handleResize(e: MouseEvent) { if (!isResizing.value) return; const newWidth = window.innerWidth - e.clientX; sidebarWidth.value = Math.max(260, Math.min(newWidth, window.innerWidth - 300)); onWindowResize(); }
-function stopResize() { isResizing.value = false; document.removeEventListener("mousemove", handleResize); document.removeEventListener("mouseup", stopResize); document.body.style.cursor = ""; }
+function startResize() {
+  isResizing = true;
+  document.addEventListener("mousemove", handleResize);
+  document.addEventListener("mouseup", stopResize);
+  document.body.style.cursor = "col-resize";
+}
+function handleResize(e: MouseEvent) {
+  if (!isResizing) return;
+  const newWidth = window.innerWidth - e.clientX;
+  sidebarWidth.value = Math.max(260, Math.min(newWidth, window.innerWidth - 300));
+  onWindowResize();
+}
+function stopResize() {
+  isResizing = false;
+  document.removeEventListener("mousemove", handleResize);
+  document.removeEventListener("mouseup", stopResize);
+  document.body.style.cursor = "";
+}
 
 function onWindowResize() {
   if (!canvasContainer.value || !renderer || !camera) return;
-  const width = canvasContainer.value.clientWidth; const height = canvasContainer.value.clientHeight;
-  camera.aspect = width / height; camera.updateProjectionMatrix(); renderer.setSize(width, height);
+  const width = canvasContainer.value.clientWidth;
+  const height = canvasContainer.value.clientHeight;
+  camera.aspect = width / height;
+  camera.updateProjectionMatrix();
+  renderer.setSize(width, height);
 }
 
+// --- CSV Export ---
 function exportLogsToCSV() {
-  const headers = ["Time (s)", "Position (m)", "Velocity (m/s)", "Acceleration (m/s^2)"];
-  const rows = logs.value.map((l) => [l.t.toFixed(4), l.x.toFixed(4), l.v.toFixed(4), l.a.toFixed(4)]);
-  downloadCSV(headers, rows, "simulation_data.csv");
+  const headers = [
+    "Time (s)",
+    "Position (m)",
+    "Distance (m)",
+    "Velocity (m/s)",
+    "Acceleration (m/s^2)",
+  ];
+  const rows = logs.value.map((l) => [
+    l.t.toFixed(4),
+    l.x.toFixed(4),
+    Math.max(0, l.x - START_X).toFixed(4),
+    l.v.toFixed(4),
+    l.a.toFixed(4),
+  ]);
+  downloadCSV(headers, rows, "stopping_distance_data.csv");
 }
-function exportChartCSV() { exportLogsToCSV(); }
+function exportChartCSV() {
+  exportLogsToCSV();
+}
 
 function downloadCSV(headers: string[], rows: string[][], filename: string) {
-  const csvContent = [headers.join(","), ...rows.map((row) => row.join(",")), ].join("\n");
+  const csvContent = [
+    headers.join(","),
+    ...rows.map((row) => row.join(",")),
+  ].join("\n");
   const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
-  const link = document.createElement("a"); if (link.download !== undefined) { const url = URL.createObjectURL(blob); link.setAttribute("href", url); link.setAttribute("download", filename); link.style.visibility = "hidden"; document.body.appendChild(link); link.click(); document.body.removeChild(link); }
+  const link = document.createElement("a");
+  if (link.download !== undefined) {
+    const url = URL.createObjectURL(blob);
+    link.setAttribute("href", url);
+    link.setAttribute("download", filename);
+    link.style.visibility = "hidden";
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+  }
 }
 </script>
 
 <style scoped>
-::-webkit-scrollbar { width: 8px; }
-::-webkit-scrollbar-track { background: #f1f1f1; }
-::-webkit-scrollbar-thumb { background: #888; border-radius: 4px; }
-::-webkit-scrollbar-thumb:hover { background: #555; }
+::-webkit-scrollbar {
+  width: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #f1f1f1;
+}
+::-webkit-scrollbar-thumb {
+  background: #888;
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #555;
+}
 </style>

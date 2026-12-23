@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+  <defs>
+    <linearGradient id="collision-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0b1120" />
+      <stop offset="50%" stop-color="#0f172a" />
+      <stop offset="100%" stop-color="#080d1a" />
+    </linearGradient>
+    <pattern id="collision-grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#94a3b8" stroke-width="1" stroke-opacity="0.07" />
+    </pattern>
+    <filter id="collision-glow-sm" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="4" result="blur" />
+      <feMerge>
+        <feMergeNode in="blur" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+    <radialGradient id="collision-s1" cx="35%" cy="30%" r="70%">
+      <stop offset="0%" stop-color="#fda4af" />
+      <stop offset="45%" stop-color="#f43f5e" />
+      <stop offset="100%" stop-color="#9f1239" />
+    </radialGradient>
+    <radialGradient id="collision-s2" cx="35%" cy="30%" r="70%">
+      <stop offset="0%" stop-color="#7dd3fc" />
+      <stop offset="45%" stop-color="#0ea5e9" />
+      <stop offset="100%" stop-color="#075985" />
+    </radialGradient>
+    <radialGradient id="collision-burst" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#fde68a" stop-opacity="0.7" />
+      <stop offset="45%" stop-color="#f59e0b" stop-opacity="0.28" />
+      <stop offset="100%" stop-color="#f59e0b" stop-opacity="0" />
+    </radialGradient>
+    <marker id="collision-arr-rose" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#f43f5e" />
+    </marker>
+    <marker id="collision-arr-sky" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#0ea5e9" />
+    </marker>
+    <marker id="collision-arr-emerald" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#10b981" />
+    </marker>
+  </defs>
+
+  <rect width="800" height="500" fill="url(#collision-bg)" />
+  <rect width="800" height="500" fill="url(#collision-grid)" />
+
+  <!-- Floor perspective baseline -->
+  <line x1="48" y1="340" x2="752" y2="340" stroke="#475569" stroke-width="2.5" stroke-opacity="0.65" />
+
+  <!-- Impact axis centerline -->
+  <line x1="56" y1="262" x2="744" y2="262" stroke="#64748b" stroke-width="2" stroke-dasharray="9 8" stroke-opacity="0.6" />
+
+  <!-- Impact flash concentric rings at center (x=400, y=262) -->
+  <circle cx="400" cy="262" r="96" fill="url(#collision-burst)" />
+  <circle cx="400" cy="262" r="64" fill="none" stroke="#fbbf24" stroke-width="3" stroke-dasharray="8 6" stroke-opacity="0.65" />
+  <circle cx="400" cy="262" r="38" fill="none" stroke="#fde68a" stroke-width="2.5" stroke-opacity="0.85" />
+
+  <!-- Post-collision ghost scattering trajectories -->
+  <line x1="360" y1="256" x2="180" y2="148" stroke="#fb7185" stroke-width="2.5" stroke-dasharray="6 7" stroke-opacity="0.45" />
+  <line x1="440" y1="268" x2="628" y2="364" stroke="#38bdf8" stroke-width="2.5" stroke-dasharray="6 7" stroke-opacity="0.45" />
+
+  <!-- Ghost contact spheres at impact -->
+  <circle cx="352" cy="262" r="46" fill="#f43f5e" fill-opacity="0.12" stroke="#fb7185" stroke-width="2" stroke-dasharray="5 5" stroke-opacity="0.55" />
+  <circle cx="448" cy="262" r="46" fill="#0ea5e9" fill-opacity="0.12" stroke="#38bdf8" stroke-width="2" stroke-dasharray="5 5" stroke-opacity="0.55" />
+
+  <!-- Active approaching Sphere 1 (left, rose) -->
+  <line x1="208" y1="262" x2="306" y2="262" stroke="#f43f5e" stroke-width="6" marker-end="url(#collision-arr-rose)" filter="url(#collision-glow-sm)" />
+  <circle cx="160" cy="262" r="48" fill="url(#collision-s1)" stroke="#fecdd3" stroke-width="2.5" filter="url(#collision-glow-sm)" />
+  <ellipse cx="160" cy="262" rx="48" ry="14" fill="none" stroke="#ffe4e6" stroke-width="2" stroke-opacity="0.55" />
+  <text x="160" y="271" text-anchor="middle" fill="#fff1f2" font-size="28" font-weight="800">m₁</text>
+  <text x="262" y="236" text-anchor="middle" fill="#fda4af" font-size="25" font-weight="700" font-style="italic">v₁</text>
+
+  <!-- Active approaching Sphere 2 (right, sky) -->
+  <line x1="592" y1="262" x2="494" y2="262" stroke="#0ea5e9" stroke-width="6" marker-end="url(#collision-arr-sky)" filter="url(#collision-glow-sm)" />
+  <circle cx="640" cy="262" r="48" fill="url(#collision-s2)" stroke="#bae6fd" stroke-width="2.5" filter="url(#collision-glow-sm)" />
+  <ellipse cx="640" cy="262" rx="48" ry="14" fill="none" stroke="#e0f2fe" stroke-width="2" stroke-opacity="0.55" />
+  <text x="640" y="271" text-anchor="middle" fill="#f0f9ff" font-size="28" font-weight="800">m₂</text>
+  <text x="538" y="236" text-anchor="middle" fill="#7dd3fc" font-size="25" font-weight="700" font-style="italic">v₂</text>
+
+  <!-- Center of Mass marker -->
+  <polygon points="400,248 412,262 400,276 388,262" fill="#10b981" stroke="#d1fae5" stroke-width="2" filter="url(#collision-glow-sm)" />
+  <line x1="400" y1="276" x2="400" y2="340" stroke="#10b981" stroke-width="2" stroke-dasharray="5 5" stroke-opacity="0.75" />
+  <text x="400" y="378" text-anchor="middle" fill="#6ee7b7" font-size="22" font-weight="700">CoM (R_cm)</text>
+
+  <!-- Formula pill top-left -->
+  <g transform="translate(36, 34)">
+    <rect width="318" height="48" rx="12" fill="#1e293b" fill-opacity="0.88" stroke="#334155" stroke-width="1.5" />
+    <text x="159" y="32" text-anchor="middle" fill="#e2e8f0" font-size="22" font-weight="600">m₁v₁ + m₂v₂ = m₁v₁' + m₂v₂'</text>
+  </g>
+
+  <!-- Restitution pill top-right -->
+  <g transform="translate(604, 34)">
+    <rect width="160" height="48" rx="12" fill="#1e293b" fill-opacity="0.88" stroke="#f59e0b" stroke-width="1.5" />
+    <text x="80" y="32" text-anchor="middle" fill="#fde68a" font-size="22" font-weight="700">e ∈ [0, 1]</text>
+  </g>
+
+  <!-- Impulse label bottom center -->
+  <text x="400" y="452" text-anchor="middle" fill="#fcd34d" font-size="22" font-weight="600">Elastic and Inelastic 3D Collisions</text>
+</svg>

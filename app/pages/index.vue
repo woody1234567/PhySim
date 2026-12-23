@@ -28,50 +28,64 @@ const simulations = [
     title: "Pendulum",
     description:
       "Explore the physics of a simple pendulum. Adjust length and gravity to see how the period changes.",
-    image: "https://picsum.photos/seed/pendulum/400/250",
+    image: "/images/sims/pendulum.svg",
     to: "/Chapter/Pendulum",
   },
   {
     title: "Projectile Motion",
     description:
       "Analyze projectile motion and trajectories. Experiment with launch angle and initial velocity.",
-    image: "https://picsum.photos/seed/projectile/400/250",
+    image: "/images/sims/projectile.svg",
     to: "/Chapter/Projectile",
   },
   {
     title: "Incline Plane",
     description:
       "Study forces on an inclined plane. Observe how friction and angle affect the motion of a block.",
-    image: "https://picsum.photos/seed/incline/400/250",
+    image: "/images/sims/incline.svg",
     to: "/Chapter/Incline",
   },
   {
     title: "Three Body Simulation",
     description:
       "Observe the complex gravitational interactions between three bodies. Adjust masses and watch the chaotic orbits unfold.",
-    image: "https://picsum.photos/seed/threebody/400/250",
+    image: "/images/sims/three-body.svg",
     to: "/Chapter/ThreeBodySimulation",
   },
   {
     title: "Doppler Effect",
     description:
       "Explore the Doppler effect in sound waves. Adjust velocity and observe how the frequency changes.",
-    image: "https://picsum.photos/seed/doppler/400/250",
+    image: "/images/sims/doppler.svg",
     to: "/Chapter/PhysicsDoppler",
   },
   {
     title: "Stopping distance",
     description:
       "visualize and get the raw data about stopping distance of the vehicle.",
-    image: "https://picsum.photos/seed/doppler/400/250",
+    image: "/images/sims/stopping-distance.svg",
     to: "/Chapter/StoppingDistanceSim",
   },
   {
     title: "Rutherford Scattering",
     description:
       "Simulate alpha particle scattering by a nucleus. Adjust impact parameter and velocity to observe Coulomb repulsion.",
-    image: "https://picsum.photos/seed/rutherford/400/250",
+    image: "/images/sims/rutherford.svg",
     to: "/Chapter/RutherfordScattering",
+  },
+  {
+    title: "3D Collision Lab",
+    description:
+      "Explore elastic and inelastic 3D collisions. Track momentum conservation, restitution, impulse, and center of mass motion.",
+    image: "/images/sims/collision.svg",
+    to: "/Chapter/collision",
+  },
+  {
+    title: "Simple Harmonic Motion",
+    description:
+      "Explore mass–spring oscillations, damping regimes, mechanical energy exchange, and phase-space trajectories.",
+    image: "/images/sims/shm.svg",
+    to: "/Chapter/SimpleHarmonicMotion",
   },
 ];
 </script>

@@ -1,0 +1,105 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+  <defs>
+    <linearGradient id="incline-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0b1120" />
+      <stop offset="50%" stop-color="#0f172a" />
+      <stop offset="100%" stop-color="#080d1a" />
+    </linearGradient>
+    <pattern id="incline-grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#94a3b8" stroke-width="1" stroke-opacity="0.07" />
+    </pattern>
+    <filter id="incline-glow-soft" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="6" result="blur" />
+      <feMerge>
+        <feMergeNode in="blur" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+    <filter id="incline-glow-sm" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="3" result="blur" />
+      <feMerge>
+        <feMergeNode in="blur" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+    
+      <linearGradient id="inc-ramp" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#3b82f6" stop-opacity="0.38" />
+        <stop offset="100%" stop-color="#1e3a8a" stop-opacity="0.52" />
+      </linearGradient>
+      <radialGradient id="inc-ball" cx="35%" cy="30%" r="70%">
+        <stop offset="0%" stop-color="#fca5a5" />
+        <stop offset="45%" stop-color="#ef4444" />
+        <stop offset="100%" stop-color="#991b1b" />
+      </radialGradient>
+      <radialGradient id="inc-halo" cx="50%" cy="50%" r="50%">
+        <stop offset="0%" stop-color="#ef4444" stop-opacity="0.45" />
+        <stop offset="100%" stop-color="#ef4444" stop-opacity="0" />
+      </radialGradient>
+      <marker id="inc-arr-amber" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+        <path d="M 0 1 L 10 5 L 0 9 z" fill="#fbbf24" />
+      </marker>
+      <marker id="inc-arr-cyan" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+        <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8" />
+      </marker>
+      <marker id="inc-arr-rose" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+        <path d="M 0 1 L 10 5 L 0 9 z" fill="#f43f5e" />
+      </marker>
+      <marker id="inc-arr-emerald" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+        <path d="M 0 1 L 10 5 L 0 9 z" fill="#34d399" />
+      </marker>
+    
+  </defs>
+  <rect width="800" height="500" fill="url(#incline-bg)" />
+  <rect width="800" height="500" fill="url(#incline-grid)" />
+  
+      <!-- Ground plane -->
+      <line x1="56" y1="418" x2="746" y2="418" stroke="#94a3b8" stroke-width="4" stroke-linecap="round" />
+
+      <!-- Ramp triangle -->
+      <polygon points="110,418 686,418 686,136" fill="url(#inc-ramp)" stroke="#60a5fa" stroke-width="3.5" stroke-linejoin="round" />
+      <!-- Bright top surface edge -->
+      <line x1="110" y1="418" x2="686" y2="136" stroke="#93c5fd" stroke-width="6" stroke-linecap="round" filter="url(#incline-glow-sm)" />
+
+      <!-- Right angle symbol -->
+      <path d="M 664 418 L 664 396 L 686 396" fill="none" stroke="#93c5fd" stroke-width="2" opacity="0.7" />
+
+      <!-- Angle arc -->
+      <path d="M 202 418 A 92 92 0 0 0 192.63 377.55" fill="#38bdf8" fill-opacity="0.18" stroke="#38bdf8" stroke-width="3" />
+      <text x="226" y="400" text-anchor="middle" fill="#7dd3fc" font-size="30" font-weight="700" font-style="italic">θ</text>
+
+      <!-- Decomposed mg rectangle (dashed) -->
+      <line x1="457.61" y1="340.41" x2="407.85" y2="364.78" stroke="#fbbf24" stroke-width="2.5" stroke-dasharray="7 6" stroke-opacity="0.65" />
+      <line x1="358.09" y1="263.14" x2="407.85" y2="364.78" stroke="#fbbf24" stroke-width="2.5" stroke-dasharray="7 6" stroke-opacity="0.65" />
+
+      <!-- Active red sphere -->
+      <circle cx="407.85" cy="238.78" r="54" fill="url(#inc-halo)" />
+      <circle cx="407.85" cy="238.78" r="30" fill="url(#inc-ball)" stroke="#fecaca" stroke-width="2.5" filter="url(#incline-glow-sm)" />
+
+      <!-- Normal force N -->
+      <line x1="407.85" y1="238.78" x2="358.09" y2="137.14" stroke="#38bdf8" stroke-width="5.5" marker-end="url(#inc-arr-cyan)" />
+      <text x="334.09" y="141.14" text-anchor="middle" fill="#7dd3fc" font-size="30" font-weight="700" font-style="italic">N</text>
+
+      <!-- Friction f (up ramp) -->
+      <line x1="407.85" y1="238.78" x2="483.29" y2="201.84" stroke="#f43f5e" stroke-width="5" marker-end="url(#inc-arr-rose)" />
+      <text x="477.29" y="183.84" text-anchor="middle" fill="#fda4af" font-size="30" font-weight="700" font-style="italic">f</text>
+
+      <!-- mg sin θ (down ramp) -->
+      <line x1="407.85" y1="238.78" x2="358.09" y2="263.14" stroke="#34d399" stroke-width="5" marker-end="url(#inc-arr-emerald)" />
+      <text x="308.09" y="265.14" text-anchor="middle" fill="#6ee7b7" font-size="24" font-weight="700" font-style="italic">mg sinθ</text>
+
+      <!-- mg cos θ (into ramp) -->
+      <line x1="407.85" y1="238.78" x2="457.61" y2="340.41" stroke="#fbbf24" stroke-width="3.5" stroke-dasharray="8 6" opacity="0.9" marker-end="url(#inc-arr-amber)" />
+      <text x="509.61" y="354.41" text-anchor="middle" fill="#fde68a" font-size="24" font-weight="700" font-style="italic">mg cosθ</text>
+
+      <!-- Total Gravity mg (vertical) -->
+      <line x1="407.85" y1="238.78" x2="407.85" y2="364.78" stroke="#fbbf24" stroke-width="5.5" marker-end="url(#inc-arr-amber)" />
+      <text x="379.85" y="388.78" text-anchor="middle" fill="#fcd34d" font-size="28" font-weight="700" font-style="italic">mg</text>
+
+      <!-- Small center dot -->
+      <circle cx="407.85" cy="238.78" r="5" fill="#fff" />
+
+      <!-- Angle theta inside decomposition triangle -->
+      <text x="425.85" y="312.78" text-anchor="middle" fill="#fde68a" font-size="20" font-weight="700" font-style="italic">θ</text>
+    
+</svg>
