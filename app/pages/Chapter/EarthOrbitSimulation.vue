@@ -1,186 +1,241 @@
 <template>
   <div
-    class="flex h-screen w-full overflow-hidden bg-base-300 font-sans"
+    class="flex flex-col lg:flex-row min-h-[calc(100dvh-4rem)] lg:h-[calc(100dvh-4rem)] w-full lg:overflow-hidden bg-base-200 font-sans text-base-content"
     @mousemove="handleResizeMove"
     @mouseup="handleResizeUp"
     @mouseleave="handleResizeUp"
   >
-    <!-- 3D Simulation Panel -->
+    <!-- LEFT (Desktop) / TOP (Mobile): 3D Simulation Panel -->
     <div
       ref="viewport"
-      class="relative flex-grow h-full bg-black overflow-hidden"
-      :style="{ minWidth: '300px' }"
+      class="relative w-full h-[46dvh] min-h-[280px] max-h-[440px] lg:h-full lg:max-h-none lg:flex-1 lg:min-w-[320px] bg-black overflow-hidden shrink-0 lg:shrink"
     >
+      <!-- Top Overlay Bar (Anti-Overlap) -->
       <div
-        class="absolute top-4 left-4 text-white/50 text-xs pointer-events-none select-none z-10"
+        class="absolute inset-x-2.5 top-2.5 sm:inset-x-4 sm:top-4 z-10 pointer-events-none flex items-start justify-between gap-2"
       >
-        {{ ui.engineLabel }}
+        <div
+          class="text-white/70 bg-slate-900/60 backdrop-blur-sm border border-white/10 rounded-lg px-2.5 py-1.5 text-[10px] sm:text-xs select-none"
+        >
+          {{ ui.engineLabel }}
+        </div>
       </div>
     </div>
 
-    <!-- Resize Handle -->
+    <!-- RESIZER BAR (Desktop only) -->
     <div
-      class="w-1 h-full cursor-col-resize bg-base-content/20 hover:bg-primary transition-colors z-50 flex-shrink-0"
+      class="hidden lg:flex w-2 h-full cursor-col-resize bg-base-300 hover:bg-primary transition-colors items-center justify-center z-30 select-none shrink-0"
+      :title="ui.dragResizeTitle"
       @mousedown="handleResizeDown"
-    ></div>
-
-    <!-- Sidebar Control Panel -->
-    <div
-      class="flex flex-col bg-base-200 h-full overflow-y-auto shrink-0 border-l border-base-300 shadow-xl"
-      :style="{
-        width: sidebarWidth + 'px',
-        minWidth: '260px',
-        maxWidth: '600px',
-      }"
     >
-      <!-- Panel 1: Controls -->
+      <div class="w-0.5 h-8 bg-base-content/25 rounded-full"></div>
+    </div>
+
+    <!-- RIGHT (Desktop) / BOTTOM (Mobile): Sidebar / Tabbed Controls -->
+    <div
+      class="flex flex-col w-full lg:h-full lg:w-[var(--sidebar-w)] lg:min-w-[260px] bg-base-200 shadow-xl lg:border-l border-t lg:border-t-0 border-base-300 shrink-0 z-20"
+      :style="{ '--sidebar-w': sidebarWidth + 'px' }"
+    >
+      <!-- Mobile Tab Bar (< lg) -->
       <div
-        class="collapse collapse-arrow border-b border-base-300 rounded-none"
-        :class="{ 'collapse-open': panels.controls }"
+        role="tablist"
+        class="grid grid-cols-3 lg:hidden bg-base-100 border-b border-base-300 px-2 pt-2 gap-1"
       >
-        <div
-          class="collapse-title text-sm font-bold bg-base-100 uppercase tracking-wide"
-          @click="panels.controls = !panels.controls"
+        <button
+          role="tab"
+          type="button"
+          class="flex items-center justify-center gap-1.5 py-2 text-xs rounded-t-lg transition-colors"
+          :class="
+            activeMobileTab === 'control'
+              ? 'bg-base-200 text-primary font-bold border border-b-0 border-base-300'
+              : 'text-base-content/70 hover:text-base-content hover:bg-base-200/50'
+          "
+          :aria-selected="activeMobileTab === 'control'"
+          @click="activeMobileTab = 'control'"
         >
-          {{ ui.controlPanel }}
-        </div>
-        <div class="collapse-content bg-base-200 pt-4 space-y-4">
-          <!-- Orbit Speed Scale -->
-          <div class="form-control w-full">
-            <label class="label pb-1">
-              <span class="label-text font-bold">{{ ui.orbitSpeedScale }}</span>
-              <span class="label-text-alt">{{ orbitSpeedScale }}x</span>
-            </label>
-            <input
-              type="range"
-              min="0.1"
-              max="5"
-              step="0.1"
-              class="range range-xs range-primary"
-              v-model.number="orbitSpeedScale"
-            />
-          </div>
+          <Icon name="lucide:sliders-horizontal" class="h-3.5 w-3.5" />
+          <span>{{ ui.tabControl }}</span>
+        </button>
+        <button
+          role="tab"
+          type="button"
+          class="flex items-center justify-center gap-1.5 py-2 text-xs rounded-t-lg transition-colors"
+          :class="
+            activeMobileTab === 'chart'
+              ? 'bg-base-200 text-secondary font-bold border border-b-0 border-base-300'
+              : 'text-base-content/70 hover:text-base-content hover:bg-base-200/50'
+          "
+          :aria-selected="activeMobileTab === 'chart'"
+          @click="activeMobileTab = 'chart'"
+        >
+          <Icon name="lucide:line-chart" class="h-3.5 w-3.5" />
+          <span>{{ ui.tabChart }}</span>
+        </button>
+        <button
+          role="tab"
+          type="button"
+          class="flex items-center justify-center gap-1.5 py-2 text-xs rounded-t-lg transition-colors"
+          :class="
+            activeMobileTab === 'data'
+              ? 'bg-base-200 text-accent font-bold border border-b-0 border-base-300'
+              : 'text-base-content/70 hover:text-base-content hover:bg-base-200/50'
+          "
+          :aria-selected="activeMobileTab === 'data'"
+          @click="activeMobileTab = 'data'"
+        >
+          <Icon name="lucide:activity" class="h-3.5 w-3.5" />
+          <span>{{ ui.tabData }}</span>
+        </button>
+      </div>
 
-          <!-- Time Scale -->
-          <div class="form-control w-full">
-            <label class="label pb-1">
-              <span class="label-text font-bold">{{ ui.timeScale }}</span>
-              <span class="label-text-alt">{{ timeScale }}x</span>
-            </label>
-            <input
-              type="range"
-              min="1"
-              max="1000000"
-              step="100"
-              class="range range-xs range-secondary"
-              v-model.number="timeScale"
-            />
+      <!-- Panels Wrapper -->
+      <div class="flex-grow lg:overflow-y-auto p-2 sm:p-3 lg:p-2 space-y-2">
+        <!-- Panel 1: Controls -->
+        <div
+          class="collapse collapse-open lg:collapse-arrow bg-base-100 shadow-sm rounded-box border border-base-300"
+          :class="activeMobileTab === 'control' ? 'block' : 'hidden lg:block'"
+        >
+          <input type="checkbox" checked class="hidden lg:block" />
+          <div class="collapse-title hidden lg:flex text-sm font-bold items-center gap-2">
+            <Icon name="lucide:sliders-horizontal" class="h-4 w-4 text-primary" />
+            {{ ui.controlPanel }}
           </div>
-
-          <!-- Show Vectors -->
-          <div class="form-control">
-            <label class="label cursor-pointer justify-start gap-4 p-0">
-              <span class="label-text font-bold">{{ ui.showVectors }}</span>
+          <div class="collapse-content pt-3 lg:pt-1 space-y-4">
+            <!-- Orbit Speed Scale -->
+            <div class="form-control w-full">
+              <label class="label pb-1">
+                <span class="label-text font-bold">{{ ui.orbitSpeedScale }}</span>
+                <span class="label-text-alt">{{ orbitSpeedScale }}x</span>
+              </label>
               <input
-                type="checkbox"
-                class="toggle toggle-primary toggle-sm"
-                v-model="showVectors"
+                type="range"
+                min="0.1"
+                max="5"
+                step="0.1"
+                class="range range-sm lg:range-xs range-primary"
+                v-model.number="orbitSpeedScale"
               />
-            </label>
-          </div>
+            </div>
 
-          <!-- Action Buttons -->
-          <div class="flex gap-2 pt-2">
-            <button class="btn btn-primary flex-1 btn-sm" @click="togglePause">
-              {{ isPaused ? ui.resume : ui.pause }}
-            </button>
-            <button
-              class="btn btn-warning flex-1 btn-sm"
-              @click="restartSimulation"
-            >
-              {{ ui.restart }}
-            </button>
+            <!-- Time Scale -->
+            <div class="form-control w-full">
+              <label class="label pb-1">
+                <span class="label-text font-bold">{{ ui.timeScale }}</span>
+                <span class="label-text-alt">{{ timeScale }}x</span>
+              </label>
+              <input
+                type="range"
+                min="1"
+                max="1000000"
+                step="100"
+                class="range range-sm lg:range-xs range-secondary"
+                v-model.number="timeScale"
+              />
+            </div>
+
+            <!-- Show Vectors -->
+            <div class="form-control">
+              <label class="label cursor-pointer justify-start gap-4 p-0">
+                <span class="label-text font-bold">{{ ui.showVectors }}</span>
+                <input
+                  type="checkbox"
+                  class="toggle toggle-primary toggle-sm"
+                  v-model="showVectors"
+                />
+              </label>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="flex gap-2 pt-2">
+              <button class="btn btn-primary flex-1 btn-sm" @click="togglePause">
+                {{ isPaused ? ui.resume : ui.pause }}
+              </button>
+              <button
+                class="btn btn-warning flex-1 btn-sm"
+                @click="restartSimulation"
+              >
+                {{ ui.restart }}
+              </button>
+            </div>
           </div>
         </div>
-      </div>
 
-      <!-- Panel 2: Live Data -->
-      <div
-        class="collapse collapse-arrow border-b border-base-300 rounded-none"
-        :class="{ 'collapse-open': panels.data }"
-      >
+        <!-- Panel 2: Charts -->
         <div
-          class="collapse-title text-sm font-bold bg-base-100 uppercase tracking-wide"
-          @click="panels.data = !panels.data"
+          class="collapse collapse-open lg:collapse-arrow bg-base-100 shadow-sm rounded-box border border-base-300"
+          :class="activeMobileTab === 'chart' ? 'block' : 'hidden lg:block'"
         >
-          {{ ui.liveData }}
-        </div>
-        <div class="collapse-content bg-base-200 pt-4 space-y-2">
-          <div class="grid grid-cols-2 gap-x-4 gap-y-1 text-xs font-mono">
-            <span class="opacity-70">{{ ui.time }}</span>
-            <span class="text-right">{{ dataDisplay.t }}</span>
-            <span class="opacity-70">{{ ui.posX }}</span>
-            <span class="text-right">{{ dataDisplay.x }}</span>
-            <span class="opacity-70">{{ ui.posY }}</span>
-            <span class="text-right">{{ dataDisplay.y }}</span>
-            <span class="opacity-70">{{ ui.posZ }}</span>
-            <span class="text-right">{{ dataDisplay.z }}</span>
-            <span class="opacity-70">{{ ui.vel }}</span>
-            <span class="text-right">{{ dataDisplay.v }}</span>
+          <input type="checkbox" checked class="hidden lg:block" />
+          <div class="collapse-title hidden lg:flex text-sm font-bold items-center gap-2">
+            <Icon name="lucide:line-chart" class="h-4 w-4 text-secondary" />
+            {{ ui.chartPanel }}
           </div>
-          <button
-            class="btn btn-outline btn-xs w-full mt-2"
-            @click="exportSimulationCSV"
-          >
-            {{ ui.exportSimCsv }}
-          </button>
-        </div>
-      </div>
+          <div class="collapse-content pt-3 lg:pt-1 space-y-4">
+            <div class="h-60 sm:h-64 lg:h-52 w-full bg-base-100 rounded p-2 relative">
+              <canvas ref="chartCanvas"></canvas>
+            </div>
 
-      <!-- Panel 3: Charts -->
-      <div
-        class="collapse collapse-arrow border-b border-base-300 rounded-none"
-        :class="{ 'collapse-open': panels.charts }"
-      >
+            <!-- Window Slider -->
+            <div class="form-control w-full">
+              <label class="label pb-1">
+                <span class="label-text font-bold">{{ ui.windowRealSec }}</span>
+                <span class="label-text-alt">{{ chartWindowSeconds }}s</span>
+              </label>
+              <input
+                type="range"
+                min="1"
+                max="20"
+                step="1"
+                class="range range-sm lg:range-xs range-accent"
+                v-model.number="chartWindowSeconds"
+              />
+            </div>
+
+            <div class="flex gap-2">
+              <button
+                class="btn btn-ghost btn-sm lg:btn-xs flex-1 border border-base-content/10"
+                @click="resetCharts"
+              >
+                {{ ui.plotReset }}
+              </button>
+              <button
+                class="btn btn-ghost btn-sm lg:btn-xs flex-1 border border-base-content/10"
+                @click="exportChartCSV"
+              >
+                {{ ui.exportChartCsv }}
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Panel 3: Live Data -->
         <div
-          class="collapse-title text-sm font-bold bg-base-100 uppercase tracking-wide"
-          @click="panels.charts = !panels.charts"
+          class="collapse collapse-open lg:collapse-arrow bg-base-100 shadow-sm rounded-box border border-base-300"
+          :class="activeMobileTab === 'data' ? 'block' : 'hidden lg:block'"
         >
-          {{ ui.chartPanel }}
-        </div>
-        <div class="collapse-content bg-base-200 pt-4 space-y-4">
-          <div class="h-48 w-full bg-base-100 rounded p-2 relative">
-            <canvas ref="chartCanvas"></canvas>
+          <input type="checkbox" checked class="hidden lg:block" />
+          <div class="collapse-title hidden lg:flex text-sm font-bold items-center gap-2">
+            <Icon name="lucide:activity" class="h-4 w-4 text-accent" />
+            {{ ui.liveData }}
           </div>
-
-          <!-- Window Slider -->
-          <div class="form-control w-full">
-            <label class="label pb-1">
-              <span class="label-text font-bold">{{ ui.windowRealSec }}</span>
-              <span class="label-text-alt">{{ chartWindowSeconds }}s</span>
-            </label>
-            <input
-              type="range"
-              min="1"
-              max="20"
-              step="1"
-              class="range range-xs range-accent"
-              v-model.number="chartWindowSeconds"
-            />
-          </div>
-
-          <div class="flex gap-2">
+          <div class="collapse-content pt-3 lg:pt-1 space-y-2">
+            <div class="grid grid-cols-2 gap-x-4 gap-y-1 text-xs font-mono">
+              <span class="opacity-70">{{ ui.time }}</span>
+              <span class="text-right">{{ dataDisplay.t }}</span>
+              <span class="opacity-70">{{ ui.posX }}</span>
+              <span class="text-right">{{ dataDisplay.x }}</span>
+              <span class="opacity-70">{{ ui.posY }}</span>
+              <span class="text-right">{{ dataDisplay.y }}</span>
+              <span class="opacity-70">{{ ui.posZ }}</span>
+              <span class="text-right">{{ dataDisplay.z }}</span>
+              <span class="opacity-70">{{ ui.vel }}</span>
+              <span class="text-right">{{ dataDisplay.v }}</span>
+            </div>
             <button
-              class="btn btn-ghost btn-xs flex-1 border border-base-content/10"
-              @click="resetCharts"
+              class="btn btn-outline btn-sm lg:btn-xs w-full mt-2"
+              @click="exportSimulationCSV"
             >
-              {{ ui.plotReset }}
-            </button>
-            <button
-              class="btn btn-ghost btn-xs flex-1 border border-base-content/10"
-              @click="exportChartCSV"
-            >
-              {{ ui.exportChartCsv }}
+              {{ ui.exportSimCsv }}
             </button>
           </div>
         </div>
@@ -221,6 +276,10 @@ const ui = computed(() =>
         exportChartCsv: "匯出圖表 CSV",
         chartDistance: "地球距離 (AU)",
         chartSpeed: "地球速率 (km/s)",
+        tabControl: "控制",
+        tabChart: "圖表",
+        tabData: "數據",
+        dragResizeTitle: "拖曳調整寬度",
       }
     : {
         engineLabel: "Three.js + Cannon-es Physics",
@@ -244,6 +303,10 @@ const ui = computed(() =>
         exportChartCsv: "Export Chart CSV",
         chartDistance: "Earth Distance (AU)",
         chartSpeed: "Earth Speed (km/s)",
+        tabControl: "Controls",
+        tabChart: "Charts",
+        tabData: "Data",
+        dragResizeTitle: "Drag to resize",
       }
 );
 
@@ -263,8 +326,15 @@ const viewport = ref<HTMLElement | null>(null);
 const chartCanvas = ref<HTMLCanvasElement | null>(null);
 
 // UI State
-const sidebarWidth = ref(320);
-const panels = reactive({ controls: true, data: true, charts: true });
+type MobilePanelTab = "control" | "chart" | "data";
+
+const DESKTOP_BREAKPOINT = 1024;
+const MIN_SIDEBAR_WIDTH = 260;
+const MAX_SIDEBAR_WIDTH = 600;
+const MIN_CANVAS_WIDTH = 320;
+
+const sidebarWidth = ref(340);
+const activeMobileTab = ref<MobilePanelTab>("control");
 const orbitSpeedScale = ref(1);
 const timeScale = ref(5000);
 const showVectors = ref(true);
@@ -345,6 +415,13 @@ const initThree = () => {
   renderer = new THREE.WebGLRenderer({ antialias: true });
   renderer.setSize(viewport.value.clientWidth, viewport.value.clientHeight);
   renderer.setPixelRatio(window.devicePixelRatio);
+  renderer.domElement.classList.add(
+    "block",
+    "h-full",
+    "w-full",
+    "outline-none",
+    "touch-none"
+  );
   viewport.value.appendChild(renderer.domElement);
 
   // Controls
@@ -605,31 +682,60 @@ const loop = () => {
 // --------------------------------------------------------------------------
 
 // Resizing
+const clampSidebarWidth = (raw: number) => {
+  const maxDynamic = Math.max(
+    MIN_SIDEBAR_WIDTH,
+    window.innerWidth - MIN_CANVAS_WIDTH - 8
+  );
+  return Math.max(
+    MIN_SIDEBAR_WIDTH,
+    Math.min(Math.min(MAX_SIDEBAR_WIDTH, maxDynamic), raw)
+  );
+};
+
 let isResizing = false;
-const handleResizeDown = () => (isResizing = true);
+const handleResizeDown = () => {
+  if (!import.meta.client || window.innerWidth < DESKTOP_BREAKPOINT) return;
+  isResizing = true;
+};
 const handleResizeUp = () => {
   if (isResizing) {
     isResizing = false;
-    if (chartInstance) chartInstance.resize();
+    if (
+      chartInstance &&
+      (window.innerWidth >= DESKTOP_BREAKPOINT ||
+        activeMobileTab.value === "chart")
+    ) {
+      chartInstance.resize();
+    }
+  }
+};
+const handleWindowResize = () => {
+  if (window.innerWidth >= DESKTOP_BREAKPOINT) {
+    sidebarWidth.value = clampSidebarWidth(sidebarWidth.value);
+  }
+  if (!renderer || !camera || !viewport.value) return;
+  const w = Math.max(1, viewport.value.clientWidth);
+  const h = Math.max(1, viewport.value.clientHeight);
+  camera.aspect = w / h;
+  camera.updateProjectionMatrix();
+  renderer.setSize(w, h);
+  if (
+    chartInstance &&
+    (window.innerWidth >= DESKTOP_BREAKPOINT ||
+      activeMobileTab.value === "chart")
+  ) {
+    chartInstance.resize();
   }
 };
 const handleResizeMove = (e: MouseEvent) => {
   if (!isResizing) return;
-  const newW = window.innerWidth - e.clientX;
-  if (newW >= 260 && newW <= 600 && window.innerWidth - newW >= 300) {
-    sidebarWidth.value = newW;
-    nextTick(() => {
-      if (viewport.value) {
-        camera.aspect =
-          viewport.value.clientWidth / viewport.value.clientHeight;
-        camera.updateProjectionMatrix();
-        renderer.setSize(
-          viewport.value.clientWidth,
-          viewport.value.clientHeight
-        );
-      }
-    });
+  if (window.innerWidth < DESKTOP_BREAKPOINT) {
+    handleResizeUp();
+    return;
   }
+  sidebarWidth.value = clampSidebarWidth(window.innerWidth - e.clientX);
+  nextTick(() => handleWindowResize());
 };
 
 // Actions
@@ -691,6 +797,14 @@ const exportChartCSV = () => {
 
 // 6. LIFECYCLE
 // --------------------------------------------------------------------------
+watch(activeMobileTab, async (tab) => {
+  if (tab === "chart") {
+    await nextTick();
+    if (chartInstance) chartInstance.resize();
+    updateChart();
+  }
+});
+
 watch(locale, () => {
   if (!chartInstance) return;
   if (chartInstance.data.datasets[0]) {
@@ -709,22 +823,13 @@ onMounted(() => {
     initChart();
     loop();
 
-    window.addEventListener("resize", () => {
-      if (renderer && viewport.value) {
-        camera.aspect =
-          viewport.value.clientWidth / viewport.value.clientHeight;
-        camera.updateProjectionMatrix();
-        renderer.setSize(
-          viewport.value.clientWidth,
-          viewport.value.clientHeight
-        );
-      }
-    });
+    window.addEventListener("resize", handleWindowResize);
   }
 });
 
 onUnmounted(() => {
   if (import.meta.client) {
+    window.removeEventListener("resize", handleWindowResize);
     cancelAnimationFrame(reqId);
     if (renderer) renderer.dispose();
     if (chartInstance) chartInstance.destroy();

@@ -1,13 +1,13 @@
 <template>
   <div
-    class="flex h-screen w-full overflow-hidden bg-base-200 font-sans text-base-content"
+    class="flex flex-col lg:flex-row min-h-[calc(100dvh-4rem)] lg:h-[calc(100dvh-4rem)] w-full lg:overflow-hidden bg-base-200 font-sans text-base-content"
   >
-    <!-- Left: 3D Simulation Canvas (flex-grow) -->
+    <!-- Left / Top: 3D Simulation Canvas -->
     <div
       ref="canvasContainer"
-      class="relative flex-grow h-full min-w-[300px] overflow-hidden bg-sky-100"
+      class="relative w-full h-[46dvh] min-h-[280px] max-h-[440px] lg:h-full lg:max-h-none lg:flex-1 lg:min-w-[320px] overflow-hidden bg-sky-100 shrink-0 lg:shrink"
     >
-      <canvas ref="canvasRef" class="block h-full w-full outline-none"></canvas>
+      <canvas ref="canvasRef" class="block h-full w-full outline-none touch-none"></canvas>
 
       <!-- Lightweight Asset Loading Overlay -->
       <div
@@ -22,135 +22,145 @@
         </div>
       </div>
 
-      <!-- Non-blocking Asset Fallback Notice -->
+      <!-- Top Overlay Bar (HUD + Quick View Toggles) -->
       <div
-        v-if="assetLoadError"
-        class="absolute bottom-4 left-4 z-10 alert alert-warning py-2 px-3 text-xs max-w-sm shadow"
+        class="absolute inset-x-2.5 top-2.5 sm:inset-x-4 sm:top-4 z-10 pointer-events-none flex items-start justify-between gap-2"
       >
-        <Icon name="lucide:alert-triangle" class="h-4 w-4 shrink-0" />
-        <span>{{ ui.assetFallback }}</span>
-      </div>
-
-      <!-- Overlay HUD (Top Left) -->
-      <div
-        class="absolute top-4 left-4 z-10 pointer-events-none rounded-xl bg-slate-900/78 text-white backdrop-blur-sm px-4 py-3 font-mono text-xs sm:text-sm shadow-lg border border-white/10 space-y-0.5 min-w-[230px]"
-      >
-        <div class="font-bold text-cyan-300 tracking-wide mb-1 flex items-center gap-1.5">
-          <Icon name="lucide:waves" class="h-4 w-4" />
-          {{ ui.hudTitle }}
-        </div>
-        <div>
-          {{ ui.hudStatus }}
-          <span :class="statusColorClass" class="font-semibold">{{
-            simulationStatus
-          }}</span>
-        </div>
-        <div>{{ ui.hudRegime }} <span class="text-amber-300 font-semibold">{{ dampingRegime }}</span></div>
-        <div>{{ ui.hudTime }} {{ currentData.time.toFixed(2) }} s</div>
-        <div>{{ ui.hudPosition }} {{ currentData.position.toFixed(3) }} m</div>
-        <div>{{ ui.hudVelocity }} {{ currentData.velocity.toFixed(3) }} m/s</div>
-        <div class="pt-1 mt-1 border-t border-white/15 text-[11px] space-y-0.5">
-          <div class="text-sky-300">
-            T<sub>0</sub> = 2π√(m/k): {{ naturalPeriod.toFixed(3) }} s
+        <!-- Overlay HUD (Top Left) -->
+        <div
+          class="rounded-xl bg-slate-900/78 text-white backdrop-blur-sm px-2.5 py-2 sm:px-4 sm:py-3 font-mono text-[10px] sm:text-xs md:text-sm shadow-lg border border-white/10 space-y-0.5 min-w-0 sm:min-w-[230px] max-w-[60%] sm:max-w-none"
+        >
+          <div class="font-bold text-cyan-300 tracking-wide mb-0.5 sm:mb-1 flex items-center gap-1 sm:gap-1.5 truncate">
+            <Icon name="lucide:waves" class="h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0" />
+            <span class="truncate">{{ ui.hudTitle }}</span>
           </div>
-          <div v-if="dampedPeriod !== null" class="text-violet-300">
-            {{ ui.hudDampedPeriod }}: {{ dampedPeriod.toFixed(3) }} s
+          <div>
+            {{ ui.hudStatus }}
+            <span :class="statusColorClass" class="font-semibold">{{
+              simulationStatus
+            }}</span>
           </div>
-          <div class="text-emerald-300">
-            T<sub>meas</sub>:
-            {{ measuredPeriod !== null ? measuredPeriod.toFixed(3) + " s" : "—" }}
-          </div>
-          <div class="text-amber-200">
-            {{ ui.hudDampingRatio }}: {{ dampingRatio.toFixed(3) }}
+          <div>{{ ui.hudRegime }} <span class="text-amber-300 font-semibold">{{ dampingRegime }}</span></div>
+          <div>{{ ui.hudTime }} {{ currentData.time.toFixed(2) }} s</div>
+          <div>{{ ui.hudPosition }} {{ currentData.position.toFixed(3) }} m</div>
+          <div>{{ ui.hudVelocity }} {{ currentData.velocity.toFixed(3) }} m/s</div>
+          <div class="hidden sm:block pt-1 mt-1 border-t border-white/15 text-[11px] space-y-0.5">
+            <div class="text-sky-300">
+              T<sub>0</sub> = 2π√(m/k): {{ naturalPeriod.toFixed(3) }} s
+            </div>
+            <div v-if="dampedPeriod !== null" class="text-violet-300">
+              {{ ui.hudDampedPeriod }}: {{ dampedPeriod.toFixed(3) }} s
+            </div>
+            <div class="text-emerald-300">
+              T<sub>meas</sub>:
+              {{ measuredPeriod !== null ? measuredPeriod.toFixed(3) + " s" : "—" }}
+            </div>
+            <div class="text-amber-200">
+              {{ ui.hudDampingRatio }}: {{ dampingRatio.toFixed(3) }}
+            </div>
           </div>
         </div>
+
+        <!-- Top Right Quick View Toggles -->
+        <div class="flex items-center flex-wrap justify-end gap-1 sm:gap-2 pointer-events-auto max-w-[40%] sm:max-w-none">
+          <button
+            class="btn btn-xs sm:btn-sm rounded-full shadow backdrop-blur transition-all border"
+            :class="
+              showVectors
+                ? 'btn-primary border-primary'
+                : 'bg-base-100/80 border-base-300 hover:bg-base-200'
+            "
+            :title="ui.toggleVectorsTitle"
+            @click="toggleVectors"
+          >
+            <Icon name="lucide:move-up-right" class="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+            <span class="hidden sm:inline">{{ ui.toggleVectors }}</span>
+          </button>
+          <button
+            class="btn btn-xs sm:btn-sm rounded-full shadow backdrop-blur transition-all border"
+            :class="
+              showWaveTrail
+                ? 'btn-secondary border-secondary'
+                : 'bg-base-100/80 border-base-300 hover:bg-base-200'
+            "
+            :title="ui.toggleWaveTitle"
+            @click="toggleWaveTrail"
+          >
+            <Icon name="lucide:activity" class="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+            <span class="hidden sm:inline">{{ ui.toggleWave }}</span>
+          </button>
+          <button
+            class="btn btn-xs sm:btn-sm rounded-full shadow backdrop-blur transition-all border"
+            :class="
+              showMarkers
+                ? 'btn-accent border-accent'
+                : 'bg-base-100/80 border-base-300 hover:bg-base-200'
+            "
+            :title="ui.toggleMarkersTitle"
+            @click="toggleMarkers"
+          >
+            <Icon name="lucide:ruler" class="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+            <span class="hidden sm:inline">{{ ui.toggleMarkers }}</span>
+          </button>
+          <button
+            class="btn btn-circle btn-ghost btn-xs sm:btn-md text-primary-focus bg-base-100/80 backdrop-blur hover:bg-base-200 shadow transition-all"
+            :title="ui.helpCreditsTitle"
+            @click="showHelpModal = true"
+          >
+            <Icon name="lucide:help-circle" class="h-4 w-4 sm:h-6 sm:w-6" />
+          </button>
+        </div>
       </div>
 
-      <!-- Top Right Quick View Toggles -->
-      <div class="absolute top-4 right-4 z-10 flex items-center gap-2">
-        <button
-          class="btn btn-sm rounded-full shadow backdrop-blur transition-all pointer-events-auto border"
-          :class="
-            showVectors
-              ? 'btn-primary border-primary'
-              : 'bg-base-100/80 border-base-300 hover:bg-base-200'
-          "
-          :title="ui.toggleVectorsTitle"
-          @click="toggleVectors"
-        >
-          <Icon name="lucide:move-up-right" class="h-4 w-4" />
-          <span class="hidden sm:inline">{{ ui.toggleVectors }}</span>
-        </button>
-        <button
-          class="btn btn-sm rounded-full shadow backdrop-blur transition-all pointer-events-auto border"
-          :class="
-            showWaveTrail
-              ? 'btn-secondary border-secondary'
-              : 'bg-base-100/80 border-base-300 hover:bg-base-200'
-          "
-          :title="ui.toggleWaveTitle"
-          @click="toggleWaveTrail"
-        >
-          <Icon name="lucide:activity" class="h-4 w-4" />
-          <span class="hidden sm:inline">{{ ui.toggleWave }}</span>
-        </button>
-        <button
-          class="btn btn-sm rounded-full shadow backdrop-blur transition-all pointer-events-auto border"
-          :class="
-            showMarkers
-              ? 'btn-accent border-accent'
-              : 'bg-base-100/80 border-base-300 hover:bg-base-200'
-          "
-          :title="ui.toggleMarkersTitle"
-          @click="toggleMarkers"
-        >
-          <Icon name="lucide:ruler" class="h-4 w-4" />
-          <span class="hidden sm:inline">{{ ui.toggleMarkers }}</span>
-        </button>
-        <button
-          class="btn btn-circle btn-ghost btn-md text-primary-focus bg-base-100/80 backdrop-blur hover:bg-base-200 shadow transition-all pointer-events-auto"
-          :title="ui.helpCreditsTitle"
-          @click="showHelpModal = true"
-        >
-          <Icon name="lucide:help-circle" class="h-6 w-6" />
-        </button>
-      </div>
-
-      <!-- Vector Legend (Bottom Right) -->
+      <!-- Bottom Overlay Bar -->
       <div
-        v-if="showVectors"
-        class="absolute bottom-4 right-4 z-10 pointer-events-none rounded-xl bg-slate-900/75 text-white backdrop-blur-sm px-3 py-2 text-[11px] font-mono shadow border border-white/10 flex flex-wrap gap-x-3 gap-y-1"
+        class="absolute inset-x-2.5 bottom-2.5 sm:inset-x-4 sm:bottom-4 z-10 pointer-events-none flex flex-col sm:flex-row sm:items-end sm:justify-between gap-1.5 sm:gap-2"
       >
-        <span class="flex items-center gap-1.5">
-          <span class="inline-block w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
-          {{ ui.legendVel }}
-        </span>
-        <span class="flex items-center gap-1.5">
-          <span class="inline-block w-2.5 h-2.5 rounded-full bg-amber-400"></span>
-          F<sub>s</sub> {{ ui.legendSpring }}
-        </span>
-        <span class="flex items-center gap-1.5">
-          <span class="inline-block w-2.5 h-2.5 rounded-full bg-violet-400"></span>
-          F<sub>d</sub> {{ ui.legendDamping }}
-        </span>
-        <span class="flex items-center gap-1.5">
-          <span class="inline-block w-2.5 h-2.5 rounded-full bg-rose-500"></span>
-          {{ ui.legendAccel }}
-        </span>
+        <!-- Non-blocking Asset Fallback Notice -->
+        <div
+          v-if="assetLoadError"
+          class="alert alert-warning py-1.5 px-2.5 sm:py-2 sm:px-3 text-[11px] sm:text-xs max-w-sm shadow pointer-events-auto"
+        >
+          <Icon name="lucide:alert-triangle" class="h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0" />
+          <span>{{ ui.assetFallback }}</span>
+        </div>
+
+        <!-- Vector Legend (Bottom Right) -->
+        <div
+          v-if="showVectors"
+          class="self-start sm:self-end sm:ml-auto rounded-xl bg-slate-900/75 text-white backdrop-blur-sm px-2.5 py-1 sm:px-3 sm:py-2 text-[10px] sm:text-[11px] font-mono shadow border border-white/10 flex flex-wrap gap-x-2.5 sm:gap-x-3 gap-y-0.5 sm:gap-y-1"
+        >
+          <span class="flex items-center gap-1 sm:gap-1.5">
+            <span class="inline-block w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full bg-emerald-400"></span>
+            {{ ui.legendVel }}
+          </span>
+          <span class="flex items-center gap-1 sm:gap-1.5">
+            <span class="inline-block w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full bg-amber-400"></span>
+            F<sub>s</sub> {{ ui.legendSpring }}
+          </span>
+          <span class="flex items-center gap-1 sm:gap-1.5">
+            <span class="inline-block w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full bg-violet-400"></span>
+            F<sub>d</sub> {{ ui.legendDamping }}
+          </span>
+          <span class="flex items-center gap-1 sm:gap-1.5">
+            <span class="inline-block w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full bg-rose-500"></span>
+            {{ ui.legendAccel }}
+          </span>
+        </div>
       </div>
 
       <!-- Physics Help Modal -->
       <dialog class="modal" :class="{ 'modal-open': showHelpModal }">
         <div
-          class="modal-box max-w-2xl bg-base-100 border border-base-300 text-base-content"
+          class="modal-box w-[94vw] max-w-2xl p-4 sm:p-6 bg-base-100 border border-base-300 text-base-content"
         >
-          <h3 class="font-bold text-2xl mb-4 flex items-center gap-2">
-            <Icon name="lucide:graduation-cap" class="text-primary h-7 w-7" />
+          <h3 class="font-bold text-xl sm:text-2xl mb-4 flex items-center gap-2">
+            <Icon name="lucide:graduation-cap" class="text-primary h-6 w-6 sm:h-7 sm:w-7 shrink-0" />
             {{ ui.modalTitle }}
           </h3>
 
           <div
-            class="space-y-4 text-sm leading-relaxed overflow-y-auto max-h-[70vh] pr-2"
+            class="space-y-4 text-sm leading-relaxed overflow-y-auto max-h-[68dvh] pr-2"
           >
             <template v-if="isZh">
               <section>
@@ -162,7 +172,7 @@
                   <MathLatex formula="k" /> 的彈簧，並受線性黏滯阻尼
                   <MathLatex formula="c" /> 作用時，遵守：
                 </p>
-                <div class="bg-base-200 p-3 rounded-lg text-center my-2 space-y-2">
+                <div class="bg-base-200 p-3 rounded-lg text-center my-2 space-y-2 overflow-x-auto">
                   <MathLatex
                     formula="F_{\text{net}} = F_s + F_d = -k x - c v"
                     :inline="false"
@@ -182,7 +192,7 @@
                 <h4 class="font-bold text-lg text-secondary">
                   2. 自然頻率、週期與阻尼比
                 </h4>
-                <div class="bg-base-200 p-3 rounded-lg text-center my-2 space-y-2">
+                <div class="bg-base-200 p-3 rounded-lg text-center my-2 space-y-2 overflow-x-auto">
                   <MathLatex
                     formula="\omega_0 = \sqrt{\frac{k}{m}}, \quad T_0 = 2\pi\sqrt{\frac{m}{k}}"
                     :inline="false"
@@ -204,7 +214,7 @@
                 <h4 class="font-bold text-lg text-secondary">
                   3. 力學能轉換
                 </h4>
-                <div class="bg-base-200 p-3 rounded-lg text-center my-2">
+                <div class="bg-base-200 p-3 rounded-lg text-center my-2 overflow-x-auto">
                   <MathLatex
                     formula="E = K + U = \frac{1}{2}mv^2 + \frac{1}{2}kx^2"
                     :inline="false"
@@ -246,7 +256,7 @@
                   of stiffness <MathLatex formula="k" /> with linear viscous
                   damping <MathLatex formula="c" /> obeys:
                 </p>
-                <div class="bg-base-200 p-3 rounded-lg text-center my-2 space-y-2">
+                <div class="bg-base-200 p-3 rounded-lg text-center my-2 space-y-2 overflow-x-auto">
                   <MathLatex
                     formula="F_{\text{net}} = F_s + F_d = -k x - c v"
                     :inline="false"
@@ -268,7 +278,7 @@
                 <h4 class="font-bold text-lg text-secondary">
                   2. Natural Frequency, Period &amp; Damping Ratio
                 </h4>
-                <div class="bg-base-200 p-3 rounded-lg text-center my-2 space-y-2">
+                <div class="bg-base-200 p-3 rounded-lg text-center my-2 space-y-2 overflow-x-auto">
                   <MathLatex
                     formula="\omega_0 = \sqrt{\frac{k}{m}}, \quad T_0 = 2\pi\sqrt{\frac{m}{k}}"
                     :inline="false"
@@ -290,7 +300,7 @@
                 <h4 class="font-bold text-lg text-secondary">
                   3. Mechanical Energy Exchange
                 </h4>
-                <div class="bg-base-200 p-3 rounded-lg text-center my-2">
+                <div class="bg-base-200 p-3 rounded-lg text-center my-2 overflow-x-auto">
                   <MathLatex
                     formula="E = K + U = \frac{1}{2}mv^2 + \frac{1}{2}kx^2"
                     :inline="false"
@@ -395,26 +405,26 @@
       </dialog>
     </div>
 
-    <!-- Draggable Vertical Divider (col-resize) -->
+    <!-- Draggable Vertical Divider (Desktop only) -->
     <div
-      class="w-2 h-full bg-base-300 hover:bg-primary cursor-col-resize flex items-center justify-center select-none transition-colors shadow-md shrink-0 z-20"
+      class="hidden lg:flex w-2 h-full bg-base-300 hover:bg-primary cursor-col-resize items-center justify-center select-none transition-colors shadow-md shrink-0 z-20"
       :title="ui.resizeSidebar"
       @mousedown="startResize"
     >
       <div class="h-8 w-1 bg-base-content/25 rounded"></div>
     </div>
 
-    <!-- Right: Always-Visible Resizable Sidebar -->
+    <!-- Right (Desktop) / Bottom (Mobile): Sidebar / Tabbed Controls -->
     <div
-      class="flex flex-col h-full bg-base-100 border-l border-base-300 shadow-2xl shrink-0 z-10"
-      :style="{ width: sidebarWidth + 'px' }"
+      class="flex flex-col w-full lg:h-full lg:w-[var(--sidebar-w)] lg:min-w-[260px] bg-base-100 lg:border-l border-t lg:border-t-0 border-base-300 shadow-2xl shrink-0 z-10"
+      :style="{ '--sidebar-w': sidebarWidth + 'px' }"
     >
       <!-- Sidebar Header -->
       <div
-        class="p-4 border-b border-base-300 font-bold text-lg bg-base-200 flex justify-between items-center gap-2"
+        class="px-4 py-2.5 lg:py-4 border-b border-base-300 font-bold text-base sm:text-lg bg-base-200 flex justify-between items-center gap-2"
       >
         <span class="flex items-center gap-2 truncate">
-          <Icon name="lucide:sliders-horizontal" class="h-5 w-5 text-primary shrink-0" />
+          <Icon name="lucide:sliders-horizontal" class="h-4 w-4 sm:h-5 sm:w-5 text-primary shrink-0" />
           <span class="truncate">{{ ui.sidebarTitle }}</span>
         </span>
         <div class="flex items-center gap-1 shrink-0">
@@ -442,40 +452,94 @@
         </div>
       </div>
 
-      <!-- Three Collapsible DaisyUI Panels (Strict Order: Control -> Chart -> Live Data) -->
-      <div class="flex-grow overflow-y-auto p-2 space-y-2 custom-scrollbar">
+      <!-- Mobile Tab Bar (< lg) -->
+      <div
+        role="tablist"
+        class="grid grid-cols-3 lg:hidden bg-base-100 border-b border-base-300 px-2 pt-2 gap-1"
+      >
+        <button
+          role="tab"
+          type="button"
+          class="flex items-center justify-center gap-1.5 py-2 text-xs rounded-t-lg transition-colors"
+          :class="
+            activeMobileTab === 'control'
+              ? 'bg-base-200 text-primary font-bold border border-b-0 border-base-300'
+              : 'text-base-content/70 hover:text-base-content hover:bg-base-200/50'
+          "
+          :aria-selected="activeMobileTab === 'control'"
+          @click="activeMobileTab = 'control'"
+        >
+          <Icon name="lucide:sliders-horizontal" class="h-3.5 w-3.5" />
+          <span>{{ ui.tabControl }}</span>
+        </button>
+        <button
+          role="tab"
+          type="button"
+          class="flex items-center justify-center gap-1.5 py-2 text-xs rounded-t-lg transition-colors"
+          :class="
+            activeMobileTab === 'chart'
+              ? 'bg-base-200 text-secondary font-bold border border-b-0 border-base-300'
+              : 'text-base-content/70 hover:text-base-content hover:bg-base-200/50'
+          "
+          :aria-selected="activeMobileTab === 'chart'"
+          @click="activeMobileTab = 'chart'"
+        >
+          <Icon name="lucide:line-chart" class="h-3.5 w-3.5" />
+          <span>{{ ui.tabChart }}</span>
+        </button>
+        <button
+          role="tab"
+          type="button"
+          class="flex items-center justify-center gap-1.5 py-2 text-xs rounded-t-lg transition-colors"
+          :class="
+            activeMobileTab === 'data'
+              ? 'bg-base-200 text-accent font-bold border border-b-0 border-base-300'
+              : 'text-base-content/70 hover:text-base-content hover:bg-base-200/50'
+          "
+          :aria-selected="activeMobileTab === 'data'"
+          @click="activeMobileTab = 'data'"
+        >
+          <Icon name="lucide:activity" class="h-3.5 w-3.5" />
+          <span>{{ ui.tabData }}</span>
+        </button>
+      </div>
+
+      <!-- Three Collapsible DaisyUI Panels (Desktop: all visible; Mobile: Tab-switched) -->
+      <div class="flex-grow lg:overflow-y-auto p-2 sm:p-3 lg:p-2 space-y-2 custom-scrollbar">
         <!-- PANEL 1: Control Panel -->
         <div
-          class="collapse collapse-arrow bg-base-100 border border-base-300 rounded-box"
+          class="collapse collapse-open lg:collapse-arrow bg-base-100 border border-base-300 rounded-box"
+          :class="activeMobileTab === 'control' ? 'block' : 'hidden lg:block'"
         >
-          <input type="checkbox" checked />
-          <div class="collapse-title text-sm font-bold uppercase tracking-wider">
+          <input type="checkbox" checked class="hidden lg:block" />
+          <div class="collapse-title hidden lg:flex text-sm font-bold uppercase tracking-wider items-center gap-2">
+            <Icon name="lucide:sliders-horizontal" class="h-4 w-4 text-primary" />
             {{ ui.controlPanel }}
           </div>
-          <div class="collapse-content">
+          <div class="collapse-content pt-3 lg:pt-0">
             <div class="flex flex-col gap-3 pt-1">
               <!-- Quick Physics Regime Presets -->
               <div class="flex flex-wrap gap-1">
                 <button
-                  class="btn btn-xs btn-outline flex-1 min-w-[68px]"
+                  class="btn btn-xs h-7 lg:h-6 min-h-0 btn-outline flex-1 min-w-[68px]"
                   @click="applyPreset('ideal')"
                 >
                   {{ ui.presetIdeal }}
                 </button>
                 <button
-                  class="btn btn-xs btn-outline flex-1 min-w-[78px]"
+                  class="btn btn-xs h-7 lg:h-6 min-h-0 btn-outline flex-1 min-w-[78px]"
                   @click="applyPreset('underdamped')"
                 >
                   {{ ui.presetUnderdamped }}
                 </button>
                 <button
-                  class="btn btn-xs btn-outline flex-1 min-w-[68px]"
+                  class="btn btn-xs h-7 lg:h-6 min-h-0 btn-outline flex-1 min-w-[68px]"
                   @click="applyPreset('critical')"
                 >
                   {{ ui.presetCritical }}
                 </button>
                 <button
-                  class="btn btn-xs btn-outline flex-1 min-w-[78px]"
+                  class="btn btn-xs h-7 lg:h-6 min-h-0 btn-outline flex-1 min-w-[78px]"
                   @click="applyPreset('overdamped')"
                 >
                   {{ ui.presetOverdamped }}
@@ -496,7 +560,7 @@
                   min="0.2"
                   max="15.0"
                   step="0.2"
-                  class="range range-xs range-primary"
+                  class="range range-sm lg:range-xs range-primary"
                   @input="onMassOrSpringChange"
                 />
               </div>
@@ -515,7 +579,7 @@
                   min="1.0"
                   max="40.0"
                   step="0.5"
-                  class="range range-xs range-secondary"
+                  class="range range-sm lg:range-xs range-secondary"
                   @input="onMassOrSpringChange"
                 />
               </div>
@@ -534,7 +598,7 @@
                   min="0.0"
                   max="20.0"
                   step="0.1"
-                  class="range range-xs"
+                  class="range range-sm lg:range-xs"
                   @input="onDampingChange"
                 />
               </div>
@@ -553,7 +617,7 @@
                   min="-4.0"
                   max="4.0"
                   step="0.1"
-                  class="range range-xs range-accent"
+                  class="range range-sm lg:range-xs range-accent"
                   @input="onInitialConditionChange"
                 />
               </div>
@@ -572,7 +636,7 @@
                   min="-8.0"
                   max="8.0"
                   step="0.2"
-                  class="range range-xs range-info"
+                  class="range range-sm lg:range-xs range-info"
                   @input="onInitialConditionChange"
                 />
               </div>
@@ -615,13 +679,15 @@
 
         <!-- PANEL 2: Chart Panel (Analysis Charts — Live Real-Time) -->
         <div
-          class="collapse collapse-arrow bg-base-100 border border-base-300 rounded-box"
+          class="collapse collapse-open lg:collapse-arrow bg-base-100 border border-base-300 rounded-box"
+          :class="activeMobileTab === 'chart' ? 'block' : 'hidden lg:block'"
         >
-          <input type="checkbox" checked />
-          <div class="collapse-title text-sm font-bold uppercase tracking-wider">
+          <input type="checkbox" checked class="hidden lg:block" />
+          <div class="collapse-title hidden lg:flex text-sm font-bold uppercase tracking-wider items-center gap-2">
+            <Icon name="lucide:line-chart" class="h-4 w-4 text-secondary" />
             {{ ui.analysisCharts }}
           </div>
-          <div class="collapse-content">
+          <div class="collapse-content pt-3 lg:pt-0">
             <div class="flex flex-col gap-2.5 pt-1">
               <div class="form-control w-full">
                 <label class="label py-0.5">
@@ -629,7 +695,7 @@
                 </label>
                 <select
                   v-model="activeChart"
-                  class="select select-bordered select-sm w-full"
+                  class="select select-bordered select-sm lg:select-xs w-full"
                 >
                   <option value="x">{{ ui.chartOptX }}</option>
                   <option value="v">{{ ui.chartOptV }}</option>
@@ -641,13 +707,13 @@
               </div>
 
               <div
-                class="h-52 w-full bg-white rounded-lg border border-base-300 p-1.5 relative"
+                class="h-60 sm:h-64 lg:h-52 w-full bg-white rounded-lg border border-base-300 p-1.5 relative"
               >
                 <canvas ref="chartCanvasRef"></canvas>
               </div>
 
               <button
-                class="btn btn-xs btn-secondary w-full"
+                class="btn btn-sm lg:btn-xs btn-secondary w-full"
                 :disabled="dataLog.length === 0"
                 @click="exportChartCSV"
               >
@@ -660,13 +726,15 @@
 
         <!-- PANEL 3: Live Data Panel -->
         <div
-          class="collapse collapse-arrow bg-base-100 border border-base-300 rounded-box"
+          class="collapse collapse-open lg:collapse-arrow bg-base-100 border border-base-300 rounded-box"
+          :class="activeMobileTab === 'data' ? 'block' : 'hidden lg:block'"
         >
-          <input type="checkbox" checked />
-          <div class="collapse-title text-sm font-bold uppercase tracking-wider">
+          <input type="checkbox" checked class="hidden lg:block" />
+          <div class="collapse-title hidden lg:flex text-sm font-bold uppercase tracking-wider items-center gap-2">
+            <Icon name="lucide:activity" class="h-4 w-4 text-accent" />
             {{ ui.liveData }}
           </div>
-          <div class="collapse-content">
+          <div class="collapse-content pt-3 lg:pt-0">
             <div class="space-y-2.5 pt-1">
               <!-- Key Time-Varying State Table -->
               <div class="overflow-x-auto">
@@ -766,7 +834,7 @@
               </div>
 
               <button
-                class="btn btn-xs btn-outline btn-primary w-full"
+                class="btn btn-sm lg:btn-xs btn-outline btn-primary w-full"
                 :disabled="dataLog.length === 0"
                 @click="exportLogsToCSV"
               >
@@ -802,6 +870,7 @@ import {
   reactive,
   computed,
   watch,
+  nextTick,
   onMounted,
   onBeforeUnmount,
 } from "vue";
@@ -852,6 +921,9 @@ const ui = computed(() =>
         resetCamera: "重設 3D 相機",
         physicsExplanation: "物理概念說明",
         controlPanel: "控制面板",
+        tabControl: "控制",
+        tabChart: "圖表",
+        tabData: "數據",
         presetIdeal: "理想",
         presetUnderdamped: "欠阻尼",
         presetCritical: "臨界",
@@ -943,6 +1015,9 @@ const ui = computed(() =>
         resetCamera: "Reset 3D Camera",
         physicsExplanation: "Physics Explanation",
         controlPanel: "Control Panel",
+        tabControl: "Controls",
+        tabChart: "Charts",
+        tabData: "Data",
         presetIdeal: "Ideal",
         presetUnderdamped: "Underdamp",
         presetCritical: "Critical",
@@ -1017,9 +1092,11 @@ const WAVE_MAX_SAMPLES = 220;
 const WAVE_Z_SPAN = 4.2; // meters back into the lab behind the track
 const WAVE_START_Z = -0.58;
 
+const DESKTOP_BREAKPOINT = 1024;
+type MobilePanelTab = "control" | "chart" | "data";
 const MIN_SIDEBAR_WIDTH = 260;
 const MAX_SIDEBAR_WIDTH = 600;
-const MIN_CANVAS_WIDTH = 300;
+const MIN_CANVAS_WIDTH = 320;
 
 const PLINTH_HEIGHT = 1.0;
 const BEAM_HEIGHT = 0.24;
@@ -1077,6 +1154,7 @@ const isLoadingAssets = ref(true);
 const assetLoadError = ref(false);
 
 const sidebarWidth = ref(340);
+const activeMobileTab = ref<MobilePanelTab>("control");
 let isResizing = false;
 
 const measuredPeriod = ref<number | null>(null);
@@ -1260,6 +1338,14 @@ onBeforeUnmount(() => {
   renderer?.dispose();
   chartInstance?.destroy();
   chartInstance = null;
+});
+
+watch(activeMobileTab, async (tab) => {
+  if (tab === "chart") {
+    await nextTick();
+    if (chartInstance) chartInstance.resize();
+    updateChart();
+  }
 });
 
 watch(locale, () => {
@@ -2009,7 +2095,12 @@ function initOrbitControls() {
 }
 
 function resetCameraView() {
-  camera.position.set(1.8, 4.6, 11.4);
+  if (!camera || !controls) return;
+  const aspect = camera.aspect || 1;
+  const aspectScale =
+    aspect < 1.2 ? Math.min(2.2, 1.2 / Math.max(0.45, aspect)) : 1;
+  const finalZ = Math.min(controls.maxDistance * 0.9, 11.4 * aspectScale);
+  camera.position.set(1.8, 4.6, finalZ);
   controls.target.set(0, 1.55, -0.6);
   controls.update();
 }
@@ -2709,18 +2800,22 @@ function clampSidebarWidth(target: number): number {
 }
 
 function onWindowResize() {
+  if (window.innerWidth >= DESKTOP_BREAKPOINT) {
+    sidebarWidth.value = clampSidebarWidth(sidebarWidth.value);
+  }
   if (!canvasContainer.value || !renderer || !camera) return;
-  sidebarWidth.value = clampSidebarWidth(sidebarWidth.value);
-  const w = canvasContainer.value.clientWidth;
-  const h = canvasContainer.value.clientHeight;
-  if (w <= 0 || h <= 0) return;
+  const w = Math.max(1, canvasContainer.value.clientWidth);
+  const h = Math.max(1, canvasContainer.value.clientHeight);
   camera.aspect = w / h;
   camera.updateProjectionMatrix();
   renderer.setSize(w, h);
-  chartInstance?.resize();
+  if (chartInstance && activeMobileTab.value === "chart") {
+    chartInstance.resize();
+  }
 }
 
 function startResize() {
+  if (!import.meta.client || window.innerWidth < DESKTOP_BREAKPOINT) return;
   isResizing = true;
   document.body.style.cursor = "col-resize";
   document.body.style.userSelect = "none";
@@ -2730,17 +2825,13 @@ function startResize() {
 
 function onResizerMove(e: MouseEvent) {
   if (!isResizing) return;
+  if (window.innerWidth < DESKTOP_BREAKPOINT) {
+    stopResize();
+    return;
+  }
   const requested = window.innerWidth - e.clientX;
   sidebarWidth.value = clampSidebarWidth(requested);
-  if (canvasContainer.value && renderer && camera) {
-    const w = canvasContainer.value.clientWidth;
-    const h = canvasContainer.value.clientHeight;
-    if (w > 0 && h > 0) {
-      camera.aspect = w / h;
-      camera.updateProjectionMatrix();
-      renderer.setSize(w, h);
-    }
-  }
+  onWindowResize();
 }
 
 function stopResize() {

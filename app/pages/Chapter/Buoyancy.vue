@@ -1,11 +1,11 @@
 <template>
   <div
-    class="flex h-screen w-full overflow-hidden bg-base-200 font-sans text-base-content"
+    class="flex flex-col lg:flex-row min-h-[calc(100dvh-4rem)] lg:h-[calc(100dvh-4rem)] w-full lg:overflow-hidden bg-base-200 font-sans text-base-content"
   >
-    <!-- Left: 3D Simulation Canvas -->
+    <!-- Left (Desktop) / Top (Mobile): 3D Simulation Canvas -->
     <div
       ref="canvasContainer"
-      class="relative flex-grow h-full min-w-[300px] overflow-hidden bg-sky-200"
+      class="relative w-full h-[46dvh] min-h-[280px] max-h-[440px] lg:h-full lg:max-h-none lg:flex-1 lg:min-w-[320px] overflow-hidden shrink-0 lg:shrink bg-sky-200"
     >
       <canvas
         ref="canvasRef"
@@ -25,125 +25,135 @@
         </div>
       </div>
 
-      <!-- Asset Fallback Banner -->
+      <!-- Top Overlay Bar (HUD + Quick Actions) -->
       <div
-        v-if="assetLoadError"
-        class="absolute bottom-4 left-4 z-10 alert alert-warning py-2 px-3 text-xs max-w-sm shadow"
+        class="absolute inset-x-2.5 top-2.5 sm:inset-x-4 sm:top-4 z-10 pointer-events-none flex items-start justify-between gap-2"
       >
-        <Icon name="lucide:alert-triangle" class="h-4 w-4 shrink-0" />
-        <span>{{ ui.assetFallback }}</span>
-      </div>
-
-      <!-- Overlay HUD (Top Left) -->
-      <div
-        class="absolute top-4 left-4 z-10 pointer-events-none rounded-xl bg-slate-900/78 text-white backdrop-blur-sm px-4 py-3 font-mono text-xs sm:text-sm shadow-lg border border-white/10 space-y-0.5 min-w-[230px]"
-      >
+        <!-- Overlay HUD -->
         <div
-          class="font-bold text-sky-300 tracking-wide mb-1 flex items-center gap-1.5"
+          class="rounded-xl bg-slate-900/78 text-white backdrop-blur-sm px-2.5 py-2 sm:px-4 sm:py-3 font-mono text-[10px] sm:text-xs md:text-sm shadow-lg border border-white/10 space-y-0.5 max-w-[62%] sm:max-w-none sm:min-w-[230px]"
         >
-          <Icon name="lucide:droplets" class="h-4 w-4" />
-          {{ ui.hudTitle }}
-        </div>
-        <div>
-          {{ ui.statusLabel }}:
-          <span :class="statusColorClass" class="font-semibold">{{
-            simulationStatus
-          }}</span>
-        </div>
-        <div>{{ ui.hudTime }}: {{ liveData.t }} s</div>
-        <div>{{ ui.hudCenterY }}: {{ liveData.y }} m</div>
-        <div>{{ ui.hudSubmerged }}: {{ liveData.submergedPct }}%</div>
-        <div class="pt-1 mt-1 border-t border-white/15 text-[11px] space-y-0.5">
-          <div class="text-sky-200">
-            {{ ui.hudRatio }} ρ<sub>b</sub>/ρ<sub>f</sub>:
-            {{ (params.blockDensity / params.fluidDensity).toFixed(2) }}
-          </div>
           <div
-            :class="
-              buoyancyRegime === 'float'
-                ? 'text-emerald-300'
-                : buoyancyRegime === 'neutral'
-                  ? 'text-amber-300'
-                  : 'text-rose-300'
-            "
+            class="font-bold text-sky-300 tracking-wide mb-0.5 sm:mb-1 flex items-center gap-1.5"
           >
-            {{ regimeSummaryText }}
+            <Icon name="lucide:droplets" class="h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0" />
+            <span class="truncate">{{ ui.hudTitle }}</span>
           </div>
+          <div>
+            {{ ui.statusLabel }}:
+            <span :class="statusColorClass" class="font-semibold">{{
+              simulationStatus
+            }}</span>
+          </div>
+          <div>{{ ui.hudTime }}: {{ liveData.t }} s</div>
+          <div>{{ ui.hudCenterY }}: {{ liveData.y }} m</div>
+          <div>{{ ui.hudSubmerged }}: {{ liveData.submergedPct }}%</div>
+          <div class="hidden sm:block pt-1 mt-1 border-t border-white/15 text-[11px] space-y-0.5">
+            <div class="text-sky-200">
+              {{ ui.hudRatio }} ρ<sub>b</sub>/ρ<sub>f</sub>:
+              {{ (params.blockDensity / params.fluidDensity).toFixed(2) }}
+            </div>
+            <div
+              :class="
+                buoyancyRegime === 'float'
+                  ? 'text-emerald-300'
+                  : buoyancyRegime === 'neutral'
+                    ? 'text-amber-300'
+                    : 'text-rose-300'
+              "
+            >
+              {{ regimeSummaryText }}
+            </div>
+          </div>
+        </div>
+
+        <!-- Top Right Action Buttons -->
+        <div class="pointer-events-auto flex flex-wrap justify-end items-center gap-1 sm:gap-2">
+          <button
+            class="btn btn-xs sm:btn-sm rounded-full shadow backdrop-blur transition-all border"
+            :class="
+              showVectors
+                ? 'btn-primary border-primary'
+                : 'bg-base-100/80 border-base-300 hover:bg-base-200'
+            "
+            :title="ui.toggleForcesTitle"
+            @click="showVectors = !showVectors"
+          >
+            <Icon name="lucide:move-up-right" class="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+            <span class="hidden sm:inline">{{ ui.forces }}</span>
+          </button>
+          <button
+            class="btn btn-xs sm:btn-sm rounded-full shadow backdrop-blur transition-all border"
+            :class="
+              showEqMarker
+                ? 'btn-secondary border-secondary'
+                : 'bg-base-100/80 border-base-300 hover:bg-base-200'
+            "
+            :title="ui.toggleTargetTitle"
+            @click="toggleEqMarker"
+          >
+            <Icon name="lucide:target" class="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+            <span class="hidden sm:inline">{{ ui.target }}</span>
+          </button>
+          <button
+            class="btn btn-circle btn-ghost btn-xs sm:btn-md text-primary-focus bg-base-100/80 backdrop-blur hover:bg-base-200 shadow transition-all"
+            :title="ui.helpTitle"
+            @click="showHelpModal = true"
+          >
+            <Icon name="lucide:help-circle" class="h-4 w-4 sm:h-6 sm:w-6" />
+          </button>
         </div>
       </div>
 
-      <!-- Top Right Action Buttons -->
-      <div class="absolute top-4 right-4 z-10 flex items-center gap-2">
-        <button
-          class="btn btn-sm rounded-full shadow backdrop-blur transition-all pointer-events-auto border"
-          :class="
-            showVectors
-              ? 'btn-primary border-primary'
-              : 'bg-base-100/80 border-base-300 hover:bg-base-200'
-          "
-          :title="ui.toggleForcesTitle"
-          @click="showVectors = !showVectors"
-        >
-          <Icon name="lucide:move-up-right" class="h-4 w-4" />
-          <span class="hidden sm:inline">{{ ui.forces }}</span>
-        </button>
-        <button
-          class="btn btn-sm rounded-full shadow backdrop-blur transition-all pointer-events-auto border"
-          :class="
-            showEqMarker
-              ? 'btn-secondary border-secondary'
-              : 'bg-base-100/80 border-base-300 hover:bg-base-200'
-          "
-          :title="ui.toggleTargetTitle"
-          @click="toggleEqMarker"
-        >
-          <Icon name="lucide:target" class="h-4 w-4" />
-          <span class="hidden sm:inline">{{ ui.target }}</span>
-        </button>
-        <button
-          class="btn btn-circle btn-ghost btn-md text-primary-focus bg-base-100/80 backdrop-blur hover:bg-base-200 shadow transition-all pointer-events-auto"
-          :title="ui.helpTitle"
-          @click="showHelpModal = true"
-        >
-          <Icon name="lucide:help-circle" class="h-6 w-6" />
-        </button>
-      </div>
-
-      <!-- Vector Legend (Bottom Right) -->
+      <!-- Bottom Overlay Bar (Asset Notice + Vector Legend) -->
       <div
-        v-if="showVectors"
-        class="absolute bottom-4 right-4 z-10 pointer-events-none rounded-xl bg-slate-900/75 text-white backdrop-blur-sm px-3 py-2 text-[11px] font-mono shadow border border-white/10 flex flex-wrap gap-x-3 gap-y-1"
+        class="absolute inset-x-2.5 bottom-2.5 sm:inset-x-4 sm:bottom-4 z-10 pointer-events-none flex flex-col sm:flex-row sm:items-end sm:justify-between gap-1.5 sm:gap-2"
       >
-        <span class="flex items-center gap-1.5">
-          <span class="inline-block w-2.5 h-2.5 rounded-full bg-rose-500"></span>
-          F<sub>g</sub> ({{ ui.legendWeight }})
-        </span>
-        <span class="flex items-center gap-1.5">
-          <span class="inline-block w-2.5 h-2.5 rounded-full bg-sky-400"></span>
-          F<sub>b</sub> ({{ ui.legendBuoyancy }})
-        </span>
-        <span class="flex items-center gap-1.5">
-          <span class="inline-block w-2.5 h-2.5 rounded-full bg-amber-400"></span>
-          F<sub>d</sub> ({{ ui.legendDrag }})
-        </span>
-        <span class="flex items-center gap-1.5">
-          <span class="inline-block w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
-          N ({{ ui.legendNormal }})
-        </span>
+        <!-- Asset Fallback Banner -->
+        <div
+          v-if="assetLoadError"
+          class="pointer-events-auto alert alert-warning py-1.5 px-2.5 sm:py-2 sm:px-3 text-[10px] sm:text-xs max-w-sm shadow"
+        >
+          <Icon name="lucide:alert-triangle" class="h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0" />
+          <span>{{ ui.assetFallback }}</span>
+        </div>
+
+        <!-- Vector Legend -->
+        <div
+          v-if="showVectors"
+          class="self-start sm:self-end sm:ml-auto rounded-xl bg-slate-900/75 text-white backdrop-blur-sm px-2.5 py-1.5 sm:px-3 sm:py-2 text-[10px] sm:text-[11px] font-mono shadow border border-white/10 flex flex-wrap gap-x-2.5 gap-y-0.5 sm:gap-x-3 sm:gap-y-1"
+        >
+          <span class="flex items-center gap-1 sm:gap-1.5">
+            <span class="inline-block w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full bg-rose-500"></span>
+            F<sub>g</sub> ({{ ui.legendWeight }})
+          </span>
+          <span class="flex items-center gap-1 sm:gap-1.5">
+            <span class="inline-block w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full bg-sky-400"></span>
+            F<sub>b</sub> ({{ ui.legendBuoyancy }})
+          </span>
+          <span class="flex items-center gap-1 sm:gap-1.5">
+            <span class="inline-block w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full bg-amber-400"></span>
+            F<sub>d</sub> ({{ ui.legendDrag }})
+          </span>
+          <span class="flex items-center gap-1 sm:gap-1.5">
+            <span class="inline-block w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full bg-emerald-400"></span>
+            N ({{ ui.legendNormal }})
+          </span>
+        </div>
       </div>
 
       <!-- Physics Help Modal -->
       <dialog class="modal" :class="{ 'modal-open': showHelpModal }">
         <div
-          class="modal-box max-w-2xl bg-base-100 border border-base-300 text-base-content"
+          class="modal-box w-[94vw] max-w-2xl p-4 sm:p-6 bg-base-100 border border-base-300 text-base-content"
         >
-          <h3 class="font-bold text-2xl mb-4 flex items-center gap-2">
-            <Icon name="lucide:graduation-cap" class="text-primary h-7 w-7" />
+          <h3 class="font-bold text-xl sm:text-2xl mb-4 flex items-center gap-2">
+            <Icon name="lucide:graduation-cap" class="text-primary h-6 w-6 sm:h-7 sm:w-7 shrink-0" />
             {{ ui.modalTitle }}
           </h3>
 
           <div
-            class="space-y-4 text-sm leading-relaxed overflow-y-auto max-h-[70vh] pr-2"
+            class="space-y-4 text-sm leading-relaxed overflow-y-auto max-h-[68dvh] pr-2"
           >
             <template v-if="!isZh">
               <section>
@@ -155,7 +165,7 @@
                   an upward buoyant force equal to the weight of the fluid it
                   displaces:
                 </p>
-                <div class="bg-base-200 p-3 rounded-lg text-center my-2">
+                <div class="bg-base-200 p-3 rounded-lg text-center my-2 overflow-x-auto">
                   <MathLatex
                     formula="F_b = \rho_f \, g \, V_{\text{sub}}"
                     :inline="false"
@@ -187,7 +197,7 @@
                   frame and solid tank-floor collision at
                   <MathLatex formula="y_{\text{floor}} = -3.2\text{ m}" />:
                 </p>
-                <div class="bg-base-200 p-3 rounded-lg text-center my-2">
+                <div class="bg-base-200 p-3 rounded-lg text-center my-2 overflow-x-auto">
                   <MathLatex
                     formula="m \, a_y = F_b - F_g + F_d + N"
                     :inline="false"
@@ -417,7 +427,7 @@
                 <p>
                   任何完全或部分浸入流體中的物體，都會受到一個向上的浮力，其大小等於該物體所排開的流體重量：
                 </p>
-                <div class="bg-base-200 p-3 rounded-lg text-center my-2">
+                <div class="bg-base-200 p-3 rounded-lg text-center my-2 overflow-x-auto">
                   <MathLatex
                     formula="F_b = \rho_f \, g \, V_{\text{sub}}"
                     :inline="false"
@@ -444,7 +454,7 @@
                   垂直方向的動力學在同步的 <code>cannon-es</code> 剛體物理世界中以每幀 4 個子步模擬，
                   並在槽底 <MathLatex formula="y_{\text{floor}} = -3.2\text{ m}" /> 處理碰撞：
                 </p>
-                <div class="bg-base-200 p-3 rounded-lg text-center my-2">
+                <div class="bg-base-200 p-3 rounded-lg text-center my-2 overflow-x-auto">
                   <MathLatex
                     formula="m \, a_y = F_b - F_g + F_d + N"
                     :inline="false"
@@ -673,29 +683,29 @@
       </dialog>
     </div>
 
-    <!-- Draggable Divider -->
+    <!-- Draggable Divider (Desktop only) -->
     <div
-      class="w-2 bg-base-300 hover:bg-primary cursor-col-resize flex items-center justify-center transition-colors z-20 select-none shrink-0"
+      class="hidden lg:flex w-2 bg-base-300 hover:bg-primary cursor-col-resize items-center justify-center transition-colors z-20 select-none shrink-0"
       :title="ui.dragResizeTitle"
       @mousedown="startResize"
     >
       <div class="w-1 h-8 bg-base-content/25 rounded"></div>
     </div>
 
-    <!-- Right: Sidebar (Fixed, User-Resizable) -->
+    <!-- Right (Desktop) / Bottom Tabbed (Mobile): Sidebar -->
     <div
-      class="flex flex-col h-full bg-base-100 border-l border-base-300 shadow-xl z-10 shrink-0"
-      :style="{ width: sidebarWidth + 'px' }"
+      class="flex flex-col w-full lg:h-full lg:w-[var(--sidebar-w)] lg:min-w-[260px] bg-base-100 lg:border-l border-t lg:border-t-0 border-base-300 shadow-xl z-10 shrink-0"
+      :style="{ '--sidebar-w': sidebarWidth + 'px' }"
     >
       <div
-        class="p-4 border-b border-base-300 bg-base-200 flex items-center justify-between gap-2"
+        class="p-3 sm:p-4 border-b border-base-300 bg-base-200 flex items-center justify-between gap-2"
       >
-        <h1 class="text-lg font-bold flex items-center gap-2 truncate">
-          <Icon name="lucide:sliders-horizontal" class="h-5 w-5 text-primary" />
-          {{ ui.sidebarTitle }}
+        <h1 class="text-base sm:text-lg font-bold flex items-center gap-2 truncate">
+          <Icon name="lucide:sliders-horizontal" class="h-5 w-5 text-primary shrink-0" />
+          <span class="truncate">{{ ui.sidebarTitle }}</span>
         </h1>
         <button
-          class="btn btn-ghost btn-xs"
+          class="btn btn-ghost btn-sm lg:btn-xs shrink-0"
           :title="ui.resetCameraTitle"
           @click="resetCameraView"
         >
@@ -703,16 +713,70 @@
         </button>
       </div>
 
-      <div class="flex-grow overflow-y-auto p-2 space-y-2">
+      <!-- Mobile Tab Bar (< lg) -->
+      <div
+        role="tablist"
+        class="grid grid-cols-3 lg:hidden bg-base-100 border-b border-base-300 px-2 pt-2 gap-1"
+      >
+        <button
+          role="tab"
+          type="button"
+          class="flex items-center justify-center gap-1.5 py-2 text-xs rounded-t-lg transition-colors"
+          :class="
+            activeMobileTab === 'control'
+              ? 'bg-base-200 text-primary font-bold border border-b-0 border-base-300'
+              : 'text-base-content/70 hover:text-base-content hover:bg-base-200/50'
+          "
+          :aria-selected="activeMobileTab === 'control'"
+          @click="activeMobileTab = 'control'"
+        >
+          <Icon name="lucide:sliders-horizontal" class="h-3.5 w-3.5" />
+          <span>{{ ui.tabControl }}</span>
+        </button>
+        <button
+          role="tab"
+          type="button"
+          class="flex items-center justify-center gap-1.5 py-2 text-xs rounded-t-lg transition-colors"
+          :class="
+            activeMobileTab === 'chart'
+              ? 'bg-base-200 text-secondary font-bold border border-b-0 border-base-300'
+              : 'text-base-content/70 hover:text-base-content hover:bg-base-200/50'
+          "
+          :aria-selected="activeMobileTab === 'chart'"
+          @click="activeMobileTab = 'chart'"
+        >
+          <Icon name="lucide:line-chart" class="h-3.5 w-3.5" />
+          <span>{{ ui.tabChart }}</span>
+        </button>
+        <button
+          role="tab"
+          type="button"
+          class="flex items-center justify-center gap-1.5 py-2 text-xs rounded-t-lg transition-colors"
+          :class="
+            activeMobileTab === 'data'
+              ? 'bg-base-200 text-accent font-bold border border-b-0 border-base-300'
+              : 'text-base-content/70 hover:text-base-content hover:bg-base-200/50'
+          "
+          :aria-selected="activeMobileTab === 'data'"
+          @click="activeMobileTab = 'data'"
+        >
+          <Icon name="lucide:activity" class="h-3.5 w-3.5" />
+          <span>{{ ui.tabData }}</span>
+        </button>
+      </div>
+
+      <div class="flex-grow lg:overflow-y-auto p-2 sm:p-3 lg:p-2 space-y-2">
         <!-- PANEL 1: Control Panel -->
         <div
-          class="collapse collapse-arrow bg-base-100 border border-base-300 rounded-box"
+          class="collapse collapse-open lg:collapse-arrow bg-base-100 border border-base-300 rounded-box"
+          :class="activeMobileTab === 'control' ? 'block' : 'hidden lg:block'"
         >
-          <input type="checkbox" checked />
-          <div class="collapse-title text-base font-semibold">
+          <input type="checkbox" checked class="hidden lg:block" />
+          <div class="collapse-title hidden lg:flex text-base font-semibold items-center gap-2">
+            <Icon name="lucide:sliders-horizontal" class="h-4 w-4 text-primary" />
             {{ ui.controlPanel }}
           </div>
-          <div class="collapse-content space-y-3">
+          <div class="collapse-content space-y-3 pt-3 lg:pt-1">
             <!-- Action Buttons -->
             <div class="flex flex-col gap-2">
               <div class="grid grid-cols-2 gap-2">
@@ -750,7 +814,7 @@
             <div class="form-control w-full">
               <select
                 v-model="params.objectType"
-                class="select select-bordered select-sm w-full"
+                class="select select-bordered select-sm lg:select-xs w-full"
                 @change="onObjectTypeChange"
               >
                 <option
@@ -777,7 +841,7 @@
                 min="100"
                 max="8000"
                 step="10"
-                class="range range-secondary range-xs"
+                class="range range-secondary range-sm lg:range-xs"
                 @input="onParamChange"
               />
             </div>
@@ -799,7 +863,7 @@
                 min="0.2"
                 max="2.0"
                 step="0.1"
-                class="range range-accent range-xs"
+                class="range range-accent range-sm lg:range-xs"
                 @input="onVolumeChange"
               />
             </div>
@@ -818,7 +882,7 @@
                 min="-2.2"
                 max="3.0"
                 step="0.1"
-                class="range range-xs"
+                class="range range-sm lg:range-xs"
                 @input="onParamChange"
               />
             </div>
@@ -841,14 +905,14 @@
                 min="500"
                 max="2500"
                 step="10"
-                class="range range-info range-xs"
+                class="range range-info range-sm lg:range-xs"
                 @input="onFluidChange"
               />
               <div class="grid grid-cols-4 gap-1 mt-1.5">
                 <button
                   v-for="preset in FLUID_PRESETS"
                   :key="preset.label"
-                  class="btn btn-xs"
+                  class="btn btn-xs h-7 lg:h-6 min-h-0"
                   :class="
                     Math.abs(params.fluidDensity - preset.density) < 5
                       ? 'btn-info'
@@ -875,7 +939,7 @@
                 min="50"
                 max="1500"
                 step="25"
-                class="range range-primary range-xs"
+                class="range range-primary range-sm lg:range-xs"
                 @input="onParamChange"
               />
             </div>
@@ -894,12 +958,12 @@
                 min="1"
                 max="25"
                 step="0.1"
-                class="range range-xs range-warning"
+                class="range range-sm lg:range-xs range-warning"
                 @input="onParamChange"
               />
               <div class="flex gap-1 mt-1.5">
                 <button
-                  class="btn btn-xs flex-1"
+                  class="btn btn-xs h-7 lg:h-6 min-h-0 flex-1"
                   :class="
                     Math.abs(params.gravity - 9.81) < 0.05
                       ? 'btn-warning'
@@ -910,7 +974,7 @@
                   {{ ui.earth }}
                 </button>
                 <button
-                  class="btn btn-xs flex-1"
+                  class="btn btn-xs h-7 lg:h-6 min-h-0 flex-1"
                   :class="
                     Math.abs(params.gravity - 3.72) < 0.05
                       ? 'btn-warning'
@@ -921,7 +985,7 @@
                   {{ ui.mars }}
                 </button>
                 <button
-                  class="btn btn-xs flex-1"
+                  class="btn btn-xs h-7 lg:h-6 min-h-0 flex-1"
                   :class="
                     Math.abs(params.gravity - 1.62) < 0.05
                       ? 'btn-warning'
@@ -962,20 +1026,22 @@
 
         <!-- PANEL 2: Chart Panel (Live Real-Time) -->
         <div
-          class="collapse collapse-arrow bg-base-100 border border-base-300 rounded-box"
+          class="collapse collapse-open lg:collapse-arrow bg-base-100 border border-base-300 rounded-box"
+          :class="activeMobileTab === 'chart' ? 'block' : 'hidden lg:block'"
         >
-          <input type="checkbox" checked />
-          <div class="collapse-title text-base font-semibold">
+          <input type="checkbox" checked class="hidden lg:block" />
+          <div class="collapse-title hidden lg:flex text-base font-semibold items-center gap-2">
+            <Icon name="lucide:line-chart" class="h-4 w-4 text-secondary" />
             {{ ui.analysisCharts }}
           </div>
-          <div class="collapse-content">
+          <div class="collapse-content pt-3 lg:pt-1">
             <div class="form-control w-full mb-2">
               <label class="label py-0.5">
                 <span class="label-text text-xs">{{ ui.plotVariable }}</span>
               </label>
               <select
                 v-model="chartConfig.variable"
-                class="select select-bordered select-sm w-full"
+                class="select select-bordered select-sm lg:select-xs w-full"
                 @change="updateChart"
               >
                 <option value="position">{{ ui.optPosition }}</option>
@@ -987,13 +1053,13 @@
             </div>
 
             <div
-              class="w-full h-52 bg-white rounded-lg p-1.5 mb-2 border border-base-300"
+              class="w-full h-60 sm:h-64 lg:h-52 bg-white rounded-lg p-1.5 mb-2 border border-base-300"
             >
               <canvas ref="chartCanvasRef"></canvas>
             </div>
 
             <button
-              class="btn btn-secondary btn-xs w-full"
+              class="btn btn-secondary btn-sm lg:btn-xs w-full"
               :disabled="logs.length === 0"
               @click="exportChartCSV"
             >
@@ -1005,11 +1071,15 @@
 
         <!-- PANEL 3: Live Data Panel -->
         <div
-          class="collapse collapse-arrow bg-base-100 border border-base-300 rounded-box"
+          class="collapse collapse-open lg:collapse-arrow bg-base-100 border border-base-300 rounded-box"
+          :class="activeMobileTab === 'data' ? 'block' : 'hidden lg:block'"
         >
-          <input type="checkbox" checked />
-          <div class="collapse-title text-base font-semibold">{{ ui.liveData }}</div>
-          <div class="collapse-content">
+          <input type="checkbox" checked class="hidden lg:block" />
+          <div class="collapse-title hidden lg:flex text-base font-semibold items-center gap-2">
+            <Icon name="lucide:activity" class="h-4 w-4 text-accent" />
+            {{ ui.liveData }}
+          </div>
+          <div class="collapse-content pt-3 lg:pt-1">
             <div class="overflow-x-auto">
               <table class="table table-xs w-full">
                 <tbody>
@@ -1072,7 +1142,7 @@
             </div>
 
             <button
-              class="btn btn-outline btn-sm w-full mt-3"
+              class="btn btn-outline btn-sm lg:btn-xs w-full mt-3"
               :disabled="logs.length === 0"
               @click="exportLogsToCSV"
             >
@@ -1257,6 +1327,9 @@ const ui = computed(() =>
         close: "關閉",
         dragResizeTitle: "拖曳以調整側邊欄寬度",
         sidebarTitle: "設定與數據",
+        tabControl: "控制",
+        tabChart: "圖表",
+        tabData: "數據",
         resetCameraTitle: "重設相機視角",
         controlPanel: "控制面板",
         start: "開始",
@@ -1335,6 +1408,9 @@ const ui = computed(() =>
         close: "close",
         dragResizeTitle: "Drag to resize sidebar",
         sidebarTitle: "Settings & Data",
+        tabControl: "Controls",
+        tabChart: "Charts",
+        tabData: "Data",
         resetCameraTitle: "Reset camera view",
         controlPanel: "Control Panel",
         start: "Start",
@@ -1419,7 +1495,14 @@ const canvasContainer = ref<HTMLElement | null>(null);
 const canvasRef = ref<HTMLCanvasElement | null>(null);
 const chartCanvasRef = ref<HTMLCanvasElement | null>(null);
 
+type MobilePanelTab = "control" | "chart" | "data";
+const DESKTOP_BREAKPOINT = 1024;
+const MIN_SIDEBAR_WIDTH = 260;
+const MAX_SIDEBAR_WIDTH = 600;
+const MIN_CANVAS_WIDTH = 320;
+
 const sidebarWidth = ref(340);
+const activeMobileTab = ref<MobilePanelTab>("control");
 const isResizing = ref(false);
 const isLoadingAssets = ref(true);
 const assetLoadError = ref(false);
@@ -1656,8 +1739,17 @@ onBeforeUnmount(() => {
   renderer.value?.dispose();
 });
 
+watch(activeMobileTab, async (tab) => {
+  if (tab === "chart") {
+    await nextTick();
+    if (chartInstance) chartInstance.resize();
+    updateChart();
+  }
+});
+
 // --- Sidebar Resizing ---
 function startResize() {
+  if (!import.meta.client || window.innerWidth < DESKTOP_BREAKPOINT) return;
   isResizing.value = true;
 }
 
@@ -1667,12 +1759,17 @@ function stopResize() {
 
 function handleResizeMove(e: MouseEvent) {
   if (!isResizing.value) return;
-  const minSidebar = 260;
-  const minCanvas = 300;
+  if (window.innerWidth < DESKTOP_BREAKPOINT) {
+    stopResize();
+    return;
+  }
   const resizerWidth = 8;
-  const maxSidebar = Math.min(600, window.innerWidth - minCanvas - resizerWidth);
+  const maxSidebar = Math.min(
+    MAX_SIDEBAR_WIDTH,
+    window.innerWidth - MIN_CANVAS_WIDTH - resizerWidth
+  );
   const nextWidth = Math.max(
-    minSidebar,
+    MIN_SIDEBAR_WIDTH,
     Math.min(maxSidebar, window.innerWidth - e.clientX)
   );
   sidebarWidth.value = nextWidth;
@@ -2677,7 +2774,17 @@ function toggleEqMarker() {
 
 function resetCameraView() {
   if (!camera.value || !controls.value) return;
-  camera.value.position.copy(DEFAULT_CAMERA_POS);
+  const aspect = camera.value.aspect || 1;
+  const aspectScale =
+    aspect < 1.2 ? Math.min(2.2, 1.2 / Math.max(0.45, aspect)) : 1;
+  const offset = DEFAULT_CAMERA_POS.clone().sub(DEFAULT_CAMERA_TARGET);
+  const baseDist = offset.length();
+  const finalDist = Math.min(
+    controls.value.maxDistance * 0.9,
+    baseDist * aspectScale
+  );
+  offset.setLength(finalDist);
+  camera.value.position.copy(DEFAULT_CAMERA_TARGET).add(offset);
   controls.value.target.copy(DEFAULT_CAMERA_TARGET);
   controls.value.update();
 }
@@ -2842,11 +2949,24 @@ function renderLoop() {
 
 function handleResize() {
   if (!renderer.value || !camera.value || !canvasContainer.value) return;
-  const w = Math.max(300, canvasContainer.value.clientWidth);
-  const h = Math.max(200, canvasContainer.value.clientHeight);
+  if (window.innerWidth >= DESKTOP_BREAKPOINT) {
+    const resizerWidth = 8;
+    const maxSidebar = Math.min(
+      MAX_SIDEBAR_WIDTH,
+      window.innerWidth - MIN_CANVAS_WIDTH - resizerWidth
+    );
+    if (sidebarWidth.value > maxSidebar) {
+      sidebarWidth.value = Math.max(MIN_SIDEBAR_WIDTH, maxSidebar);
+    }
+  }
+  const w = Math.max(1, canvasContainer.value.clientWidth);
+  const h = Math.max(1, canvasContainer.value.clientHeight);
   camera.value.aspect = w / h;
   camera.value.updateProjectionMatrix();
   renderer.value.setSize(w, h);
+  if (chartInstance && activeMobileTab.value === "chart") {
+    chartInstance.resize();
+  }
 }
 
 // --- Data Logging ---
