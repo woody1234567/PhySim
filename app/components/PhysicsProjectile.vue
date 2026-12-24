@@ -586,6 +586,7 @@ function stepSimulation() {
   const gravity = settings.useGravity ? -9.81 : 0;
   const b1 = bodies.value[0];
   const b2 = bodies.value[1];
+  if (!b1 || !b2) return;
 
   if (settings.useGravity) {
     if (b1.position.y > b1.radius) b1.velocity.y += gravity * dt;
@@ -629,12 +630,14 @@ function resolveCollision(b1: PhysicsBody, b2: PhysicsBody) {
 
 function updateVisuals() {
   const b1 = bodies.value[0]; const b2 = bodies.value[1];
+  if (!b1 || !b2) return;
   if (mBody1.value) mBody1.value.position.set(b1.position.x, b1.position.y, b1.position.z);
   if (mBody2.value) mBody2.value.position.set(b2.position.x, b2.position.y, b2.position.z);
 }
 
 function updateDisplayData() {
   const b1 = bodies.value[0]; const b2 = bodies.value[1];
+  if (!b1 || !b2) return;
   const v1Mag = Math.sqrt(b1.velocity.x ** 2 + b1.velocity.y ** 2 + b1.velocity.z ** 2,);
   const v2Mag = Math.sqrt(b2.velocity.x ** 2 + b2.velocity.y ** 2 + b2.velocity.z ** 2,);
   const K1 = 0.5 * b1.mass * v1Mag ** 2; const K2 = 0.5 * b2.mass * v2Mag ** 2;
@@ -647,7 +650,9 @@ function updateDisplayData() {
 }
 
 function logData() {
-  dataLogs.push({ time: time.value, p_tot: displayData.totalMomentum, k_tot: displayData.totalEnergy, v1_mag: displayData.v1, v2_mag: displayData.v2, pos1_x: bodies.value[0].position.x, pos2_x: bodies.value[1].position.x, });
+  const b1 = bodies.value[0]; const b2 = bodies.value[1];
+  if (!b1 || !b2) return;
+  dataLogs.push({ time: time.value, p_tot: displayData.totalMomentum, k_tot: displayData.totalEnergy, v1_mag: displayData.v1, v2_mag: displayData.v2, pos1_x: b1.position.x, pos2_x: b2.position.x, });
 }
 
 function renderLoop() {
@@ -677,14 +682,17 @@ function updateChart() {
   const key = keyMap[chartConfig.variable] || "p_tot";
   const labelMap: Record<string, string> = { momentum: "Total Momentum (kg·m/s)", energy: "Total Kinetic Energy (J)", v1: "Velocity 1 (m/s)", v2: "Velocity 2 (m/s)", pos_x: "Position 1 X (m)", };
   chartInstance.data.labels = dataLogs.map((l) => l.time.toFixed(2));
-  chartInstance.data.datasets[0].label = labelMap[chartConfig.variable];
-  chartInstance.data.datasets[0].data = dataLogs.map((l) => l[key]);
+  const ds = chartInstance.data.datasets[0];
+  if (!ds) return;
+  ds.label = labelMap[chartConfig.variable];
+  ds.data = dataLogs.map((l) => l[key]);
   chartInstance.update();
 }
 
 function exportCSV() {
-  if (dataLogs.length === 0) return;
-  const headers = Object.keys(dataLogs[0]).join(",");
+  const first = dataLogs[0];
+  if (!first) return;
+  const headers = Object.keys(first).join(",");
   const rows = dataLogs.map((obj) => Object.values(obj).join(","));
   const csvContent = [headers, ...rows].join("\n");
   const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
@@ -693,9 +701,10 @@ function exportCSV() {
 }
 
 function exportChartCSV() {
-  if (!chartInstance || dataLogs.length === 0) return;
-  const label = chartInstance.data.datasets[0].label || "Value";
-  const rows = chartInstance.data.labels!.map((t, i) => `${t},${chartInstance!.data.datasets[0].data[i]}`,);
+  const ds = chartInstance?.data.datasets[0];
+  if (!chartInstance || !ds || dataLogs.length === 0) return;
+  const label = ds.label || "Value";
+  const rows = (chartInstance.data.labels ?? []).map((t, i) => `${t},${ds.data[i]}`);
   const csvContent = `Time,${label}\n` + rows.join("\n");
   const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
   const link = document.createElement("a"); link.href = URL.createObjectURL(blob); link.download = "chart_data.csv"; link.click();

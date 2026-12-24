@@ -1826,8 +1826,9 @@ function rebuildGantryAndRig() {
 function initPhysics() {
   world = new CANNON.World();
   world.gravity.set(0, -params.gravity, 0);
-  world.solver.iterations = 40;
-  world.solver.tolerance = 1e-6;
+  const solver = world.solver as CANNON.GSSolver;
+  solver.iterations = 40;
+  solver.tolerance = 1e-6;
 }
 
 function resetSimulation() {

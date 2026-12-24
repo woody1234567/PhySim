@@ -459,7 +459,7 @@ let lastCallTime = 0;
 // --- 3. INITIALIZATION ---
 
 onMounted(() => {
-  if (!process.client) return; // Nuxt safety
+  if (!import.meta.client) return; // Nuxt safety
 
   initThree();
   initPhysics();
@@ -653,8 +653,8 @@ function resetSimulation() {
 
   if (chartInstance) {
     chartInstance.data.labels = [];
-    chartInstance.data.datasets[0].data = [];
-    chartInstance.data.datasets[1].data = [];
+    if (chartInstance.data.datasets[0]) chartInstance.data.datasets[0].data = [];
+    if (chartInstance.data.datasets[1]) chartInstance.data.datasets[1].data = [];
     chartInstance.update();
   }
 }
@@ -809,13 +809,14 @@ function updateChart() {
   const dataV = [];
   for (let i = 0; i < dataLog.length; i += step) {
     const p = dataLog[i];
+    if (!p) continue;
     labels.push(p.t.toFixed(2));
     dataY.push(p.y);
     dataV.push(Math.sqrt(p.vx * p.vx + p.vy * p.vy + p.vz * p.vz));
   }
   chartInstance.data.labels = labels;
-  chartInstance.data.datasets[0].data = dataY;
-  chartInstance.data.datasets[1].data = dataV;
+  if (chartInstance.data.datasets[0]) chartInstance.data.datasets[0].data = dataY;
+  if (chartInstance.data.datasets[1]) chartInstance.data.datasets[1].data = dataV;
   chartInstance.update();
 }
 

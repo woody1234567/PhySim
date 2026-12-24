@@ -87,6 +87,41 @@ const simulations = [
     image: "/images/sims/shm.svg",
     to: "/Chapter/SimpleHarmonicMotion",
   },
+  {
+    title: "Parabolic Bowl Lab",
+    description:
+      "Simulate a particle sliding inside a 3D parabolic bowl. Track normal force, orbital speed, and energy conservation.",
+    image: "/images/sims/bowl.svg",
+    to: "/Chapter/BowlSimulation",
+  },
+  {
+    title: "Buoyancy & Archimedes Lab",
+    description:
+      "Explore floating, neutral, and sinking regimes. Adjust object and fluid densities to observe Archimedes' principle.",
+    image: "/images/sims/buoyancy.svg",
+    to: "/Chapter/Buoyancy",
+  },
+  {
+    title: "Earth Orbit Simulation",
+    description:
+      "Visualize gravitational orbital motion with adjustable time and speed scales and interactive force vectors.",
+    image: "/images/sims/earth-orbit.svg",
+    to: "/Chapter/EarthOrbitSimulation",
+  },
+  {
+    title: "Ideal Gas Lab",
+    description:
+      "Explore microscopic gas particle collisions, pressure, temperature, RMS speed, and thermodynamic processes.",
+    image: "/images/sims/ideal-gas.svg",
+    to: "/Chapter/IdealGasSimulation",
+  },
+  {
+    title: "Kinetics & Trajectory",
+    description:
+      "Analyze projectile velocity decomposition, flight time, and parabolic trajectories with interactive physics controls.",
+    image: "/images/sims/kinetics.svg",
+    to: "/Chapter/Kinetics",
+  },
 ];
 </script>
 

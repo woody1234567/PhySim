@@ -2069,7 +2069,7 @@ function updateChart() {
 
   chartInstance.data.labels = labels;
   if (chartInstance.options.scales?.y) {
-    chartInstance.options.scales.y.title = { display: true, text: yTitle };
+    (chartInstance.options.scales.y as { title?: { display: boolean; text: string } }).title = { display: true, text: yTitle };
   }
   chartInstance.update();
   hasPlottedChart.value = true;

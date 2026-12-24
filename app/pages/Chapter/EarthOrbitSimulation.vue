@@ -445,7 +445,8 @@ const updateVisuals = () => {
     trailPositions[trailIdx++] = earthBody.position.y;
     trailPositions[trailIdx++] = earthBody.position.z;
     trailGeometry.setDrawRange(0, trailIdx / 3);
-    trailGeometry.attributes.position.needsUpdate = true;
+    const posAttr = trailGeometry.attributes.position;
+    if (posAttr) posAttr.needsUpdate = true;
   } else {
     // Shift every frame (expensive but consistent loop)
     trailPositions.set(trailPositions.subarray(3));
@@ -453,7 +454,8 @@ const updateVisuals = () => {
     trailPositions[i] = earthBody.position.x;
     trailPositions[i + 1] = earthBody.position.y;
     trailPositions[i + 2] = earthBody.position.z;
-    trailGeometry.attributes.position.needsUpdate = true;
+    const posAttr = trailGeometry.attributes.position;
+    if (posAttr) posAttr.needsUpdate = true;
   }
 
   // Vector
@@ -520,8 +522,12 @@ const updateChart = () => {
   }
 
   chartInstance.data.labels = decimatedNodes.map((l) => l.t_fmt);
-  chartInstance.data.datasets[0].data = decimatedNodes.map((l) => l.dist);
-  chartInstance.data.datasets[1].data = decimatedNodes.map((l) => l.speed);
+  if (chartInstance.data.datasets[0]) {
+    chartInstance.data.datasets[0].data = decimatedNodes.map((l) => l.dist);
+  }
+  if (chartInstance.data.datasets[1]) {
+    chartInstance.data.datasets[1].data = decimatedNodes.map((l) => l.speed);
+  }
 
   chartInstance.update("none");
 };
@@ -588,8 +594,8 @@ const restartSimulation = () => {
 
   if (chartInstance) {
     chartInstance.data.labels = [];
-    chartInstance.data.datasets[0].data = [];
-    chartInstance.data.datasets[1].data = [];
+    if (chartInstance.data.datasets[0]) chartInstance.data.datasets[0].data = [];
+    if (chartInstance.data.datasets[1]) chartInstance.data.datasets[1].data = [];
     chartInstance.update();
   }
 

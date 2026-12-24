@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+  <defs>
+    <linearGradient id="gas-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0b1120" />
+      <stop offset="50%" stop-color="#121a2b" />
+      <stop offset="100%" stop-color="#080d1a" />
+    </linearGradient>
+    <pattern id="gas-grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#94a3b8" stroke-width="1" stroke-opacity="0.065" />
+    </pattern>
+    <linearGradient id="gas-chamber" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.14" />
+      <stop offset="100%" stop-color="#0f172a" stop-opacity="0.3" />
+    </linearGradient>
+    <linearGradient id="gas-piston" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#475569" />
+      <stop offset="50%" stop-color="#94a3b8" />
+      <stop offset="100%" stop-color="#475569" />
+    </linearGradient>
+    <radialGradient id="gas-hot" cx="35%" cy="30%" r="70%">
+      <stop offset="0%" stop-color="#fed7aa" />
+      <stop offset="50%" stop-color="#f97316" />
+      <stop offset="100%" stop-color="#9a3412" />
+    </radialGradient>
+    <radialGradient id="gas-cool" cx="35%" cy="30%" r="70%">
+      <stop offset="0%" stop-color="#bae6fd" />
+      <stop offset="50%" stop-color="#0ea5e9" />
+      <stop offset="100%" stop-color="#0369a1" />
+    </radialGradient>
+    <marker id="gas-arr-orange" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#fb923c" />
+    </marker>
+    <marker id="gas-arr-cyan" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8" />
+    </marker>
+  </defs>
+
+  <rect width="800" height="500" fill="url(#gas-bg)" />
+  <rect width="800" height="500" fill="url(#gas-grid)" />
+
+  <!-- Cylinder chamber -->
+  <rect x="200" y="168" width="400" height="248" rx="6" fill="url(#gas-chamber)" stroke="#64748b" stroke-width="5" />
+
+  <!-- Piston rod and plate -->
+  <rect x="386" y="76" width="28" height="72" rx="4" fill="#64748b" />
+  <rect x="206" y="144" width="388" height="26" rx="4" fill="url(#gas-piston)" stroke="#cbd5e1" stroke-width="2" />
+  <!-- Downward force arrow on piston -->
+  <line x1="400" y1="62" x2="400" y2="122" stroke="#38bdf8" stroke-width="5" stroke-linecap="round" marker-end="url(#gas-arr-cyan)" />
+  <text x="434" y="96" text-anchor="middle" fill="#7dd3fc" font-size="24" font-weight="700" font-style="italic">P</text>
+
+  <!-- Velocity trails / arrows for gas particles -->
+  <line x1="274" y1="246" x2="328" y2="212" stroke="#fb923c" stroke-width="3" stroke-linecap="round" marker-end="url(#gas-arr-orange)" />
+  <line x1="364" y1="312" x2="418" y2="352" stroke="#fb923c" stroke-width="3" stroke-linecap="round" marker-end="url(#gas-arr-orange)" />
+  <line x1="518" y1="258" x2="466" y2="224" stroke="#38bdf8" stroke-width="3" stroke-linecap="round" marker-end="url(#gas-arr-cyan)" />
+  <line x1="286" y1="364" x2="328" y2="322" stroke="#38bdf8" stroke-width="3" stroke-linecap="round" marker-end="url(#gas-arr-cyan)" />
+  <line x1="504" y1="346" x2="554" y2="312" stroke="#fb923c" stroke-width="3" stroke-linecap="round" marker-end="url(#gas-arr-orange)" />
+  <line x1="422" y1="252" x2="452" y2="296" stroke="#38bdf8" stroke-width="3" stroke-linecap="round" marker-end="url(#gas-arr-cyan)" />
+
+  <!-- Gas particles -->
+  <circle cx="274" cy="246" r="14" fill="url(#gas-hot)" />
+  <circle cx="364" cy="312" r="13" fill="url(#gas-hot)" />
+  <circle cx="518" cy="258" r="13" fill="url(#gas-cool)" />
+  <circle cx="286" cy="364" r="12" fill="url(#gas-cool)" />
+  <circle cx="504" cy="346" r="14" fill="url(#gas-hot)" />
+  <circle cx="422" cy="252" r="12" fill="url(#gas-cool)" />
+  <circle cx="242" cy="306" r="10" fill="url(#gas-cool)" />
+  <circle cx="564" cy="222" r="10" fill="url(#gas-hot)" />
+  <circle cx="348" cy="216" r="11" fill="url(#gas-cool)" />
+  <circle cx="456" cy="384" r="10" fill="url(#gas-cool)" />
+
+  <!-- Formula pill -->
+  <rect x="40" y="36" width="196" height="54" rx="14" fill="#0f172a" fill-opacity="0.88" stroke="#fb923c" stroke-opacity="0.45" stroke-width="2" />
+  <text x="138" y="71" text-anchor="middle" fill="#ffedd5" font-size="24" font-weight="700">PV = nRT</text>
+
+  <!-- Right side readout symbols -->
+  <text x="692" y="256" text-anchor="middle" fill="#fdba74" font-size="22" font-weight="700">T (K)</text>
+  <text x="692" y="302" text-anchor="middle" fill="#6ee7b7" font-size="22" font-weight="700">P (Pa)</text>
+  <text x="692" y="348" text-anchor="middle" fill="#7dd3fc" font-size="22" font-weight="700">v_rms</text>
+
+  <!-- Bottom label -->
+  <text x="400" y="458" text-anchor="middle" fill="#cbd5e1" font-size="20" font-weight="600" letter-spacing="1.2">IDEAL GAS LAB</text>
+</svg>

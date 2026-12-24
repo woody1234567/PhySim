@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+  <defs>
+    <linearGradient id="kin-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0b1120" />
+      <stop offset="50%" stop-color="#0f172a" />
+      <stop offset="100%" stop-color="#080d1a" />
+    </linearGradient>
+    <pattern id="kin-grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#94a3b8" stroke-width="1" stroke-opacity="0.07" />
+    </pattern>
+    <radialGradient id="kin-ball" cx="35%" cy="30%" r="70%">
+      <stop offset="0%" stop-color="#86efac" />
+      <stop offset="45%" stop-color="#22c55e" />
+      <stop offset="100%" stop-color="#14532d" />
+    </radialGradient>
+    <filter id="kin-glow" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="3.5" result="blur" />
+      <feMerge>
+        <feMergeNode in="blur" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+    <marker id="kin-arr-amber" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#fbbf24" />
+    </marker>
+    <marker id="kin-arr-cyan" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8" />
+    </marker>
+    <marker id="kin-arr-rose" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#f43f5e" />
+    </marker>
+  </defs>
+
+  <rect width="800" height="500" fill="url(#kin-bg)" />
+  <rect width="800" height="500" fill="url(#kin-grid)" />
+
+  <!-- Ground line -->
+  <line x1="64" y1="396" x2="736" y2="396" stroke="#94a3b8" stroke-width="4" stroke-linecap="round" />
+
+  <!-- Trajectory parabola -->
+  <path d="M 108 396 Q 400 22 692 396" fill="none" stroke="#38bdf8" stroke-width="4.5" stroke-dasharray="10 8" filter="url(#kin-glow)" />
+
+  <!-- Initial velocity decomposition at launch -->
+  <line x1="108" y1="396" x2="224" y2="396" stroke="#fbbf24" stroke-width="4" stroke-linecap="round" marker-end="url(#kin-arr-amber)" />
+  <text x="192" y="426" text-anchor="middle" fill="#fcd34d" font-size="22" font-weight="700" font-style="italic">v_x</text>
+
+  <line x1="108" y1="396" x2="108" y2="254" stroke="#f43f5e" stroke-width="4" stroke-linecap="round" marker-end="url(#kin-arr-rose)" />
+  <text x="76" y="294" text-anchor="middle" fill="#fda4af" font-size="22" font-weight="700" font-style="italic">v_y</text>
+
+  <line x1="108" y1="396" x2="218" y2="258" stroke="#38bdf8" stroke-width="5" stroke-linecap="round" marker-end="url(#kin-arr-cyan)" />
+  <text x="174" y="250" text-anchor="middle" fill="#7dd3fc" font-size="24" font-weight="700" font-style="italic">v_0</text>
+
+  <!-- Ghost strobe balls -->
+  <circle cx="254" cy="256" r="10" fill="#22c55e" opacity="0.45" />
+  <circle cx="546" cy="256" r="10" fill="#22c55e" opacity="0.45" />
+
+  <!-- Apex ball with horizontal velocity -->
+  <line x1="400" y1="209" x2="494" y2="209" stroke="#fbbf24" stroke-width="4.5" stroke-linecap="round" marker-end="url(#kin-arr-amber)" />
+  <text x="466" y="190" text-anchor="middle" fill="#fcd34d" font-size="22" font-weight="700" font-style="italic">v_x</text>
+  <circle cx="400" cy="209" r="18" fill="url(#kin-ball)" stroke="#bbf7d0" stroke-width="2.5" />
+
+  <!-- Impact marker -->
+  <circle cx="692" cy="396" r="12" fill="none" stroke="#f43f5e" stroke-width="3" />
+  <circle cx="692" cy="396" r="5" fill="#f43f5e" />
+
+  <!-- Launch origin dot -->
+  <circle cx="108" cy="396" r="12" fill="url(#kin-ball)" stroke="#bbf7d0" stroke-width="2" />
+
+  <!-- Formula pill -->
+  <rect x="40" y="36" width="234" height="54" rx="14" fill="#0f172a" fill-opacity="0.88" stroke="#34d399" stroke-opacity="0.4" stroke-width="2" />
+  <text x="157" y="71" text-anchor="middle" fill="#d1fae5" font-size="22" font-weight="700">y = v₀y t − ½gt²</text>
+
+  <!-- Bottom label -->
+  <text x="400" y="458" text-anchor="middle" fill="#cbd5e1" font-size="20" font-weight="600" letter-spacing="1.2">KINETICS &amp; TRAJECTORY</text>
+</svg>

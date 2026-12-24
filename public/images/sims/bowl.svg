@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+  <defs>
+    <linearGradient id="bowl-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0b1120" />
+      <stop offset="50%" stop-color="#0f172a" />
+      <stop offset="100%" stop-color="#080d1a" />
+    </linearGradient>
+    <pattern id="bowl-grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#94a3b8" stroke-width="1" stroke-opacity="0.07" />
+    </pattern>
+    <linearGradient id="bowl-fill" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.22" />
+      <stop offset="100%" stop-color="#0c4a6e" stop-opacity="0.06" />
+    </linearGradient>
+    <linearGradient id="bowl-rim" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#7dd3fc" stop-opacity="0.9" />
+      <stop offset="50%" stop-color="#38bdf8" stop-opacity="0.35" />
+      <stop offset="100%" stop-color="#7dd3fc" stop-opacity="0.9" />
+    </linearGradient>
+    <radialGradient id="bowl-ball" cx="35%" cy="30%" r="70%">
+      <stop offset="0%" stop-color="#fde68a" />
+      <stop offset="45%" stop-color="#f59e0b" />
+      <stop offset="100%" stop-color="#92400e" />
+    </radialGradient>
+    <radialGradient id="bowl-halo" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#f59e0b" stop-opacity="0.5" />
+      <stop offset="100%" stop-color="#f59e0b" stop-opacity="0" />
+    </radialGradient>
+    <filter id="bowl-glow" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="4" result="blur" />
+      <feMerge>
+        <feMergeNode in="blur" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+    <marker id="bowl-arr-amber" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#fbbf24" />
+    </marker>
+    <marker id="bowl-arr-cyan" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8" />
+    </marker>
+    <marker id="bowl-arr-emerald" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#34d399" />
+    </marker>
+  </defs>
+
+  <rect width="800" height="500" fill="url(#bowl-bg)" />
+  <rect width="800" height="500" fill="url(#bowl-grid)" />
+
+  <!-- Subtle vertical axis -->
+  <line x1="400" y1="74" x2="400" y2="438" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="6 6" stroke-opacity="0.3" />
+
+  <!-- Parabolic bowl surface -->
+  <path d="M 140 164 Q 400 664 660 164" fill="url(#bowl-fill)" stroke="#38bdf8" stroke-width="4" stroke-linecap="round" />
+  <!-- Top ellipse rim -->
+  <ellipse cx="400" cy="164" rx="260" ry="52" fill="none" stroke="url(#bowl-rim)" stroke-width="3" />
+  <!-- Inner contour rings -->
+  <ellipse cx="400" cy="242" rx="212" ry="38" fill="none" stroke="#38bdf8" stroke-width="1.5" stroke-opacity="0.28" stroke-dasharray="6 6" />
+  <ellipse cx="400" cy="316" rx="152" ry="26" fill="none" stroke="#38bdf8" stroke-width="1.5" stroke-opacity="0.24" stroke-dasharray="6 6" />
+
+  <!-- Horizontal orbital trail -->
+  <ellipse cx="400" cy="276" rx="188" ry="34" fill="none" stroke="#f59e0b" stroke-width="4" stroke-opacity="0.8" filter="url(#bowl-glow)" />
+
+  <!-- Moving sphere on right front side of orbit -->
+  <circle cx="546" cy="298" r="46" fill="url(#bowl-halo)" />
+  <circle cx="546" cy="298" r="22" fill="url(#bowl-ball)" stroke="#fef3c7" stroke-width="2" />
+
+  <!-- Velocity vector (tangent) -->
+  <line x1="546" y1="298" x2="626" y2="278" stroke="#34d399" stroke-width="4.5" stroke-linecap="round" marker-end="url(#bowl-arr-emerald)" />
+  <text x="646" y="274" text-anchor="middle" fill="#6ee7b7" font-size="24" font-weight="700" font-style="italic">v</text>
+
+  <!-- Normal force vector (inward and up) -->
+  <line x1="546" y1="298" x2="466" y2="228" stroke="#38bdf8" stroke-width="4.5" stroke-linecap="round" marker-end="url(#bowl-arr-cyan)" />
+  <text x="448" y="218" text-anchor="middle" fill="#7dd3fc" font-size="26" font-weight="700" font-style="italic">N</text>
+
+  <!-- Gravity vector (downward) -->
+  <line x1="546" y1="298" x2="546" y2="386" stroke="#fbbf24" stroke-width="4.5" stroke-linecap="round" marker-end="url(#bowl-arr-amber)" />
+  <text x="580" y="388" text-anchor="middle" fill="#fcd34d" font-size="24" font-weight="700" font-style="italic">mg</text>
+
+  <!-- Formula pill -->
+  <rect x="40" y="36" width="234" height="54" rx="14" fill="#0f172a" fill-opacity="0.88" stroke="#38bdf8" stroke-opacity="0.4" stroke-width="2" />
+  <text x="157" y="71" text-anchor="middle" fill="#e0f2fe" font-size="22" font-weight="700">y = x² / a + z² / b</text>
+
+  <!-- Bottom label -->
+  <text x="400" y="454" text-anchor="middle" fill="#cbd5e1" font-size="20" font-weight="600" letter-spacing="1.2">PARABOLIC BOWL LAB</text>
+</svg>

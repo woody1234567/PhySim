@@ -506,7 +506,7 @@ function addToChart(b: number, theta: number) {
   updateChart();
 }
 
-function updateChart() { if (!chartInstance) return; chartInstance.data.datasets[0].data = chartDataPoints.value; chartInstance.update(); }
+function updateChart() { if (!chartInstance || !chartInstance.data.datasets[0]) return; chartInstance.data.datasets[0].data = chartDataPoints.value; chartInstance.update(); }
 function clearChart() { chartDataPoints.value = []; scatteringAngle.value = null; updateChart(); }
 
 function logFrame() {

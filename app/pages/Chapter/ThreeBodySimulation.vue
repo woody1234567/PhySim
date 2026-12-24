@@ -716,7 +716,7 @@
                       {{ body.label }}
                     </span>
                     <span class="text-[10px] opacity-75">
-                      m = {{ masses[idx].toFixed(1) }} kg
+                      m = {{ (masses[idx] ?? 0).toFixed(1) }} kg
                     </span>
                   </div>
                   <div class="grid grid-cols-3 gap-x-2 text-[10px]">

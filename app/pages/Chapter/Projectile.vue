@@ -2206,11 +2206,13 @@ const updateChart = () => {
   }
   const cfg = getChartConfig();
   chartInstance.data.datasets = cfg.datasets;
-  if (chartInstance.options.scales?.x?.title) {
-    chartInstance.options.scales.x.title.text = cfg.xTitle;
+  const xScale = chartInstance.options.scales?.x as { title?: { text: string } } | undefined;
+  if (xScale?.title) {
+    xScale.title.text = cfg.xTitle;
   }
-  if (chartInstance.options.scales?.y?.title) {
-    chartInstance.options.scales.y.title.text = cfg.yTitle;
+  const yScale = chartInstance.options.scales?.y as { title?: { text: string } } | undefined;
+  if (yScale?.title) {
+    yScale.title.text = cfg.yTitle;
   }
   chartInstance.update("none");
 };

@@ -25,6 +25,9 @@
     "@iconify-json/lucide": "^1.2.87",
     "@nuxt/icon": "2.2.1",
     "@types/katex": "^0.16.8",
-    "baseline-browser-mapping": "^2.9.19"
+    "@types/three": "^0.188.0",
+    "baseline-browser-mapping": "^2.9.19",
+    "typescript": "5.9.3",
+    "vue-tsc": "^3.4.4"
   }
 }

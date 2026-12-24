@@ -1596,12 +1596,18 @@ function updateWaveRibbon() {
     return;
   }
 
-  const latestT = waveHistory[count - 1].t;
+  const latestSample = waveHistory[count - 1];
+  if (!latestSample) {
+    waveGeometry.setDrawRange(0, 0);
+    return;
+  }
+  const latestT = latestSample.t;
   const timeWindow = 8.0; // seconds displayed along wave ribbon
 
   let written = 0;
   for (let i = count - 1; i >= 0 && written < WAVE_MAX_SAMPLES; i--) {
     const sample = waveHistory[i];
+    if (!sample) continue;
     const age = latestT - sample.t;
     if (age > timeWindow) break;
     const z = WAVE_START_Z - (age / timeWindow) * WAVE_Z_SPAN;

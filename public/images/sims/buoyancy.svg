@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+  <defs>
+    <linearGradient id="buoy-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0b1120" />
+      <stop offset="50%" stop-color="#0f172a" />
+      <stop offset="100%" stop-color="#080d1a" />
+    </linearGradient>
+    <pattern id="buoy-grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#94a3b8" stroke-width="1" stroke-opacity="0.07" />
+    </pattern>
+    <linearGradient id="buoy-water" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.42" />
+      <stop offset="100%" stop-color="#0369a1" stop-opacity="0.62" />
+    </linearGradient>
+    <linearGradient id="buoy-block" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#fde68a" />
+      <stop offset="50%" stop-color="#f59e0b" />
+      <stop offset="100%" stop-color="#b45309" />
+    </linearGradient>
+    <filter id="buoy-glow" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="3.5" result="blur" />
+      <feMerge>
+        <feMergeNode in="blur" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+    <marker id="buoy-arr-cyan" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8" />
+    </marker>
+    <marker id="buoy-arr-amber" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#fbbf24" />
+    </marker>
+  </defs>
+
+  <rect width="800" height="500" fill="url(#buoy-bg)" />
+  <rect width="800" height="500" fill="url(#buoy-grid)" />
+
+  <!-- Tank walls -->
+  <path d="M 180 120 L 180 416 Q 180 426 190 426 L 610 426 Q 620 426 620 416 L 620 120" fill="none" stroke="#94a3b8" stroke-width="5" stroke-linecap="round" />
+
+  <!-- Water body -->
+  <rect x="184" y="218" width="432" height="204" rx="4" fill="url(#buoy-water)" />
+  <!-- Water surface line -->
+  <path d="M 184 218 Q 250 212 310 218 T 436 218 T 562 218 T 616 218" fill="none" stroke="#7dd3fc" stroke-width="4" filter="url(#buoy-glow)" />
+
+  <!-- Floating block (partially submerged) -->
+  <rect x="330" y="156" width="140" height="140" rx="10" fill="url(#buoy-block)" stroke="#fef3c7" stroke-width="3" />
+  <!-- Submerged overlay tint on block -->
+  <rect x="330" y="218" width="140" height="78" rx="4" fill="#0ea5e9" fill-opacity="0.28" />
+
+  <!-- Bubbles -->
+  <circle cx="248" cy="316" r="6" fill="none" stroke="#bae6fd" stroke-width="2" opacity="0.65" />
+  <circle cx="264" cy="278" r="4" fill="none" stroke="#bae6fd" stroke-width="2" opacity="0.55" />
+  <circle cx="536" cy="332" r="7" fill="none" stroke="#bae6fd" stroke-width="2" opacity="0.65" />
+  <circle cx="554" cy="288" r="4.5" fill="none" stroke="#bae6fd" stroke-width="2" opacity="0.55" />
+  <circle cx="496" cy="372" r="5" fill="none" stroke="#bae6fd" stroke-width="2" opacity="0.5" />
+
+  <!-- Center dot -->
+  <circle cx="400" cy="226" r="5" fill="#ffffff" />
+
+  <!-- Buoyant force arrow (upward) -->
+  <line x1="400" y1="226" x2="400" y2="96" stroke="#38bdf8" stroke-width="6" stroke-linecap="round" marker-end="url(#buoy-arr-cyan)" />
+  <text x="448" y="114" text-anchor="middle" fill="#7dd3fc" font-size="28" font-weight="700" font-style="italic">F_b</text>
+
+  <!-- Weight arrow (downward) -->
+  <line x1="400" y1="226" x2="400" y2="356" stroke="#fbbf24" stroke-width="6" stroke-linecap="round" marker-end="url(#buoy-arr-amber)" />
+  <text x="448" y="352" text-anchor="middle" fill="#fcd34d" font-size="28" font-weight="700" font-style="italic">mg</text>
+
+  <!-- Formula pill -->
+  <rect x="40" y="36" width="222" height="54" rx="14" fill="#0f172a" fill-opacity="0.88" stroke="#38bdf8" stroke-opacity="0.4" stroke-width="2" />
+  <text x="151" y="71" text-anchor="middle" fill="#e0f2fe" font-size="22" font-weight="700">F_b = ρ_f V_sub g</text>
+
+  <!-- Right density ratio pill -->
+  <text x="700" y="252" text-anchor="middle" fill="#7dd3fc" font-size="22" font-weight="700">ρ_b / ρ_f</text>
+  <line x1="628" y1="218" x2="660" y2="218" stroke="#7dd3fc" stroke-width="2" stroke-dasharray="4 4" />
+  <text x="698" y="210" text-anchor="middle" fill="#cbd5e1" font-size="18" font-weight="600">surface</text>
+
+  <!-- Bottom label -->
+  <text x="400" y="464" text-anchor="middle" fill="#cbd5e1" font-size="20" font-weight="600" letter-spacing="1.2">ARCHIMEDES BUOYANCY</text>
+</svg>
