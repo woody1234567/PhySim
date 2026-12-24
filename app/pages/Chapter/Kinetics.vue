@@ -22,7 +22,7 @@
           <!-- Overlay UI -->
           <div class="absolute top-4 left-4 z-10 flex flex-col gap-2">
             <h1 class="text-2xl font-bold text-slate-800 drop-shadow-md">
-              ⚡ Physics Lab
+              ⚡ {{ ui.title }}
             </h1>
             <div class="badge badge-primary badge-lg shadow-sm">
               t: {{ currentTime.toFixed(2) }} s
@@ -31,7 +31,7 @@
               v-if="isFinished"
               class="badge badge-error badge-lg animate-pulse shadow-sm"
             >
-              Impact Detected
+              {{ ui.impactDetected }}
             </div>
           </div>
 
@@ -60,7 +60,7 @@
           <button
             @click="showHelpModal = true"
             class="absolute top-20 left-4 btn btn-circle btn-ghost btn-md z-10 text-primary-focus bg-base-100/50 backdrop-blur hover:bg-base-200 transition-all"
-            title="Physics Explanation"
+            :title="ui.physicsExplanation"
           >
             <Icon name="heroicons:question-mark-circle" class="text-3xl" />
           </button>
@@ -70,10 +70,53 @@
             <div class="modal-box max-w-2xl bg-base-100 border border-base-300 text-base-content">
               <h3 class="font-bold text-2xl mb-4 flex items-center gap-2">
                 <Icon name="heroicons:academic-cap" class="text-primary text-3xl" />
-                Physics Concepts: Kinetics & Trajectory
+                {{ ui.helpTitle }}
               </h3>
 
-              <div class="space-y-4 text-sm leading-relaxed overflow-y-auto max-h-[70vh] pr-2">
+              <div v-if="isZh" class="space-y-4 text-sm leading-relaxed overflow-y-auto max-h-[70vh] pr-2">
+                <section>
+                  <h4 class="font-bold text-lg text-secondary">1. 拋體運動</h4>
+                  <p>
+                    球的軌跡由初速度（<MathLatex formula="v_0" />）分解為水平與垂直分量所決定：
+                  </p>
+                  <ul class="list-disc ml-6 mt-2 space-y-1">
+                    <li><strong>水平分量（<MathLatex formula="v_x" />）：</strong> <MathLatex formula="v_0 \cdot \cos(\theta)" /> — 忽略空氣阻力時為等速。</li>
+                    <li><strong>垂直分量（<MathLatex formula="v_y" />）：</strong> <MathLatex formula="v_0 \cdot \sin(\theta) - g \cdot t" /> — 受重力加速度影響。</li>
+                  </ul>
+                </section>
+
+                <section>
+                  <h4 class="font-bold text-lg text-secondary">2. 位置方程式</h4>
+                  <div class="bg-base-200 p-3 rounded-lg font-mono text-center my-2 italic">
+                    <MathLatex formula="x(t) = v_{0x} \cdot t" :inline="false" />
+                    <MathLatex formula="y(t) = h_0 + v_{0y} \cdot t - \frac{1}{2} g t^2" :inline="false" />
+                  </div>
+                  <p>
+                    其中 <MathLatex formula="h_0" /> 為初始高度，<MathLatex formula="g" /> 為重力加速度。
+                  </p>
+                </section>
+
+                <section>
+                  <h4 class="font-bold text-lg text-secondary">3. 斜面互動</h4>
+                  <p>
+                    地面可依角度（<MathLatex formula="\alpha" />）傾斜，這會改變撞擊表面的法向量，進而影響球的彈跳與滾動方式：
+                  </p>
+                  <ul class="list-disc ml-6 space-y-1">
+                    <li><strong>摩擦力：</strong> 依據正向力分量與摩擦係數（<MathLatex formula="\mu" />）計算。</li>
+                    <li><strong>撞擊：</strong> 碰撞處理交由 Cannon-es 物理引擎負責，模擬彈性恢復係數。</li>
+                  </ul>
+                </section>
+
+                <section>
+                  <h4 class="font-bold text-lg text-secondary">4. 參數說明</h4>
+                  <ul class="list-disc ml-6 space-y-2">
+                    <li><strong>發射仰角：</strong> 控制初速度方向；在平坦地面上 45° 通常可達最大射程。</li>
+                    <li><strong>初始高度：</strong> 增加飛行時間與初始位能。</li>
+                    <li><strong>地面傾角：</strong> 模擬「上坡」（正值）或「下坡」（負值）條件。</li>
+                  </ul>
+                </section>
+              </div>
+              <div v-else class="space-y-4 text-sm leading-relaxed overflow-y-auto max-h-[70vh] pr-2">
                 <section>
                   <h4 class="font-bold text-lg text-secondary">1. Projectile Motion</h4>
                   <p>
@@ -118,11 +161,11 @@
               </div>
 
               <div class="modal-action mt-6">
-                <button class="btn btn-primary" @click="showHelpModal = false">Got it!</button>
+                <button class="btn btn-primary" @click="showHelpModal = false">{{ ui.gotIt }}</button>
               </div>
             </div>
             <form method="dialog" class="modal-backdrop">
-              <button @click="showHelpModal = false">close</button>
+              <button @click="showHelpModal = false">{{ ui.close }}</button>
             </form>
           </dialog>
 
@@ -142,7 +185,7 @@
         >
           <div class="flex justify-between items-center mb-2">
             <h2 class="text-xl font-bold flex items-center gap-2">
-              <span>⚙️ Configuration</span>
+              <span>⚙️ {{ ui.configuration }}</span>
             </h2>
             <UButton
               icon="i-lucide-book-open"
@@ -159,14 +202,14 @@
           >
             <input type="radio" name="accordion-1" checked />
             <div class="collapse-title text-lg font-medium">
-              Parameters & Control
+              {{ ui.parametersAndControl }}
             </div>
             <div class="collapse-content space-y-3">
               <!-- Input Grid -->
               <div class="grid grid-cols-2 gap-2">
                 <div class="form-control w-full">
                   <label class="label"
-                    ><span class="label-text-alt">Mass (kg)</span></label
+                    ><span class="label-text-alt">{{ ui.mass }}</span></label
                   >
                   <input
                     type="number"
@@ -177,7 +220,7 @@
                 </div>
                 <div class="form-control w-full">
                   <label class="label"
-                    ><span class="label-text-alt">Gravity (m/s²)</span></label
+                    ><span class="label-text-alt">{{ ui.gravity }}</span></label
                   >
                   <input
                     type="number"
@@ -188,7 +231,7 @@
                 </div>
                 <div class="form-control w-full">
                   <label class="label"
-                    ><span class="label-text-alt">Init Speed (m/s)</span></label
+                    ><span class="label-text-alt">{{ ui.initSpeed }}</span></label
                   >
                   <input
                     type="number"
@@ -199,7 +242,7 @@
                 <div class="form-control w-full">
                   <label class="label"
                     ><span class="label-text-alt"
-                      >Launch Angle (deg)</span
+                      >{{ ui.launchAngle }}</span
                     ></label
                   >
                   <input
@@ -210,7 +253,7 @@
                 </div>
                 <div class="form-control w-full">
                   <label class="label"
-                    ><span class="label-text-alt">Init Height (m)</span></label
+                    ><span class="label-text-alt">{{ ui.initHeight }}</span></label
                   >
                   <input
                     type="number"
@@ -221,7 +264,7 @@
                 <div class="form-control w-full">
                   <label class="label"
                     ><span class="label-text-alt"
-                      >Slope Angle (deg)</span
+                      >{{ ui.slopeAngle }}</span
                     ></label
                   >
                   <input
@@ -233,7 +276,7 @@
                 <div class="form-control w-full col-span-2">
                   <label class="label"
                     ><span class="label-text-alt"
-                      >Friction Coeff (0-1)</span
+                      >{{ ui.frictionCoeff }}</span
                     ></label
                   >
                   <input
@@ -255,20 +298,20 @@
                   @click="startSimulation"
                   class="btn btn-primary w-full"
                 >
-                  {{ currentTime > 0 ? "Resume" : "Start Simulation" }}
+                  {{ currentTime > 0 ? ui.resume : ui.startSimulation }}
                 </button>
                 <button
                   v-else
                   @click="pauseSimulation"
                   class="btn btn-warning w-full"
                 >
-                  Pause
+                  {{ ui.pause }}
                 </button>
                 <button
                   @click="resetSimulation"
                   class="btn btn-outline btn-error w-full"
                 >
-                  Reset / Reload
+                  {{ ui.resetReload }}
                 </button>
               </div>
             </div>
@@ -279,33 +322,33 @@
             class="collapse collapse-arrow bg-base-200 border border-base-300"
           >
             <input type="radio" name="accordion-1" />
-            <div class="collapse-title text-lg font-medium">Live Telemetry</div>
+            <div class="collapse-title text-lg font-medium">{{ ui.liveTelemetry }}</div>
             <div class="collapse-content">
               <div class="overflow-x-auto">
                 <table class="table table-xs table-zebra w-full font-mono">
                   <tbody>
                     <tr>
-                      <th>Time</th>
+                      <th>{{ ui.time }}</th>
                       <td>{{ liveData.t }} s</td>
                     </tr>
                     <tr>
-                      <th>Pos X</th>
+                      <th>{{ ui.posX }}</th>
                       <td>{{ liveData.x }} m</td>
                     </tr>
                     <tr>
-                      <th>Pos Y</th>
+                      <th>{{ ui.posY }}</th>
                       <td>{{ liveData.y }} m</td>
                     </tr>
                     <tr>
-                      <th>Pos Z</th>
+                      <th>{{ ui.posZ }}</th>
                       <td>{{ liveData.z }} m</td>
                     </tr>
                     <tr>
-                      <th>Vel |V|</th>
+                      <th>{{ ui.vel }}</th>
                       <td>{{ liveData.v }} m/s</td>
                     </tr>
                     <tr>
-                      <th>Acc |A|</th>
+                      <th>{{ ui.acc }}</th>
                       <td>{{ liveData.a }} m/s²</td>
                     </tr>
                   </tbody>
@@ -315,7 +358,7 @@
                 @click="downloadCSV"
                 class="btn btn-xs btn-ghost w-full mt-2 border border-base-content/20"
               >
-                📥 Export CSV Log
+                📥 {{ ui.exportCsv }}
               </button>
             </div>
           </div>
@@ -326,7 +369,7 @@
           >
             <input type="radio" name="accordion-1" />
             <div class="collapse-title text-lg font-medium">
-              Analysis & Charts
+              {{ ui.analysisCharts }}
             </div>
             <div class="collapse-content">
               <div class="w-full h-48 mb-2 bg-white rounded p-2">
@@ -334,12 +377,12 @@
               </div>
               <div class="flex gap-2">
                 <button @click="updateChart" class="btn btn-sm btn-info flex-1">
-                  Plot Chart
+                  {{ ui.plotChart }}
                 </button>
               </div>
               <div class="form-control mt-2">
                 <label class="label cursor-pointer">
-                  <span class="label-text text-xs">Auto-plot on finish</span>
+                  <span class="label-text text-xs">{{ ui.autoPlotOnFinish }}</span>
                   <input
                     type="checkbox"
                     v-model="autoPlot"
@@ -370,7 +413,7 @@
  * - chart.js
  */
 
-import { ref, reactive, onMounted, onUnmounted, shallowRef, watch } from "vue";
+import { ref, reactive, computed, onMounted, onUnmounted, shallowRef, watch } from "vue";
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import * as CANNON from "cannon-es";
@@ -378,6 +421,86 @@ import { Chart, registerables } from "chart.js";
 
 // Register Chart.js components
 Chart.register(...registerables);
+
+const { locale } = useI18n();
+const isZh = computed(() => locale.value === "zh-TW");
+const ui = computed(() =>
+  isZh.value
+    ? {
+        title: "物理實驗室",
+        impactDetected: "偵測到撞擊",
+        physicsExplanation: "物理原理說明",
+        helpTitle: "物理概念：動力學與拋體軌跡",
+        gotIt: "了解了！",
+        close: "關閉",
+        configuration: "設定",
+        parametersAndControl: "參數與控制",
+        mass: "質量 (kg)",
+        gravity: "重力加速度 (m/s²)",
+        initSpeed: "初速率 (m/s)",
+        launchAngle: "發射仰角 (deg)",
+        initHeight: "初始高度 (m)",
+        slopeAngle: "地面傾角 (deg)",
+        frictionCoeff: "摩擦係數 (0-1)",
+        resume: "繼續",
+        startSimulation: "開始模擬",
+        pause: "暫停",
+        resetReload: "重設 / 重新載入",
+        liveTelemetry: "即時遙測數據",
+        time: "時間",
+        posX: "位置 X",
+        posY: "位置 Y",
+        posZ: "位置 Z",
+        vel: "速度 |V|",
+        acc: "加速度 |A|",
+        exportCsv: "匯出 CSV 紀錄",
+        analysisCharts: "分析與圖表",
+        plotChart: "繪製圖表",
+        autoPlotOnFinish: "結束時自動繪圖",
+        chartHeight: "高度 (Y)",
+        chartVelocity: "速度 (m/s)",
+        chartTimeAxis: "時間 (s)",
+        chartPositionAxis: "位置 (m)",
+        chartVelocityAxis: "速度 (m/s)",
+      }
+    : {
+        title: "Physics Lab",
+        impactDetected: "Impact Detected",
+        physicsExplanation: "Physics Explanation",
+        helpTitle: "Physics Concepts: Kinetics & Trajectory",
+        gotIt: "Got it!",
+        close: "close",
+        configuration: "Configuration",
+        parametersAndControl: "Parameters & Control",
+        mass: "Mass (kg)",
+        gravity: "Gravity (m/s²)",
+        initSpeed: "Init Speed (m/s)",
+        launchAngle: "Launch Angle (deg)",
+        initHeight: "Init Height (m)",
+        slopeAngle: "Slope Angle (deg)",
+        frictionCoeff: "Friction Coeff (0-1)",
+        resume: "Resume",
+        startSimulation: "Start Simulation",
+        pause: "Pause",
+        resetReload: "Reset / Reload",
+        liveTelemetry: "Live Telemetry",
+        time: "Time",
+        posX: "Pos X",
+        posY: "Pos Y",
+        posZ: "Pos Z",
+        vel: "Vel |V|",
+        acc: "Acc |A|",
+        exportCsv: "Export CSV Log",
+        analysisCharts: "Analysis & Charts",
+        plotChart: "Plot Chart",
+        autoPlotOnFinish: "Auto-plot on finish",
+        chartHeight: "Height (Y)",
+        chartVelocity: "Velocity (m/s)",
+        chartTimeAxis: "Time (s)",
+        chartPositionAxis: "Position (m)",
+        chartVelocityAxis: "Velocity (m/s)",
+      }
+);
 
 // --- 1. STATE & CONFIGURATION ---
 
@@ -760,7 +883,7 @@ function initChart() {
       labels: [],
       datasets: [
         {
-          label: "Height (Y)",
+          label: ui.value.chartHeight,
           data: [],
           borderColor: "rgb(255, 99, 132)",
           backgroundColor: "rgba(255, 99, 132, 0.5)",
@@ -768,7 +891,7 @@ function initChart() {
           tension: 0.1,
         },
         {
-          label: "Velocity (m/s)",
+          label: ui.value.chartVelocity,
           data: [],
           borderColor: "rgb(53, 162, 235)",
           backgroundColor: "rgba(53, 162, 235, 0.5)",
@@ -782,19 +905,19 @@ function initChart() {
       maintainAspectRatio: false,
       interaction: { mode: "index", intersect: false },
       scales: {
-        x: { title: { display: true, text: "Time (s)" } },
+        x: { title: { display: true, text: ui.value.chartTimeAxis } },
         y: {
           type: "linear",
           display: true,
           position: "left",
-          title: { display: true, text: "Position (m)" },
+          title: { display: true, text: ui.value.chartPositionAxis },
         },
         y1: {
           type: "linear",
           display: true,
           position: "right",
           grid: { drawOnChartArea: false },
-          title: { display: true, text: "Velocity (m/s)" },
+          title: { display: true, text: ui.value.chartVelocityAxis },
         },
       },
     },
@@ -840,6 +963,17 @@ function downloadCSV() {
 }
 
 watch(params, () => { if (!isRunning.value) resetSimulation(); });
+
+watch(locale, () => {
+  if (!chartInstance) return;
+  if (chartInstance.data.datasets[0]) chartInstance.data.datasets[0].label = ui.value.chartHeight;
+  if (chartInstance.data.datasets[1]) chartInstance.data.datasets[1].label = ui.value.chartVelocity;
+  const scales = chartInstance.options.scales as any;
+  if (scales?.x?.title) scales.x.title.text = ui.value.chartTimeAxis;
+  if (scales?.y?.title) scales.y.title.text = ui.value.chartPositionAxis;
+  if (scales?.y1?.title) scales.y1.title.text = ui.value.chartVelocityAxis;
+  chartInstance.update();
+});
 </script>
 
 <style scoped>

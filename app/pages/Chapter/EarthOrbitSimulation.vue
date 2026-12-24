@@ -14,7 +14,7 @@
       <div
         class="absolute top-4 left-4 text-white/50 text-xs pointer-events-none select-none z-10"
       >
-        Three.js + Cannon-es Physics
+        {{ ui.engineLabel }}
       </div>
     </div>
 
@@ -42,13 +42,13 @@
           class="collapse-title text-sm font-bold bg-base-100 uppercase tracking-wide"
           @click="panels.controls = !panels.controls"
         >
-          Control Panel
+          {{ ui.controlPanel }}
         </div>
         <div class="collapse-content bg-base-200 pt-4 space-y-4">
           <!-- Orbit Speed Scale -->
           <div class="form-control w-full">
             <label class="label pb-1">
-              <span class="label-text font-bold">Orbit Speed Scale</span>
+              <span class="label-text font-bold">{{ ui.orbitSpeedScale }}</span>
               <span class="label-text-alt">{{ orbitSpeedScale }}x</span>
             </label>
             <input
@@ -64,7 +64,7 @@
           <!-- Time Scale -->
           <div class="form-control w-full">
             <label class="label pb-1">
-              <span class="label-text font-bold">Time Scale</span>
+              <span class="label-text font-bold">{{ ui.timeScale }}</span>
               <span class="label-text-alt">{{ timeScale }}x</span>
             </label>
             <input
@@ -80,7 +80,7 @@
           <!-- Show Vectors -->
           <div class="form-control">
             <label class="label cursor-pointer justify-start gap-4 p-0">
-              <span class="label-text font-bold">Show Vectors</span>
+              <span class="label-text font-bold">{{ ui.showVectors }}</span>
               <input
                 type="checkbox"
                 class="toggle toggle-primary toggle-sm"
@@ -92,13 +92,13 @@
           <!-- Action Buttons -->
           <div class="flex gap-2 pt-2">
             <button class="btn btn-primary flex-1 btn-sm" @click="togglePause">
-              {{ isPaused ? "Resume" : "Pause" }}
+              {{ isPaused ? ui.resume : ui.pause }}
             </button>
             <button
               class="btn btn-warning flex-1 btn-sm"
               @click="restartSimulation"
             >
-              Restart
+              {{ ui.restart }}
             </button>
           </div>
         </div>
@@ -113,26 +113,26 @@
           class="collapse-title text-sm font-bold bg-base-100 uppercase tracking-wide"
           @click="panels.data = !panels.data"
         >
-          Live Data
+          {{ ui.liveData }}
         </div>
         <div class="collapse-content bg-base-200 pt-4 space-y-2">
           <div class="grid grid-cols-2 gap-x-4 gap-y-1 text-xs font-mono">
-            <span class="opacity-70">Times (s):</span>
+            <span class="opacity-70">{{ ui.time }}</span>
             <span class="text-right">{{ dataDisplay.t }}</span>
-            <span class="opacity-70">Pos X (AU):</span>
+            <span class="opacity-70">{{ ui.posX }}</span>
             <span class="text-right">{{ dataDisplay.x }}</span>
-            <span class="opacity-70">Pos Y (AU):</span>
+            <span class="opacity-70">{{ ui.posY }}</span>
             <span class="text-right">{{ dataDisplay.y }}</span>
-            <span class="opacity-70">Pos Z (AU):</span>
+            <span class="opacity-70">{{ ui.posZ }}</span>
             <span class="text-right">{{ dataDisplay.z }}</span>
-            <span class="opacity-70">Vel (km/s):</span>
+            <span class="opacity-70">{{ ui.vel }}</span>
             <span class="text-right">{{ dataDisplay.v }}</span>
           </div>
           <button
             class="btn btn-outline btn-xs w-full mt-2"
             @click="exportSimulationCSV"
           >
-            Export Simulation CSV
+            {{ ui.exportSimCsv }}
           </button>
         </div>
       </div>
@@ -146,7 +146,7 @@
           class="collapse-title text-sm font-bold bg-base-100 uppercase tracking-wide"
           @click="panels.charts = !panels.charts"
         >
-          Chart Panel
+          {{ ui.chartPanel }}
         </div>
         <div class="collapse-content bg-base-200 pt-4 space-y-4">
           <div class="h-48 w-full bg-base-100 rounded p-2 relative">
@@ -156,7 +156,7 @@
           <!-- Window Slider -->
           <div class="form-control w-full">
             <label class="label pb-1">
-              <span class="label-text font-bold">Window (Real Sec)</span>
+              <span class="label-text font-bold">{{ ui.windowRealSec }}</span>
               <span class="label-text-alt">{{ chartWindowSeconds }}s</span>
             </label>
             <input
@@ -174,13 +174,13 @@
               class="btn btn-ghost btn-xs flex-1 border border-base-content/10"
               @click="resetCharts"
             >
-              Plot Chart (Reset)
+              {{ ui.plotReset }}
             </button>
             <button
               class="btn btn-ghost btn-xs flex-1 border border-base-content/10"
               @click="exportChartCSV"
             >
-              Export Chart CSV
+              {{ ui.exportChartCsv }}
             </button>
           </div>
         </div>
@@ -190,11 +190,62 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted, onUnmounted, reactive, watch, nextTick } from "vue";
+import { ref, computed, onMounted, onUnmounted, reactive, watch, nextTick } from "vue";
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import * as CANNON from "cannon-es";
 import Chart from "chart.js/auto";
+
+const { locale } = useI18n();
+const ui = computed(() =>
+  locale.value === "zh-TW"
+    ? {
+        engineLabel: "Three.js + Cannon-es 物理引擎",
+        controlPanel: "控制面板",
+        orbitSpeedScale: "軌道速度倍率",
+        timeScale: "時間倍率",
+        showVectors: "顯示向量",
+        resume: "繼續",
+        pause: "暫停",
+        restart: "重新開始",
+        liveData: "即時數據",
+        time: "時間 (s)：",
+        posX: "位置 X (AU)：",
+        posY: "位置 Y (AU)：",
+        posZ: "位置 Z (AU)：",
+        vel: "速度 (km/s)：",
+        exportSimCsv: "匯出模擬 CSV",
+        chartPanel: "圖表面板",
+        windowRealSec: "時間視窗 (真實秒數)",
+        plotReset: "重繪圖表 (重設)",
+        exportChartCsv: "匯出圖表 CSV",
+        chartDistance: "地球距離 (AU)",
+        chartSpeed: "地球速率 (km/s)",
+      }
+    : {
+        engineLabel: "Three.js + Cannon-es Physics",
+        controlPanel: "Control Panel",
+        orbitSpeedScale: "Orbit Speed Scale",
+        timeScale: "Time Scale",
+        showVectors: "Show Vectors",
+        resume: "Resume",
+        pause: "Pause",
+        restart: "Restart",
+        liveData: "Live Data",
+        time: "Times (s):",
+        posX: "Pos X (AU):",
+        posY: "Pos Y (AU):",
+        posZ: "Pos Z (AU):",
+        vel: "Vel (km/s):",
+        exportSimCsv: "Export Simulation CSV",
+        chartPanel: "Chart Panel",
+        windowRealSec: "Window (Real Sec)",
+        plotReset: "Plot Chart (Reset)",
+        exportChartCsv: "Export Chart CSV",
+        chartDistance: "Earth Distance (AU)",
+        chartSpeed: "Earth Speed (km/s)",
+      }
+);
 
 // 1. CONSTANTS (DSL)
 // --------------------------------------------------------------------------
@@ -370,7 +421,7 @@ const initChart = () => {
       labels: [],
       datasets: [
         {
-          label: "Earth Distance (AU)",
+          label: ui.value.chartDistance,
           data: [],
           borderColor: "rgb(75, 192, 192)",
           borderWidth: 1.5,
@@ -378,7 +429,7 @@ const initChart = () => {
           tension: 0.1,
         },
         {
-          label: "Earth Speed (km/s)",
+          label: ui.value.chartSpeed,
           data: [],
           borderColor: "rgb(255, 99, 132)",
           borderWidth: 1.5,
@@ -640,6 +691,17 @@ const exportChartCSV = () => {
 
 // 6. LIFECYCLE
 // --------------------------------------------------------------------------
+watch(locale, () => {
+  if (!chartInstance) return;
+  if (chartInstance.data.datasets[0]) {
+    chartInstance.data.datasets[0].label = ui.value.chartDistance;
+  }
+  if (chartInstance.data.datasets[1]) {
+    chartInstance.data.datasets[1].label = ui.value.chartSpeed;
+  }
+  chartInstance.update("none");
+});
+
 onMounted(() => {
   if (import.meta.client) {
     initPhysics();

@@ -22,7 +22,7 @@
           class="flex items-center gap-3 rounded-xl bg-slate-900 px-5 py-3 text-slate-100 shadow-xl border border-slate-700"
         >
           <span class="loading loading-spinner loading-md text-amber-400"></span>
-          <span class="text-sm font-medium">Loading low-poly lab assets...</span>
+          <span class="text-sm font-medium">{{ ui.loadingAssets }}</span>
         </div>
       </div>
 
@@ -32,7 +32,7 @@
         class="absolute bottom-4 left-4 z-10 alert alert-warning py-2 px-3 text-xs max-w-sm shadow-lg"
       >
         <Icon name="lucide:alert-triangle" class="h-4 w-4 shrink-0" />
-        <span>Some 3D models failed to load; using fallback geometry.</span>
+        <span>{{ ui.assetFallback }}</span>
       </div>
 
       <!-- Top-Left Simulation HUD -->
@@ -43,42 +43,42 @@
           class="font-bold text-amber-300 tracking-wide mb-1 flex items-center gap-1.5 font-sans"
         >
           <Icon name="lucide:atom" class="h-4 w-4" />
-          Rutherford Scattering Lab
+          {{ ui.hudTitle }}
         </div>
         <div class="flex justify-between gap-4">
-          <span class="text-slate-300">Status:</span>
+          <span class="text-slate-300">{{ ui.statusLabel }}</span>
           <span :class="statusColorClass" class="font-semibold">{{
             simulationStatus
           }}</span>
         </div>
         <div class="flex justify-between gap-4">
-          <span class="text-slate-300">Target:</span>
+          <span class="text-slate-300">{{ ui.targetLabel }}</span>
           <span class="font-sans text-xs font-medium text-amber-200">{{
             currentPresetLabel
           }}</span>
         </div>
         <div class="flex justify-between gap-4">
-          <span class="text-slate-300">Time:</span>
+          <span class="text-slate-300">{{ ui.timeLabel }}</span>
           <span>{{ liveData.t }} s</span>
         </div>
         <div class="pt-1 mt-1 border-t border-white/15 text-[11px] space-y-0.5">
           <div class="flex justify-between gap-4 text-sky-300">
-            <span>Sep r:</span>
+            <span>{{ ui.sepLabel }}</span>
             <span>{{ liveData.r }} m</span>
           </div>
           <div class="flex justify-between gap-4 text-emerald-300">
-            <span>Angle θ:</span>
+            <span>{{ ui.angleLabel }}</span>
             <span v-if="lastScatteringAngle !== null">
-              {{ lastScatteringAngle.toFixed(1) }}° (hit)
+              {{ lastScatteringAngle.toFixed(1) }}° ({{ ui.hitShort }})
             </span>
             <span v-else>{{ liveData.deflDeg }}°</span>
           </div>
           <div class="flex justify-between gap-4 text-amber-300">
-            <span>Theory θ:</span>
+            <span>{{ ui.theoryAngleLabel }}</span>
             <span>{{ theoreticalAngleDeg.toFixed(1) }}°</span>
           </div>
           <div class="flex justify-between gap-4 text-rose-200">
-            <span>Drift ΔE:</span>
+            <span>{{ ui.driftLabel }}</span>
             <span>{{ liveData.energyDriftPct }} %</span>
           </div>
         </div>
@@ -93,11 +93,11 @@
               ? 'btn-primary border-primary'
               : 'bg-slate-900/75 text-slate-100 border-white/15 hover:bg-slate-800'
           "
-          title="Toggle Velocity, Coulomb Force & Closest-Approach Guides"
+          :title="ui.toggleVectorsTitle"
           @click="toggleVectors"
         >
           <Icon name="lucide:move-up-right" class="h-4 w-4" />
-          <span class="hidden sm:inline">Vectors</span>
+          <span class="hidden sm:inline">{{ ui.vectors }}</span>
         </button>
         <button
           class="btn btn-sm rounded-full shadow backdrop-blur transition-all pointer-events-auto border"
@@ -106,11 +106,11 @@
               ? 'btn-info border-info'
               : 'bg-slate-900/75 text-slate-100 border-white/15 hover:bg-slate-800'
           "
-          title="Toggle Analytical Hyperbola Preview"
+          :title="ui.toggleTheoryTitle"
           @click="toggleTheoryCurve"
         >
           <Icon name="lucide:spline" class="h-4 w-4" />
-          <span class="hidden sm:inline">Theory</span>
+          <span class="hidden sm:inline">{{ ui.theory }}</span>
         </button>
         <button
           class="btn btn-sm rounded-full shadow backdrop-blur transition-all pointer-events-auto border"
@@ -119,15 +119,15 @@
               ? 'btn-secondary border-secondary'
               : 'bg-slate-900/75 text-slate-100 border-white/15 hover:bg-slate-800'
           "
-          title="Toggle Trajectory Trails"
+          :title="ui.toggleTrailsTitle"
           @click="toggleTrails"
         >
           <Icon name="lucide:activity" class="h-4 w-4" />
-          <span class="hidden sm:inline">Trails</span>
+          <span class="hidden sm:inline">{{ ui.trails }}</span>
         </button>
         <button
           class="btn btn-circle btn-sm md:btn-md bg-slate-900/80 text-amber-300 border border-white/15 backdrop-blur hover:bg-slate-800 shadow transition-all pointer-events-auto"
-          title="Physics Explanation & Credits"
+          :title="ui.helpBtnTitle"
           @click="showHelpModal = true"
         >
           <Icon name="lucide:help-circle" class="h-5 w-5" />
@@ -142,24 +142,24 @@
         <template v-if="showVectors">
           <span class="flex items-center gap-1.5">
             <span class="inline-block w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
-            v (Velocity)
+            {{ ui.legendV }}
           </span>
           <span class="flex items-center gap-1.5">
             <span class="inline-block w-2.5 h-2.5 rounded-full bg-amber-400"></span>
-            F (Coulomb)
+            {{ ui.legendF }}
           </span>
           <span class="flex items-center gap-1.5">
             <span class="inline-block w-2.5 h-2.5 rounded-full bg-fuchsia-400"></span>
-            r<sub>min</sub> (Closest)
+            r<sub>min</sub> ({{ ui.legendClosest }})
           </span>
         </template>
         <span v-if="showTheoryCurve" class="flex items-center gap-1.5">
           <span class="inline-block w-2.5 h-2.5 rounded-full bg-sky-400"></span>
-          Hyperbola
+          {{ ui.legendHyperbola }}
         </span>
         <span class="flex items-center gap-1.5">
           <span class="inline-block w-2.5 h-2.5 rounded-full bg-lime-400"></span>
-          ZnS Hit
+          {{ ui.legendZns }}
         </span>
       </div>
 
@@ -168,11 +168,11 @@
         v-if="!assetLoadError"
         class="pointer-events-none absolute bottom-4 left-4 z-10 rounded-lg bg-slate-900/60 text-slate-300 backdrop-blur-sm px-2.5 py-1 text-[11px] border border-white/10 hidden sm:flex items-center gap-2"
       >
-        <span>Drag: Orbit</span>
+        <span>{{ ui.camOrbit }}</span>
         <span class="opacity-40">•</span>
-        <span>Right-drag: Pan</span>
+        <span>{{ ui.camPan }}</span>
         <span class="opacity-40">•</span>
-        <span>Scroll: Zoom</span>
+        <span>{{ ui.camZoom }}</span>
       </div>
 
       <!-- Physics Help Modal -->
@@ -182,130 +182,220 @@
         >
           <h3 class="font-bold text-2xl mb-4 flex items-center gap-2">
             <Icon name="lucide:graduation-cap" class="text-primary h-7 w-7" />
-            Physics Concepts: Rutherford Scattering
+            {{ ui.modalTitle }}
           </h3>
 
           <div
             class="space-y-4 text-sm leading-relaxed overflow-y-auto max-h-[70vh] pr-2"
           >
-            <section>
-              <h4 class="font-bold text-lg text-secondary">
-                1. Coulomb Repulsion &amp; Potential Energy
-              </h4>
-              <p>
-                In Rutherford's gold-foil experiment, positively charged alpha
-                particles (<MathLatex formula="q = +2e" />) are scattered by a
-                massive, positively charged atomic nucleus
-                (<MathLatex formula="Q = +Ze" />) fixed at the origin. The
-                electrostatic repulsion follows an inverse-square law:
-              </p>
-              <div class="bg-base-200 p-3 rounded-lg text-center my-2">
-                <MathLatex
-                  formula="\vec{F}(\vec{r}) = \frac{kQq}{r^2}\,\hat{r}, \qquad U(r) = \frac{kQq}{r}"
-                  :inline="false"
-                />
-              </div>
-              <p class="text-xs opacity-80">
-                Because the Coulomb force is conservative, total mechanical
-                energy
-                <MathLatex formula="E = K + U = \tfrac{1}{2}mv^2 + \frac{kQq}{r}" />
-                remains constant throughout the encounter.
-              </p>
-            </section>
+            <template v-if="isZh">
+              <section>
+                <h4 class="font-bold text-lg text-secondary">
+                  1. 庫倫排斥力與位能
+                </h4>
+                <p>
+                  在拉塞福金箔散射實驗中，帶正電的 α 粒子（<MathLatex formula="q = +2e" />）會受到固定在原點、帶正電的原子核（<MathLatex formula="Q = +Ze" />）的排斥。靜電排斥力遵守平方反比定律：
+                </p>
+                <div class="bg-base-200 p-3 rounded-lg text-center my-2">
+                  <MathLatex
+                    formula="\vec{F}(\vec{r}) = \frac{kQq}{r^2}\,\hat{r}, \qquad U(r) = \frac{kQq}{r}"
+                    :inline="false"
+                  />
+                </div>
+                <p class="text-xs opacity-80">
+                  由於庫倫力屬於保守力，總力學能
+                  <MathLatex formula="E = K + U = \tfrac{1}{2}mv^2 + \frac{kQq}{r}" />
+                  在整個散射過程中保持守恆。
+                </p>
+              </section>
 
-            <section>
-              <h4 class="font-bold text-lg text-secondary">
-                2. Impact Parameter &amp; Scattering Angle
-              </h4>
-              <p>
-                The <strong>impact parameter</strong>
-                <MathLatex formula="b" /> is the perpendicular offset between
-                the incoming particle's asymptotic line of motion and the
-                nucleus. For an asymptotic kinetic energy
-                <MathLatex formula="K_0 = \tfrac{1}{2}mv_0^2" />, the exact
-                Rutherford scattering angle is:
-              </p>
-              <div class="bg-base-200 p-3 rounded-lg text-center my-2">
-                <MathLatex
-                  formula="\theta = 2\operatorname{arccot}\!\left(\frac{2 b K_0}{kQq}\right) = 2\operatorname{atan2}(kQq,\; 2bK_0)"
-                  :inline="false"
-                />
-              </div>
-              <p class="text-xs opacity-80">
-                When <MathLatex formula="b = 0" /> (head-on collision), the
-                alpha particle momentarily stops and backscatters at
-                <MathLatex formula="\theta = 180^\circ" />. Most particles have
-                large <MathLatex formula="b" /> and pass nearly undeflected.
-              </p>
-            </section>
+              <section>
+                <h4 class="font-bold text-lg text-secondary">
+                  2. 撞擊參數與散射角
+                </h4>
+                <p>
+                  <strong>撞擊參數</strong> <MathLatex formula="b" /> 是入射粒子漸近運動直線與原子核之間的垂直距離。對無窮遠初動能
+                  <MathLatex formula="K_0 = \tfrac{1}{2}mv_0^2" /> 而言，精確的拉塞福散射角為：
+                </p>
+                <div class="bg-base-200 p-3 rounded-lg text-center my-2">
+                  <MathLatex
+                    formula="\theta = 2\operatorname{arccot}\!\left(\frac{2 b K_0}{kQq}\right) = 2\operatorname{atan2}(kQq,\; 2bK_0)"
+                    :inline="false"
+                  />
+                </div>
+                <p class="text-xs opacity-80">
+                  當 <MathLatex formula="b = 0" />（正面對撞）時，α 粒子會瞬間停下並以
+                  <MathLatex formula="\theta = 180^\circ" /> 反向散射。大多數粒子具有較大的
+                  <MathLatex formula="b" />，因此幾乎不偏轉地通過。
+                </p>
+              </section>
 
-            <section>
-              <h4 class="font-bold text-lg text-secondary">
-                3. Hyperbolic Orbit &amp; Closest Approach
-              </h4>
-              <p>
-                The trajectory is a branch of a hyperbola with head-on turning
-                scale <MathLatex formula="d = kQq / K_0" /> and eccentricity
-                <MathLatex formula="e = \sqrt{1 + (2b/d)^2}" />. Conserving both
-                energy and angular momentum
-                <MathLatex formula="L = mv_0b" /> yields the exact distance of
-                closest approach:
-              </p>
-              <div class="bg-base-200 p-3 rounded-lg text-center my-2">
-                <MathLatex
-                  formula="r_{\min} = \frac{d + \sqrt{d^2 + 4b^2}}{2}"
-                  :inline="false"
-                />
-              </div>
-            </section>
+              <section>
+                <h4 class="font-bold text-lg text-secondary">
+                  3. 雙曲線軌道與最近距離
+                </h4>
+                <p>
+                  散射軌跡為雙曲線的一支，其對撞特徵尺度為
+                  <MathLatex formula="d = kQq / K_0" />，離心率為
+                  <MathLatex formula="e = \sqrt{1 + (2b/d)^2}" />。由能量守恆與角動量守恆
+                  <MathLatex formula="L = mv_0b" /> 可得精確的最近距離：
+                </p>
+                <div class="bg-base-200 p-3 rounded-lg text-center my-2">
+                  <MathLatex
+                    formula="r_{\min} = \frac{d + \sqrt{d^2 + 4b^2}}{2}"
+                    :inline="false"
+                  />
+                </div>
+              </section>
 
-            <section>
-              <h4 class="font-bold text-lg text-secondary">
-                4. How to Explore
-              </h4>
-              <ul class="list-disc ml-6 space-y-1.5">
-                <li>
-                  <strong>Launch / Beam Sweep:</strong> Fire a single alpha
-                  particle to study energy conversion in real time, or click
-                  <em>Beam Sweep (11 α)</em> to observe the full hyperbolic fan
-                  and populate the <MathLatex formula="\theta(b)" /> curve.
-                </li>
-                <li>
-                  <strong>Target Presets:</strong> Switch between Gold (Au),
-                  Silver (Ag), and Copper (Cu) to see how nuclear charge
-                  (<MathLatex formula="Z" />) increases large-angle scattering.
-                </li>
-                <li>
-                  <strong>Asymptotic Launch:</strong> When enabled, the particle
-                  starts on the exact incoming hyperbola for energy
-                  <MathLatex formula="K_0" /> so the simulated trajectory matches
-                  the analytical preview cleanly; disable it to launch straight
-                  along <MathLatex formula="+\hat{x}" /> from the collimator.
-                </li>
-                <li>
-                  <strong>360° ZnS Detector Ring:</strong> Glowing green
-                  scintillation flashes mark every exit hit, including
-                  backscattered (<MathLatex formula="\theta > 90^\circ" />)
-                  trajectories.
-                </li>
-              </ul>
-              <p class="mt-2 text-xs opacity-80">
-                Integration uses a fixed frame step of <code>1/60 s</code> split
-                into 24 symplectic substeps synchronized with
-                <code>cannon-es</code> so energy drift stays tiny even during
-                head-on rebounds.
-              </p>
-            </section>
+              <section>
+                <h4 class="font-bold text-lg text-secondary">
+                  4. 探索指南
+                </h4>
+                <ul class="list-disc ml-6 space-y-1.5">
+                  <li>
+                    <strong>單顆發射 / 粒子束掃描：</strong>發射單顆 α 粒子觀察即時能量轉換，或點擊<em>粒子束掃描 (11 顆 α 粒子)</em> 一次觀察完整雙曲線扇形分布並繪製
+                    <MathLatex formula="\theta(b)" /> 曲線。
+                  </li>
+                  <li>
+                    <strong>靶原子核預設：</strong>切換金 (Au)、銀 (Ag)、銅 (Cu)，觀察核電荷
+                    <MathLatex formula="Z" /> 如何影響大角度散射機率。
+                  </li>
+                  <li>
+                    <strong>漸近線發射：</strong>開啟時，粒子會從對應能量
+                    <MathLatex formula="K_0" /> 的精確雙曲線上出發，使模擬軌跡與解析預覽完全重合；關閉則從準直器沿
+                    <MathLatex formula="+\hat{x}" /> 直線射出。
+                  </li>
+                  <li>
+                    <strong>360° 硫化鋅 (ZnS) 偵測環：</strong>綠色螢光閃爍會標記每次撞擊位置，包含大角度背向散射（<MathLatex formula="\theta > 90^\circ" />）。
+                  </li>
+                </ul>
+                <p class="mt-2 text-xs opacity-80">
+                  數值積分使用固定影格步長 <code>1/60 s</code> 切分為 24 個辛積分（symplectic）子步，並與
+                  <code>cannon-es</code> 同步，確保正面反彈時能量誤差極小。
+                </p>
+              </section>
+            </template>
+            <template v-else>
+              <section>
+                <h4 class="font-bold text-lg text-secondary">
+                  1. Coulomb Repulsion &amp; Potential Energy
+                </h4>
+                <p>
+                  In Rutherford's gold-foil experiment, positively charged alpha
+                  particles (<MathLatex formula="q = +2e" />) are scattered by a
+                  massive, positively charged atomic nucleus
+                  (<MathLatex formula="Q = +Ze" />) fixed at the origin. The
+                  electrostatic repulsion follows an inverse-square law:
+                </p>
+                <div class="bg-base-200 p-3 rounded-lg text-center my-2">
+                  <MathLatex
+                    formula="\vec{F}(\vec{r}) = \frac{kQq}{r^2}\,\hat{r}, \qquad U(r) = \frac{kQq}{r}"
+                    :inline="false"
+                  />
+                </div>
+                <p class="text-xs opacity-80">
+                  Because the Coulomb force is conservative, total mechanical
+                  energy
+                  <MathLatex formula="E = K + U = \tfrac{1}{2}mv^2 + \frac{kQq}{r}" />
+                  remains constant throughout the encounter.
+                </p>
+              </section>
+
+              <section>
+                <h4 class="font-bold text-lg text-secondary">
+                  2. Impact Parameter &amp; Scattering Angle
+                </h4>
+                <p>
+                  The <strong>impact parameter</strong>
+                  <MathLatex formula="b" /> is the perpendicular offset between
+                  the incoming particle's asymptotic line of motion and the
+                  nucleus. For an asymptotic kinetic energy
+                  <MathLatex formula="K_0 = \tfrac{1}{2}mv_0^2" />, the exact
+                  Rutherford scattering angle is:
+                </p>
+                <div class="bg-base-200 p-3 rounded-lg text-center my-2">
+                  <MathLatex
+                    formula="\theta = 2\operatorname{arccot}\!\left(\frac{2 b K_0}{kQq}\right) = 2\operatorname{atan2}(kQq,\; 2bK_0)"
+                    :inline="false"
+                  />
+                </div>
+                <p class="text-xs opacity-80">
+                  When <MathLatex formula="b = 0" /> (head-on collision), the
+                  alpha particle momentarily stops and backscatters at
+                  <MathLatex formula="\theta = 180^\circ" />. Most particles have
+                  large <MathLatex formula="b" /> and pass nearly undeflected.
+                </p>
+              </section>
+
+              <section>
+                <h4 class="font-bold text-lg text-secondary">
+                  3. Hyperbolic Orbit &amp; Closest Approach
+                </h4>
+                <p>
+                  The trajectory is a branch of a hyperbola with head-on turning
+                  scale <MathLatex formula="d = kQq / K_0" /> and eccentricity
+                  <MathLatex formula="e = \sqrt{1 + (2b/d)^2}" />. Conserving both
+                  energy and angular momentum
+                  <MathLatex formula="L = mv_0b" /> yields the exact distance of
+                  closest approach:
+                </p>
+                <div class="bg-base-200 p-3 rounded-lg text-center my-2">
+                  <MathLatex
+                    formula="r_{\min} = \frac{d + \sqrt{d^2 + 4b^2}}{2}"
+                    :inline="false"
+                  />
+                </div>
+              </section>
+
+              <section>
+                <h4 class="font-bold text-lg text-secondary">
+                  4. How to Explore
+                </h4>
+                <ul class="list-disc ml-6 space-y-1.5">
+                  <li>
+                    <strong>Launch / Beam Sweep:</strong> Fire a single alpha
+                    particle to study energy conversion in real time, or click
+                    <em>Beam Sweep (11 α)</em> to observe the full hyperbolic fan
+                    and populate the <MathLatex formula="\theta(b)" /> curve.
+                  </li>
+                  <li>
+                    <strong>Target Presets:</strong> Switch between Gold (Au),
+                    Silver (Ag), and Copper (Cu) to see how nuclear charge
+                    (<MathLatex formula="Z" />) increases large-angle scattering.
+                  </li>
+                  <li>
+                    <strong>Asymptotic Launch:</strong> When enabled, the particle
+                    starts on the exact incoming hyperbola for energy
+                    <MathLatex formula="K_0" /> so the simulated trajectory matches
+                    the analytical preview cleanly; disable it to launch straight
+                    along <MathLatex formula="+\hat{x}" /> from the collimator.
+                  </li>
+                  <li>
+                    <strong>360° ZnS Detector Ring:</strong> Glowing green
+                    scintillation flashes mark every exit hit, including
+                    backscattered (<MathLatex formula="\theta > 90^\circ" />)
+                    trajectories.
+                  </li>
+                </ul>
+                <p class="mt-2 text-xs opacity-80">
+                  Integration uses a fixed frame step of <code>1/60 s</code> split
+                  into 24 symplectic substeps synchronized with
+                  <code>cannon-es</code> so energy drift stays tiny even during
+                  head-on rebounds.
+                </p>
+              </section>
+            </template>
 
             <section class="pt-2 border-t border-base-300">
               <h4
                 class="font-bold text-base text-secondary flex items-center gap-1.5 mb-1"
               >
                 <Icon name="lucide:box" class="h-4 w-4" />
-                3D Asset Credits (CC BY 4.0)
+                {{ ui.creditsTitle }}
               </h4>
               <p class="text-xs opacity-80 mb-2">
-                Reused low-poly <code>.glb</code> models from
+                {{ ui.creditsIntroBefore }}
                 <a
                   href="https://polyfork.dev"
                   target="_blank"
@@ -313,7 +403,7 @@
                   class="link link-primary"
                   >Polyfork</a
                 >
-                under CC BY 4.0:
+                {{ ui.creditsIntroAfter }}
               </p>
               <ul class="list-disc ml-5 text-xs space-y-0.5 opacity-80 grid grid-cols-1 sm:grid-cols-2 gap-x-4">
                 <li v-for="credit in assetCredits" :key="credit.url">
@@ -332,12 +422,12 @@
 
           <div class="modal-action mt-6">
             <button class="btn btn-primary" @click="showHelpModal = false">
-              Got it!
+              {{ ui.gotIt }}
             </button>
           </div>
         </div>
         <form method="dialog" class="modal-backdrop">
-          <button @click="showHelpModal = false">close</button>
+          <button @click="showHelpModal = false">{{ ui.close }}</button>
         </form>
       </dialog>
     </div>
@@ -345,7 +435,7 @@
     <!-- Draggable Vertical Resizer -->
     <div
       class="w-2 h-full bg-base-300 hover:bg-primary cursor-col-resize flex items-center justify-center select-none transition-colors shadow-md shrink-0 z-20"
-      title="Drag to resize sidebar"
+      :title="ui.resizeTitle"
       @mousedown="startResize"
     >
       <div class="h-8 w-1 bg-base-content/25 rounded"></div>
@@ -362,19 +452,19 @@
       >
         <span class="flex items-center gap-2 truncate">
           <Icon name="lucide:sliders-horizontal" class="h-5 w-5 text-primary" />
-          Scattering Lab
+          {{ ui.sidebarTitle }}
         </span>
         <div class="flex items-center gap-1">
           <button
             class="btn btn-ghost btn-xs"
-            title="Reset Camera View"
+            :title="ui.resetCamera"
             @click="resetCameraView"
           >
             <Icon name="lucide:camera" class="h-4 w-4" />
           </button>
           <button
             class="btn btn-ghost btn-xs"
-            title="Physics Explanation & Credits"
+            :title="ui.helpBtnTitle"
             @click="showHelpModal = true"
           >
             <Icon name="lucide:book-open" class="h-4 w-4" />
@@ -390,7 +480,7 @@
         >
           <input type="checkbox" checked />
           <div class="collapse-title text-sm font-bold uppercase tracking-wider">
-            Control Panel
+            {{ ui.controlPanel }}
           </div>
           <div class="collapse-content">
             <div class="flex flex-col gap-3 pt-1">
@@ -398,7 +488,7 @@
               <div class="form-control w-full">
                 <label class="label py-0.5">
                   <span class="label-text text-sm font-medium">
-                    Target Nucleus
+                    {{ ui.targetNucleus }}
                   </span>
                 </label>
                 <select
@@ -406,10 +496,10 @@
                   class="select select-bordered select-sm w-full"
                   @change="applyPreset(selectedPreset)"
                 >
-                  <option value="gold">Gold (Au, Z = 79)</option>
-                  <option value="silver">Silver (Ag, Z = 47)</option>
-                  <option value="copper">Copper (Cu, Z = 29)</option>
-                  <option value="custom">Custom Nucleus</option>
+                  <option value="gold">{{ ui.presetGold }}</option>
+                  <option value="silver">{{ ui.presetSilver }}</option>
+                  <option value="copper">{{ ui.presetCopper }}</option>
+                  <option value="custom">{{ ui.presetCustom }}</option>
                 </select>
               </div>
 
@@ -423,7 +513,7 @@
                     :name="hasStarted ? 'lucide:rotate-ccw' : 'lucide:rocket'"
                     class="h-4 w-4"
                   />
-                  {{ hasStarted ? "Restart" : "Start" }}
+                  {{ hasStarted ? ui.restart : ui.start }}
                 </button>
                 <button
                   class="btn btn-sm flex-1"
@@ -435,7 +525,7 @@
                     :name="isRunning && !isPaused ? 'lucide:pause' : 'lucide:play'"
                     class="h-4 w-4"
                   />
-                  {{ isRunning && !isPaused ? "Pause" : "Resume" }}
+                  {{ isRunning && !isPaused ? ui.pause : ui.resume }}
                 </button>
               </div>
 
@@ -445,20 +535,20 @@
                 @click="launchBeamSweep"
               >
                 <Icon name="lucide:sparkles" class="h-4 w-4" />
-                Beam Sweep (11 α Particles)
+                {{ ui.beamSweepBtn }}
               </button>
 
               <div
                 class="divider my-0 text-[11px] uppercase tracking-wider opacity-60"
               >
-                Beam &amp; Interaction
+                {{ ui.beamInteraction }}
               </div>
 
               <!-- Initial Speed v0 -->
               <div class="form-control w-full">
                 <label class="label py-0.5">
                   <span class="label-text text-xs font-medium">
-                    Initial Speed (v₀)
+                    {{ ui.initialSpeed }}
                   </span>
                   <span class="label-text-alt font-mono font-semibold">
                     {{ alphaVelocity.toFixed(1) }} m/s
@@ -479,7 +569,7 @@
               <div class="form-control w-full">
                 <label class="label py-0.5">
                   <span class="label-text text-xs font-medium">
-                    Impact Parameter (b)
+                    {{ ui.impactParam }}
                   </span>
                   <span class="label-text-alt font-mono font-semibold">
                     {{ impactParameter.toFixed(1) }} m
@@ -497,8 +587,8 @@
                 <div
                   class="flex justify-between text-[10px] text-base-content/55 px-0.5"
                 >
-                  <span>0.0 (Head-on 180°)</span>
-                  <span>10.0 (Grazing)</span>
+                  <span>0.0 ({{ ui.headOnShort }})</span>
+                  <span>10.0 ({{ ui.grazingShort }})</span>
                 </div>
               </div>
 
@@ -506,7 +596,7 @@
               <div class="form-control w-full">
                 <label class="label py-0.5">
                   <span class="label-text text-xs font-medium">
-                    Coulomb Constant (kQq)
+                    {{ ui.coulombConst }}
                   </span>
                   <span class="label-text-alt font-mono font-semibold">
                     {{ coulombConstant }}
@@ -527,7 +617,7 @@
               <div class="form-control w-full">
                 <label class="label py-0.5">
                   <span class="label-text text-xs font-medium">
-                    Alpha Mass (m)
+                    {{ ui.alphaMass }}
                   </span>
                   <span class="label-text-alt font-mono font-semibold">
                     {{ particleMass.toFixed(2) }} kg
@@ -548,7 +638,7 @@
               <div class="form-control w-full">
                 <label class="label py-0.5">
                   <span class="label-text text-xs font-medium">
-                    Time Scale
+                    {{ ui.timeScale }}
                   </span>
                   <span class="label-text-alt font-mono font-semibold">
                     {{ simSpeed.toFixed(2) }}×
@@ -567,12 +657,12 @@
               <div
                 class="divider my-0 text-[11px] uppercase tracking-wider opacity-60"
               >
-                Scene Options
+                {{ ui.sceneOptions }}
               </div>
 
               <label class="label cursor-pointer py-0.5 justify-between">
                 <span class="label-text text-xs font-medium">
-                  Asymptotic Launch (Exact Hyperbola)
+                  {{ ui.asymptoticLaunch }}
                 </span>
                 <input
                   v-model="asymptoticLaunch"
@@ -584,7 +674,7 @@
 
               <label class="label cursor-pointer py-0.5 justify-between">
                 <span class="label-text text-xs font-medium">
-                  Show Gold Foil &amp; Equipotentials
+                  {{ ui.showFoil }}
                 </span>
                 <input
                   v-model="showFoil"
@@ -600,7 +690,7 @@
                 @click="clearHitHistory"
               >
                 <Icon name="lucide:trash-2" class="h-3.5 w-3.5" />
-                Clear Detector Hit History ({{ hitHistory.length }})
+                {{ ui.clearHistory }} ({{ hitHistory.length }})
               </button>
             </div>
           </div>
@@ -612,14 +702,14 @@
         >
           <input type="checkbox" checked />
           <div class="collapse-title text-sm font-bold uppercase tracking-wider">
-            Analysis Charts
+            {{ ui.analysisCharts }}
           </div>
           <div class="collapse-content">
             <div class="flex flex-col gap-2.5 pt-1">
               <div class="form-control w-full">
                 <label class="label py-0.5">
                   <span class="label-text text-sm font-medium">
-                    Plot Variable
+                    {{ ui.plotVariable }}
                   </span>
                 </label>
                 <select
@@ -627,16 +717,16 @@
                   class="select select-bordered select-sm w-full"
                 >
                   <option value="energy">
-                    Mechanical Energy K / U / E (J vs s)
+                    {{ ui.chartOptEnergy }}
                   </option>
                   <option value="kinematics">
-                    Separation r (m) &amp; Speed |v| (m/s)
+                    {{ ui.chartOptKinematics }}
                   </option>
                   <option value="force">
-                    Coulomb Repulsion Force |F| (N vs s)
+                    {{ ui.chartOptForce }}
                   </option>
                   <option value="scatteringCurve">
-                    Scattering Angle θ vs Impact Parameter b
+                    {{ ui.chartOptScattering }}
                   </option>
                 </select>
               </div>
@@ -651,19 +741,16 @@
                 class="text-[11px] text-center text-base-content/65 leading-snug"
               >
                 <template v-if="chartVariable === 'scatteringCurve'">
-                  Simulated detector hits overlaid on the exact Rutherford curve
-                  (for current v₀, kQq, m).
+                  {{ ui.hintScattering }}
                 </template>
                 <template v-else-if="chartVariable === 'energy'">
-                  Kinetic energy dips into electrostatic potential near closest
-                  approach while total E stays flat.
+                  {{ ui.hintEnergy }}
                 </template>
                 <template v-else-if="chartVariable === 'kinematics'">
-                  Distance reaches its hyperbolic minimum r<sub>min</sub> as
-                  speed slows near the nucleus.
+                  {{ ui.hintKinematics }}
                 </template>
                 <template v-else>
-                  Sharp inverse-square Coulomb spike peaks at closest approach.
+                  {{ ui.hintForce }}
                 </template>
               </div>
 
@@ -673,7 +760,7 @@
                 @click="exportChartCSV"
               >
                 <Icon name="lucide:download" class="h-3.5 w-3.5" />
-                Export Chart Data (CSV)
+                {{ ui.exportChartCsv }}
               </button>
             </div>
           </div>
@@ -685,7 +772,7 @@
         >
           <input type="checkbox" checked />
           <div class="collapse-title text-sm font-bold uppercase tracking-wider">
-            Live Data
+            {{ ui.liveData }}
           </div>
           <div class="collapse-content">
             <div class="space-y-2.5 pt-1">
@@ -693,33 +780,33 @@
               <table class="table table-xs table-zebra w-full font-mono">
                 <thead>
                   <tr>
-                    <th class="font-sans">Particle State</th>
-                    <th class="text-right font-sans">Value</th>
+                    <th class="font-sans">{{ ui.thParticleState }}</th>
+                    <th class="text-right font-sans">{{ ui.thValue }}</th>
                   </tr>
                 </thead>
                 <tbody>
                   <tr>
-                    <td class="font-sans font-semibold">Time (t)</td>
+                    <td class="font-sans font-semibold">{{ ui.rowTime }}</td>
                     <td class="text-right font-bold">{{ liveData.t }} s</td>
                   </tr>
                   <tr>
-                    <td class="font-sans font-semibold">Separation (r)</td>
+                    <td class="font-sans font-semibold">{{ ui.rowSep }}</td>
                     <td class="text-right">{{ liveData.r }} m</td>
                   </tr>
                   <tr>
-                    <td class="font-sans font-semibold">Speed (|v|)</td>
+                    <td class="font-sans font-semibold">{{ ui.rowSpeed }}</td>
                     <td class="text-right">{{ liveData.speed }} m/s</td>
                   </tr>
                   <tr>
-                    <td class="font-sans font-semibold">Coulomb Force (|F|)</td>
+                    <td class="font-sans font-semibold">{{ ui.rowCoulombForce }}</td>
                     <td class="text-right">{{ liveData.force }} N</td>
                   </tr>
                   <tr>
-                    <td class="font-sans font-semibold">Acceleration (|a|)</td>
+                    <td class="font-sans font-semibold">{{ ui.rowAccel }}</td>
                     <td class="text-right">{{ liveData.accel }} m/s²</td>
                   </tr>
                   <tr>
-                    <td class="font-sans font-semibold">Deflection θ(t)</td>
+                    <td class="font-sans font-semibold">{{ ui.rowDeflection }}</td>
                     <td class="text-right">{{ liveData.deflDeg }}°</td>
                   </tr>
                 </tbody>
@@ -729,19 +816,19 @@
               <table class="table table-xs table-zebra w-full font-mono">
                 <thead>
                   <tr>
-                    <th class="font-sans">Energy Conservation</th>
-                    <th class="text-right font-sans">Value</th>
+                    <th class="font-sans">{{ ui.thEnergyCons }}</th>
+                    <th class="text-right font-sans">{{ ui.thValue }}</th>
                   </tr>
                 </thead>
                 <tbody>
                   <tr>
-                    <td class="font-sans font-semibold">Kinetic Energy (K)</td>
+                    <td class="font-sans font-semibold">{{ ui.rowKE }}</td>
                     <td class="text-right text-emerald-600 dark:text-emerald-400">
                       {{ liveData.ke }} J
                     </td>
                   </tr>
                   <tr>
-                    <td class="font-sans font-semibold">Potential Energy (U)</td>
+                    <td class="font-sans font-semibold">{{ ui.rowPE }}</td>
                     <td class="text-right text-rose-600 dark:text-rose-400">
                       {{ liveData.pe }} J
                     </td>
@@ -750,7 +837,7 @@
                     <td
                       class="font-sans font-semibold text-amber-700 dark:text-amber-300"
                     >
-                      Total Energy (E)
+                      {{ ui.rowTotalE }}
                     </td>
                     <td
                       class="text-right font-bold text-amber-700 dark:text-amber-300"
@@ -759,7 +846,7 @@
                     </td>
                   </tr>
                   <tr>
-                    <td class="font-sans font-semibold">Energy Drift (ΔE)</td>
+                    <td class="font-sans font-semibold">{{ ui.rowEnergyDrift }}</td>
                     <td class="text-right">{{ liveData.energyDriftPct }} %</td>
                   </tr>
                 </tbody>
@@ -769,20 +856,20 @@
               <table class="table table-xs table-zebra w-full font-mono">
                 <thead>
                   <tr>
-                    <th class="font-sans">Scattering Metrics</th>
-                    <th class="text-right font-sans">Sim / Theory</th>
+                    <th class="font-sans">{{ ui.thScatteringMetrics }}</th>
+                    <th class="text-right font-sans">{{ ui.thSimTheory }}</th>
                   </tr>
                 </thead>
                 <tbody>
                   <tr>
-                    <td class="font-sans font-semibold">Closest r<sub>min</sub></td>
+                    <td class="font-sans font-semibold">{{ ui.rowClosest }} r<sub>min</sub></td>
                     <td class="text-right">
                       {{ liveData.rMinSim }} /
                       {{ theoreticalClosestApproach.toFixed(2) }} m
                     </td>
                   </tr>
                   <tr>
-                    <td class="font-sans font-semibold">Angle θ</td>
+                    <td class="font-sans font-semibold">{{ ui.rowAngle }}</td>
                     <td class="text-right">
                       <span v-if="lastScatteringAngle !== null" class="text-success font-bold">
                         {{ lastScatteringAngle.toFixed(1) }}°
@@ -792,23 +879,23 @@
                     </td>
                   </tr>
                   <tr>
-                    <td class="font-sans font-semibold">Eccentricity (e)</td>
+                    <td class="font-sans font-semibold">{{ ui.rowEccentricity }}</td>
                     <td class="text-right">
                       {{ theoreticalEccentricity.toFixed(2) }}
                     </td>
                   </tr>
                   <tr>
-                    <td class="font-sans font-semibold">Head-on Scale (d)</td>
+                    <td class="font-sans font-semibold">{{ ui.rowHeadOnScale }}</td>
                     <td class="text-right">
                       {{ headOnScaleD.toFixed(2) }} m
                     </td>
                   </tr>
                   <tr v-if="angleErrorPct !== null">
-                    <td class="font-sans font-semibold">Angle Error</td>
+                    <td class="font-sans font-semibold">{{ ui.rowAngleError }}</td>
                     <td class="text-right">{{ angleErrorPct.toFixed(2) }} %</td>
                   </tr>
                   <tr>
-                    <td class="font-sans font-semibold">Recorded Hits</td>
+                    <td class="font-sans font-semibold">{{ ui.rowRecordedHits }}</td>
                     <td class="text-right">{{ hitHistory.length }}</td>
                   </tr>
                 </tbody>
@@ -820,10 +907,10 @@
                 @click="exportLogsToCSV"
               >
                 <Icon name="lucide:file-spreadsheet" class="h-4 w-4" />
-                Export Simulation Data (CSV)
+                {{ ui.exportSimCsv }}
               </button>
               <div class="text-[10px] text-center text-base-content/55">
-                Logged frames: {{ logCount }} (exports all physical columns)
+                {{ ui.loggedFramesPrefix }} {{ logCount }} {{ ui.loggedFramesSuffix }}
               </div>
             </div>
           </div>
@@ -1107,18 +1194,266 @@ const angleErrorPct = computed(() => {
   );
 });
 
+// --- i18n ---
+const { locale } = useI18n();
+const isZh = computed(() => locale.value === "zh-TW");
+const ui = computed(() =>
+  isZh.value
+    ? {
+        loadingAssets: "正在載入低多邊形實驗室資源...",
+        assetFallback: "部分 3D 模型載入失敗，改用備用幾何體。",
+        hudTitle: "拉塞福散射實驗室",
+        statusLabel: "狀態：",
+        targetLabel: "靶核：",
+        timeLabel: "時間：",
+        sepLabel: "距離 r：",
+        angleLabel: "散射角 θ：",
+        hitShort: "擊中",
+        theoryAngleLabel: "理論 θ：",
+        driftLabel: "誤差 ΔE：",
+        toggleVectorsTitle: "切換速度、庫倫力與最近距離輔助線",
+        vectors: "向量",
+        toggleTheoryTitle: "切換解析雙曲線預覽",
+        theory: "理論",
+        toggleTrailsTitle: "切換軌跡線",
+        trails: "軌跡",
+        helpBtnTitle: "物理解說與模型致謝",
+        legendV: "v (速度)",
+        legendF: "F (庫倫力)",
+        legendClosest: "最近距離",
+        legendHyperbola: "雙曲線",
+        legendZns: "ZnS 擊中",
+        camOrbit: "拖曳：旋轉",
+        camPan: "右鍵拖曳：平移",
+        camZoom: "滾輪：縮放",
+        modalTitle: "物理概念：拉塞福散射",
+        creditsTitle: "3D 模型致謝（CC BY 4.0）",
+        creditsIntroBefore: "重複使用的免費低多邊形 .glb 模型來自",
+        creditsIntroAfter: "（CC BY 4.0 授權）：",
+        gotIt: "了解了！",
+        close: "關閉",
+        resizeTitle: "拖曳以調整側邊欄寬度",
+        sidebarTitle: "散射實驗室",
+        resetCamera: "重設相機視角",
+        controlPanel: "控制面板",
+        targetNucleus: "靶原子核",
+        presetGold: "金 (Au, Z = 79)",
+        presetSilver: "銀 (Ag, Z = 47)",
+        presetCopper: "銅 (Cu, Z = 29)",
+        presetCustom: "自訂原子核",
+        start: "開始",
+        restart: "重新開始",
+        pause: "暫停",
+        resume: "繼續",
+        beamSweepBtn: "粒子束掃描 (11 顆 α 粒子)",
+        beamInteraction: "粒子束與交互作用",
+        initialSpeed: "初始速率 (v₀)",
+        impactParam: "撞擊參數 (b)",
+        headOnShort: "正面 180°",
+        grazingShort: "掠射",
+        coulombConst: "庫倫常數乘積 (kQq)",
+        alphaMass: "α 粒子質量 (m)",
+        timeScale: "時間倍率",
+        sceneOptions: "場景選項",
+        asymptoticLaunch: "漸近線發射（精確雙曲線）",
+        showFoil: "顯示金箔與等位面",
+        clearHistory: "清除偵測器紀錄",
+        analysisCharts: "分析圖表",
+        plotVariable: "繪圖變數",
+        chartOptEnergy: "力學能 K / U / E (J vs s)",
+        chartOptKinematics: "距離 r (m) 與速率 |v| (m/s)",
+        chartOptForce: "庫倫排斥力 |F| (N vs s)",
+        chartOptScattering: "散射角 θ 對撞擊參數 b",
+        hintScattering: "模擬偵測器擊中點疊加於精確拉塞福理論曲線上（依當前 v₀、kQq、m 計算）。",
+        hintEnergy: "動能在最近距離附近轉為靜電位能，總能量 E 維持平坦守恆。",
+        hintKinematics: "距離在接近原子核時達到雙曲線最小值 r_min，同時速率減慢。",
+        hintForce: "平方反在庫倫力在最近距離處形成尖銳峰值。",
+        exportChartCsv: "匯出圖表數據 (CSV)",
+        liveData: "即時數據",
+        thParticleState: "粒子狀態",
+        thEnergyCons: "能量守恆",
+        thScatteringMetrics: "散射指標",
+        thValue: "數值",
+        thSimTheory: "模擬 / 理論",
+        rowTime: "時間 (t)",
+        rowSep: "距離 (r)",
+        rowSpeed: "速率 (|v|)",
+        rowCoulombForce: "庫倫力 (|F|)",
+        rowAccel: "加速度 (|a|)",
+        rowDeflection: "偏轉角 θ(t)",
+        rowKE: "動能 (K)",
+        rowPE: "位能 (U)",
+        rowTotalE: "總能量 (E)",
+        rowEnergyDrift: "能量誤差 (ΔE)",
+        rowClosest: "最近距離",
+        rowAngle: "散射角 θ",
+        rowEccentricity: "離心率 (e)",
+        rowHeadOnScale: "對撞尺度 (d)",
+        rowAngleError: "角度誤差",
+        rowRecordedHits: "已記錄擊中數",
+        exportSimCsv: "匯出模擬數據 (CSV)",
+        loggedFramesPrefix: "已記錄影格：",
+        loggedFramesSuffix: "（匯出所有物理欄位）",
+        statusScattered: "已散射",
+        statusPaused: "已暫停",
+        statusBeamSweep: "粒子束掃描中",
+        statusRunning: "執行中",
+        statusReady: "準備就緒",
+        customPrefix: "自訂",
+        chartTimeAxis: "時間 t (s)",
+        chartEnergyAxis: "能量 (J)",
+        chartImpactAxis: "撞擊參數 b (m)",
+        chartAngleAxis: "散射角 θ (°)",
+        chartTheoryCurve: "拉塞福理論 θ(b)",
+        chartSimHits: "模擬擊中點",
+        chartKE: "動能 K (J)",
+        chartPE: "位能 U (J)",
+        chartTotalE: "總能 E (J)",
+        chartSep: "距離 r (m)",
+        chartSpeed: "速率 |v| (m/s)",
+        chartKinAxis: "距離 (m) / 速率 (m/s)",
+        chartForce: "庫倫力 |F| (N)",
+        chartForceAxis: "作用力 |F| (N)",
+      }
+    : {
+        loadingAssets: "Loading low-poly lab assets...",
+        assetFallback: "Some 3D models failed to load; using fallback geometry.",
+        hudTitle: "Rutherford Scattering Lab",
+        statusLabel: "Status:",
+        targetLabel: "Target:",
+        timeLabel: "Time:",
+        sepLabel: "Sep r:",
+        angleLabel: "Angle θ:",
+        hitShort: "hit",
+        theoryAngleLabel: "Theory θ:",
+        driftLabel: "Drift ΔE:",
+        toggleVectorsTitle: "Toggle Velocity, Coulomb Force & Closest-Approach Guides",
+        vectors: "Vectors",
+        toggleTheoryTitle: "Toggle Analytical Hyperbola Preview",
+        theory: "Theory",
+        toggleTrailsTitle: "Toggle Trajectory Trails",
+        trails: "Trails",
+        helpBtnTitle: "Physics Explanation & Credits",
+        legendV: "v (Velocity)",
+        legendF: "F (Coulomb)",
+        legendClosest: "Closest",
+        legendHyperbola: "Hyperbola",
+        legendZns: "ZnS Hit",
+        camOrbit: "Drag: Orbit",
+        camPan: "Right-drag: Pan",
+        camZoom: "Scroll: Zoom",
+        modalTitle: "Physics Concepts: Rutherford Scattering",
+        creditsTitle: "3D Asset Credits (CC BY 4.0)",
+        creditsIntroBefore: "Reused low-poly .glb models from",
+        creditsIntroAfter: "under CC BY 4.0:",
+        gotIt: "Got it!",
+        close: "close",
+        resizeTitle: "Drag to resize sidebar",
+        sidebarTitle: "Scattering Lab",
+        resetCamera: "Reset Camera View",
+        controlPanel: "Control Panel",
+        targetNucleus: "Target Nucleus",
+        presetGold: "Gold (Au, Z = 79)",
+        presetSilver: "Silver (Ag, Z = 47)",
+        presetCopper: "Copper (Cu, Z = 29)",
+        presetCustom: "Custom Nucleus",
+        start: "Start",
+        restart: "Restart",
+        pause: "Pause",
+        resume: "Resume",
+        beamSweepBtn: "Beam Sweep (11 α Particles)",
+        beamInteraction: "Beam & Interaction",
+        initialSpeed: "Initial Speed (v₀)",
+        impactParam: "Impact Parameter (b)",
+        headOnShort: "Head-on 180°",
+        grazingShort: "Grazing",
+        coulombConst: "Coulomb Constant (kQq)",
+        alphaMass: "Alpha Mass (m)",
+        timeScale: "Time Scale",
+        sceneOptions: "Scene Options",
+        asymptoticLaunch: "Asymptotic Launch (Exact Hyperbola)",
+        showFoil: "Show Gold Foil & Equipotentials",
+        clearHistory: "Clear Detector Hit History",
+        analysisCharts: "Analysis Charts",
+        plotVariable: "Plot Variable",
+        chartOptEnergy: "Mechanical Energy K / U / E (J vs s)",
+        chartOptKinematics: "Separation r (m) & Speed |v| (m/s)",
+        chartOptForce: "Coulomb Repulsion Force |F| (N vs s)",
+        chartOptScattering: "Scattering Angle θ vs Impact Parameter b",
+        hintScattering: "Simulated detector hits overlaid on the exact Rutherford curve (for current v₀, kQq, m).",
+        hintEnergy: "Kinetic energy dips into electrostatic potential near closest approach while total E stays flat.",
+        hintKinematics: "Distance reaches its hyperbolic minimum r_min as speed slows near the nucleus.",
+        hintForce: "Sharp inverse-square Coulomb spike peaks at closest approach.",
+        exportChartCsv: "Export Chart Data (CSV)",
+        liveData: "Live Data",
+        thParticleState: "Particle State",
+        thEnergyCons: "Energy Conservation",
+        thScatteringMetrics: "Scattering Metrics",
+        thValue: "Value",
+        thSimTheory: "Sim / Theory",
+        rowTime: "Time (t)",
+        rowSep: "Separation (r)",
+        rowSpeed: "Speed (|v|)",
+        rowCoulombForce: "Coulomb Force (|F|)",
+        rowAccel: "Acceleration (|a|)",
+        rowDeflection: "Deflection θ(t)",
+        rowKE: "Kinetic Energy (K)",
+        rowPE: "Potential Energy (U)",
+        rowTotalE: "Total Energy (E)",
+        rowEnergyDrift: "Energy Drift (ΔE)",
+        rowClosest: "Closest",
+        rowAngle: "Angle θ",
+        rowEccentricity: "Eccentricity (e)",
+        rowHeadOnScale: "Head-on Scale (d)",
+        rowAngleError: "Angle Error",
+        rowRecordedHits: "Recorded Hits",
+        exportSimCsv: "Export Simulation Data (CSV)",
+        loggedFramesPrefix: "Logged frames:",
+        loggedFramesSuffix: "(exports all physical columns)",
+        statusScattered: "Scattered",
+        statusPaused: "Paused",
+        statusBeamSweep: "Beam Sweep",
+        statusRunning: "Running",
+        statusReady: "Ready",
+        customPrefix: "Custom",
+        chartTimeAxis: "Time t (s)",
+        chartEnergyAxis: "Energy (J)",
+        chartImpactAxis: "Impact Parameter b (m)",
+        chartAngleAxis: "Scattering Angle θ (°)",
+        chartTheoryCurve: "Rutherford Theory θ(b)",
+        chartSimHits: "Simulated Hits",
+        chartKE: "Kinetic K (J)",
+        chartPE: "Potential U (J)",
+        chartTotalE: "Total E (J)",
+        chartSep: "Separation r (m)",
+        chartSpeed: "Speed |v| (m/s)",
+        chartKinAxis: "Distance (m) / Speed (m/s)",
+        chartForce: "Coulomb Force |F| (N)",
+        chartForceAxis: "Force |F| (N)",
+      }
+);
+
+watch(locale, () => {
+  updateChart();
+});
+
 const currentPresetLabel = computed(() => {
   if (selectedPreset.value === "custom") {
-    return `Custom (kQq=${coulombConstant.value})`;
+    return `${ui.value.customPrefix} (kQq=${coulombConstant.value})`;
   }
-  return PRESETS[selectedPreset.value].label;
+  if (selectedPreset.value === "gold") return ui.value.presetGold;
+  if (selectedPreset.value === "silver") return ui.value.presetSilver;
+  return ui.value.presetCopper;
 });
 
 const simulationStatus = computed(() => {
-  if (isCompleted.value) return "Scattered";
-  if (isRunning.value && isPaused.value) return "Paused";
-  if (isRunning.value) return isBeamSweepMode.value ? "Beam Sweep" : "Running";
-  return "Ready";
+  if (isCompleted.value) return ui.value.statusScattered;
+  if (isRunning.value && isPaused.value) return ui.value.statusPaused;
+  if (isRunning.value)
+    return isBeamSweepMode.value
+      ? ui.value.statusBeamSweep
+      : ui.value.statusRunning;
+  return ui.value.statusReady;
 });
 
 const statusColorClass = computed(() => {
@@ -2938,11 +3273,11 @@ function initChart() {
       scales: {
         x: {
           type: "linear",
-          title: { display: true, text: "Time t (s)", font: { size: 10 } },
+          title: { display: true, text: ui.value.chartTimeAxis, font: { size: 10 } },
           ticks: { font: { size: 9 } },
         },
         y: {
-          title: { display: true, text: "Energy (J)", font: { size: 10 } },
+          title: { display: true, text: ui.value.chartEnergyAxis, font: { size: 10 } },
           ticks: { font: { size: 9 } },
         },
       },
@@ -2985,7 +3320,7 @@ function updateChart() {
 
     chartInstance.data.datasets = [
       {
-        label: "Rutherford Theory θ(b)",
+        label: ui.value.chartTheoryCurve,
         data: theoryPts,
         borderColor: "#0ea5e9",
         backgroundColor: "#0ea5e9",
@@ -2995,7 +3330,7 @@ function updateChart() {
         tension: 0.2,
       },
       {
-        label: "Simulated Hits",
+        label: ui.value.chartSimHits,
         data: simPts,
         borderColor: "#ef4444",
         backgroundColor: "#ef4444",
@@ -3004,10 +3339,10 @@ function updateChart() {
         pointHoverRadius: 6,
       },
     ];
-    xScale.title.text = "Impact Parameter b (m)";
+    xScale.title.text = ui.value.chartImpactAxis;
     xScale.min = 0;
     xScale.max = 10;
-    yScale.title.text = "Scattering Angle θ (°)";
+    yScale.title.text = ui.value.chartAngleAxis;
     yScale.min = 0;
     yScale.max = 180;
   } else {
@@ -3016,26 +3351,26 @@ function updateChart() {
     xScale.max = undefined;
     yScale.min = undefined;
     yScale.max = undefined;
-    xScale.title.text = "Time t (s)";
+    xScale.title.text = ui.value.chartTimeAxis;
 
     if (mode === "energy") {
       chartInstance.data.datasets = [
         {
-          label: "Kinetic K (J)",
+          label: ui.value.chartKE,
           data: sampled.map((d) => ({ x: d.time, y: d.kineticEnergy })),
           borderColor: "#10b981",
           borderWidth: 1.8,
           pointRadius: 0,
         },
         {
-          label: "Potential U (J)",
+          label: ui.value.chartPE,
           data: sampled.map((d) => ({ x: d.time, y: d.potentialEnergy })),
           borderColor: "#f43f5e",
           borderWidth: 1.8,
           pointRadius: 0,
         },
         {
-          label: "Total E (J)",
+          label: ui.value.chartTotalE,
           data: sampled.map((d) => ({ x: d.time, y: d.totalEnergy })),
           borderColor: "#f59e0b",
           borderWidth: 2,
@@ -3043,29 +3378,29 @@ function updateChart() {
           pointRadius: 0,
         },
       ];
-      yScale.title.text = "Energy (J)";
+      yScale.title.text = ui.value.chartEnergyAxis;
     } else if (mode === "kinematics") {
       chartInstance.data.datasets = [
         {
-          label: "Separation r (m)",
+          label: ui.value.chartSep,
           data: sampled.map((d) => ({ x: d.time, y: d.r })),
           borderColor: "#3b82f6",
           borderWidth: 1.8,
           pointRadius: 0,
         },
         {
-          label: "Speed |v| (m/s)",
+          label: ui.value.chartSpeed,
           data: sampled.map((d) => ({ x: d.time, y: d.speed })),
           borderColor: "#10b981",
           borderWidth: 1.8,
           pointRadius: 0,
         },
       ];
-      yScale.title.text = "Distance (m) / Speed (m/s)";
+      yScale.title.text = ui.value.chartKinAxis;
     } else {
       chartInstance.data.datasets = [
         {
-          label: "Coulomb Force |F| (N)",
+          label: ui.value.chartForce,
           data: sampled.map((d) => ({ x: d.time, y: d.force })),
           borderColor: "#f59e0b",
           backgroundColor: "rgba(245, 158, 11, 0.16)",
@@ -3074,7 +3409,7 @@ function updateChart() {
           pointRadius: 0,
         },
       ];
-      yScale.title.text = "Force |F| (N)";
+      yScale.title.text = ui.value.chartForceAxis;
     }
   }
 

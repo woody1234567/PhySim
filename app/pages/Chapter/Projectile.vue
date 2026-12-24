@@ -15,7 +15,7 @@
         class="absolute inset-0 z-30 flex items-center justify-center bg-sky-100 text-slate-700"
       >
         <span class="loading loading-spinner loading-md text-primary mr-2"></span>
-        Loading 3D Environment...
+        {{ ui.loadingEnv }}
       </div>
 
       <!-- Asset Loading Overlay -->
@@ -27,7 +27,7 @@
           class="flex items-center gap-3 rounded-xl bg-base-100 px-5 py-3 shadow-lg border border-base-300"
         >
           <span class="loading loading-spinner loading-md text-primary"></span>
-          <span class="font-medium text-sm">Loading low-poly 3D assets...</span>
+          <span class="font-medium text-sm">{{ ui.loadingAssets }}</span>
         </div>
       </div>
 
@@ -37,7 +37,7 @@
         class="absolute bottom-4 left-4 z-10 alert alert-warning py-2 px-3 text-xs max-w-sm shadow"
       >
         <Icon name="lucide:alert-triangle" class="h-4 w-4 shrink-0" />
-        <span>Some 3D models failed to load; using fallback geometry.</span>
+        <span>{{ ui.assetFallback }}</span>
       </div>
 
       <!-- Overlay HUD (Top Left) -->
@@ -48,27 +48,27 @@
           class="font-bold text-amber-300 tracking-wide mb-1 flex items-center gap-1.5"
         >
           <Icon name="lucide:crosshair" class="h-4 w-4" />
-          Projectile Ballistics Range
+          {{ ui.hudTitle }}
         </div>
         <div>
-          Status:
+          {{ ui.statusLabel }}:
           <span :class="statusColorClass" class="font-semibold">{{
             simulationStatus
           }}</span>
         </div>
-        <div>Time: {{ liveData.t }} s</div>
-        <div>Speed |v|: {{ liveData.speed }} m/s</div>
-        <div>Height y: {{ liveData.y }} m</div>
-        <div>Range Δx: {{ liveData.range }} m</div>
+        <div>{{ ui.hudTime }}: {{ liveData.t }} s</div>
+        <div>{{ ui.hudSpeed }}: {{ liveData.speed }} m/s</div>
+        <div>{{ ui.hudHeight }}: {{ liveData.y }} m</div>
+        <div>{{ ui.hudRange }}: {{ liveData.range }} m</div>
         <div class="pt-1 mt-1 border-t border-white/15 text-[11px] space-y-0.5">
           <div class="text-sky-300">
-            Pred. Range: {{ theoreticalMetrics.range.toFixed(2) }} m
+            {{ ui.predRange }}: {{ theoreticalMetrics.range.toFixed(2) }} m
           </div>
           <div class="text-emerald-300">
-            Pred. Peak H: {{ theoreticalMetrics.maxHeight.toFixed(2) }} m
+            {{ ui.predPeakH }}: {{ theoreticalMetrics.maxHeight.toFixed(2) }} m
           </div>
           <div class="text-amber-200">
-            Pred. Flight t: {{ theoreticalMetrics.flightTime.toFixed(2) }} s
+            {{ ui.predFlightT }}: {{ theoreticalMetrics.flightTime.toFixed(2) }} s
           </div>
         </div>
       </div>
@@ -82,11 +82,11 @@
               ? 'btn-primary border-primary'
               : 'bg-base-100/80 border-base-300 hover:bg-base-200'
           "
-          title="Toggle Vector Arrows"
+          :title="ui.toggleVectorsTitle"
           @click="showVectors = !showVectors"
         >
           <Icon name="lucide:move-up-right" class="h-4 w-4" />
-          <span class="hidden sm:inline">Vectors</span>
+          <span class="hidden sm:inline">{{ ui.vectors }}</span>
         </button>
         <button
           class="btn btn-sm rounded-full shadow backdrop-blur transition-all pointer-events-auto border"
@@ -95,11 +95,11 @@
               ? 'btn-secondary border-secondary'
               : 'bg-base-100/80 border-base-300 hover:bg-base-200'
           "
-          title="Toggle Theoretical Vacuum Arc"
+          :title="ui.toggleArcTitle"
           @click="showPreviewArc = !showPreviewArc"
         >
           <Icon name="lucide:spline" class="h-4 w-4" />
-          <span class="hidden sm:inline">Arc</span>
+          <span class="hidden sm:inline">{{ ui.arc }}</span>
         </button>
         <button
           class="btn btn-sm rounded-full shadow backdrop-blur transition-all pointer-events-auto border"
@@ -108,22 +108,22 @@
               ? 'btn-accent border-accent'
               : 'bg-base-100/80 border-base-300 hover:bg-base-200'
           "
-          title="Toggle Follow Camera"
+          :title="ui.toggleFollowTitle"
           @click="followCamera = !followCamera"
         >
           <Icon name="lucide:video" class="h-4 w-4" />
-          <span class="hidden sm:inline">Follow</span>
+          <span class="hidden sm:inline">{{ ui.follow }}</span>
         </button>
         <button
           class="btn btn-circle btn-ghost btn-md text-primary-focus bg-base-100/80 backdrop-blur hover:bg-base-200 shadow transition-all pointer-events-auto"
-          title="Reset Camera"
+          :title="ui.resetCameraTitle"
           @click="resetCameraView"
         >
           <Icon name="lucide:rotate-ccw" class="h-5 w-5" />
         </button>
         <button
           class="btn btn-circle btn-ghost btn-md text-primary-focus bg-base-100/80 backdrop-blur hover:bg-base-200 shadow transition-all pointer-events-auto"
-          title="Physics Explanation"
+          :title="ui.helpTitle"
           @click="showHelpModal = true"
         >
           <Icon name="lucide:help-circle" class="h-6 w-6" />
@@ -139,17 +139,17 @@
           <span
             class="inline-block w-2.5 h-2.5 rounded-full bg-emerald-400"
           ></span>
-          v (Velocity)
+          {{ ui.legendVelocity }}
         </span>
         <span class="flex items-center gap-1.5">
           <span class="inline-block w-2.5 h-2.5 rounded-full bg-sky-400"></span>
-          vₓ, vᵧ (Components)
+          {{ ui.legendComponents }}
         </span>
         <span class="flex items-center gap-1.5">
           <span
             class="inline-block w-2.5 h-2.5 rounded-full bg-rose-500"
           ></span>
-          a (Acceleration)
+          {{ ui.legendAccel }}
         </span>
       </div>
 
@@ -160,14 +160,14 @@
       >
         <Icon name="lucide:target" class="h-4 w-4 text-emerald-300 shrink-0" />
         <span>
-          Impact! Range: <strong>{{ impactSummary.range.toFixed(2) }} m</strong>
-          · Peak: <strong>{{ impactSummary.maxHeight.toFixed(2) }} m</strong>
-          · Flight: <strong>{{ impactSummary.flightTime.toFixed(2) }} s</strong>
+          {{ ui.impactPrefix }} {{ ui.impactRange }}: <strong>{{ impactSummary.range.toFixed(2) }} m</strong>
+          · {{ ui.impactPeak }}: <strong>{{ impactSummary.maxHeight.toFixed(2) }} m</strong>
+          · {{ ui.impactFlight }}: <strong>{{ impactSummary.flightTime.toFixed(2) }} s</strong>
           <span v-if="!params.enableDrag" class="text-emerald-200">
-            (err {{ impactSummary.rangeErrorPct.toFixed(1) }}%)
+            ({{ ui.impactErr }} {{ impactSummary.rangeErrorPct.toFixed(1) }}%)
           </span>
           <span v-else class="text-amber-200">
-            (vs vacuum {{ impactSummary.vacuumRange.toFixed(1) }} m)
+            ({{ ui.impactVsVacuum }} {{ impactSummary.vacuumRange.toFixed(1) }} m)
           </span>
         </span>
       </div>
@@ -179,229 +179,425 @@
         >
           <h3 class="font-bold text-2xl mb-4 flex items-center gap-2">
             <Icon name="lucide:graduation-cap" class="text-primary h-7 w-7" />
-            Physics Concepts: Projectile Motion
+            {{ ui.modalTitle }}
           </h3>
 
           <div
             class="space-y-4 text-sm leading-relaxed overflow-y-auto max-h-[70vh] pr-2"
           >
-            <section>
-              <h4 class="font-bold text-lg text-secondary">
-                1. Independence of Motion
-              </h4>
-              <p>
-                Neglecting air resistance, a projectile moves under constant
-                downward gravity (<MathLatex formula="g" />). Horizontal and
-                vertical motions are completely independent:
-              </p>
-              <ul class="list-disc ml-6 mt-2 space-y-1">
-                <li>
-                  <strong>Horizontal (x):</strong> Constant velocity
-                  (<MathLatex formula="a_x = 0" />).
-                </li>
-                <li>
-                  <strong>Vertical (y):</strong> Uniform acceleration
-                  (<MathLatex formula="a_y = -g" />).
-                </li>
-              </ul>
-            </section>
+            <template v-if="!isZh">
+              <section>
+                <h4 class="font-bold text-lg text-secondary">
+                  1. Independence of Motion
+                </h4>
+                <p>
+                  Neglecting air resistance, a projectile moves under constant
+                  downward gravity (<MathLatex formula="g" />). Horizontal and
+                  vertical motions are completely independent:
+                </p>
+                <ul class="list-disc ml-6 mt-2 space-y-1">
+                  <li>
+                    <strong>Horizontal (x):</strong> Constant velocity
+                    (<MathLatex formula="a_x = 0" />).
+                  </li>
+                  <li>
+                    <strong>Vertical (y):</strong> Uniform acceleration
+                    (<MathLatex formula="a_y = -g" />).
+                  </li>
+                </ul>
+              </section>
 
-            <section>
-              <h4 class="font-bold text-lg text-secondary">
-                2. Trajectory &amp; Range Equations
-              </h4>
-              <p>
-                From launch origin
-                <MathLatex formula="(x_0, y_0)" /> with speed
-                <MathLatex formula="v_0" /> and elevation angle
-                <MathLatex formula="\theta" />:
-              </p>
-              <div
-                class="bg-base-200 p-3 rounded-lg font-mono text-center my-2 space-y-1"
-              >
-                <MathLatex
-                  formula="x(t) = x_0 + v_0 \cos(\theta)\,t"
-                  :inline="false"
-                />
-                <MathLatex
-                  formula="y(t) = y_0 + v_0 \sin(\theta)\,t - \frac{1}{2} g t^2"
-                  :inline="false"
-                />
-                <MathLatex
-                  formula="t_f = \frac{v_0 \sin\theta + \sqrt{(v_0\sin\theta)^2 + 2g(y_0 - r)}}{g}"
-                  :inline="false"
-                />
-                <MathLatex
-                  formula="H_{\max} = y_0 + \frac{(v_0\sin\theta)^2}{2g}, \quad R = v_0 \cos(\theta)\,t_f"
-                  :inline="false"
-                />
-              </div>
-              <p class="text-xs opacity-75">
-                Here <MathLatex formula="r" /> is the cannonball radius, so
-                impact occurs when the bottom of the ball touches ground level
-                <MathLatex formula="y = 0" />. On level ground
-                (<MathLatex formula="y_0 = r" />), launch angle
-                <MathLatex formula="\theta = 45^\circ" /> maximizes horizontal
-                range, and complementary angles (e.g., 30° &amp; 60°) share the
-                same range.
-              </p>
-            </section>
-
-            <section>
-              <h4 class="font-bold text-lg text-secondary">
-                3. Mechanical Energy &amp; Air Resistance
-              </h4>
-              <p>
-                In a vacuum, total mechanical energy is conserved throughout
-                flight:
-              </p>
-              <div
-                class="bg-base-200 p-3 rounded-lg font-mono text-center my-2"
-              >
-                <MathLatex
-                  formula="E = KE + PE = \frac{1}{2}mv^2 + mgy = \text{const.}"
-                  :inline="false"
-                />
-              </div>
-              <p>
-                When <strong>Air Drag</strong> is enabled, a quadratic drag
-                force opposes the velocity:
-              </p>
-              <div
-                class="bg-base-200 p-3 rounded-lg font-mono text-center my-2"
-              >
-                <MathLatex
-                  formula="\vec{F}_d = -c_d \, |\vec{v}|\,\vec{v}"
-                  :inline="false"
-                />
-              </div>
-              <p class="text-xs opacity-75">
-                Air drag breaks parabolic symmetry, lowers peak height and
-                range, and dissipates mechanical energy into heat. Because
-                deceleration scales with <MathLatex formula="c_d / m" />, heavier
-                cannonballs retain their speed better.
-              </p>
-            </section>
-
-            <section>
-              <h4 class="font-bold text-lg text-secondary">
-                4. Visual Guide &amp; Controls
-              </h4>
-              <ul class="list-disc ml-6 space-y-1.5">
-                <li>
-                  <strong>Dashed Sky Arc:</strong> Theoretical vacuum parabola
-                  updated live as you aim.
-                </li>
-                <li>
-                  <strong>Glowing Target Ring:</strong> Predicted ground impact
-                  marker along the firing lane.
-                </li>
-                <li>
-                  <strong>Ghost Trails:</strong> Keep previous shots to compare
-                  angles (e.g., 30° vs 45° vs 60°) or vacuum vs air drag.
-                </li>
-              </ul>
-            </section>
-
-            <section class="pt-3 border-t border-base-300">
-              <h4
-                class="font-bold text-sm text-base-content/80 mb-1 flex items-center gap-1.5"
-              >
-                <Icon name="lucide:box" class="h-4 w-4 text-primary" />
-                3D Asset Credits (CC BY 4.0)
-              </h4>
-              <p class="text-xs opacity-75">
-                Low-poly models provided by
-                <a
-                  href="https://polyfork.dev"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class="link link-primary"
-                  >Polyfork</a
+              <section>
+                <h4 class="font-bold text-lg text-secondary">
+                  2. Trajectory &amp; Range Equations
+                </h4>
+                <p>
+                  From launch origin
+                  <MathLatex formula="(x_0, y_0)" /> with speed
+                  <MathLatex formula="v_0" /> and elevation angle
+                  <MathLatex formula="\theta" />:
+                </p>
+                <div
+                  class="bg-base-200 p-3 rounded-lg font-mono text-center my-2 space-y-1"
                 >
-                under CC BY 4.0:
-                <a
-                  href="https://polyfork.dev/asset/historic-fortress-garrison-cannon-4995b7"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class="link"
-                  >Historic Fortress Garrison Cannon</a
-                >,
-                <a
-                  href="https://polyfork.dev/asset/cannonball-f87cdc"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class="link"
-                  >Cannonball</a
-                >,
-                <a
-                  href="https://polyfork.dev/asset/archery-target-762034"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class="link"
-                  >Archery Target</a
-                >,
-                <a
-                  href="https://polyfork.dev/asset/floor-target-ring-d55035"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class="link"
-                  >Floor Target Ring</a
-                >,
-                <a
-                  href="https://polyfork.dev/asset/sandbag-wall-section-7075ee"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class="link"
-                  >Sandbag Wall Section</a
-                >,
-                <a
-                  href="https://polyfork.dev/asset/survey-flag-fa500f"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class="link"
-                  >Survey Flag</a
-                >,
-                <a
-                  href="https://polyfork.dev/asset/pine-tree-3ea075"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class="link"
-                  >Pine Tree</a
-                >,
-                <a
-                  href="https://polyfork.dev/asset/timber-crate-ba0739"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class="link"
-                  >Timber Crate</a
-                >,
-                <a
-                  href="https://polyfork.dev/asset/oak-barrel-b65311"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class="link"
-                  >Oak Barrel</a
-                >,
-                <a
-                  href="https://polyfork.dev/asset/traffic-cone-33e81e"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class="link"
-                  >Traffic Cone</a
-                >.
-              </p>
-            </section>
+                  <MathLatex
+                    formula="x(t) = x_0 + v_0 \cos(\theta)\,t"
+                    :inline="false"
+                  />
+                  <MathLatex
+                    formula="y(t) = y_0 + v_0 \sin(\theta)\,t - \frac{1}{2} g t^2"
+                    :inline="false"
+                  />
+                  <MathLatex
+                    formula="t_f = \frac{v_0 \sin\theta + \sqrt{(v_0\sin\theta)^2 + 2g(y_0 - r)}}{g}"
+                    :inline="false"
+                  />
+                  <MathLatex
+                    formula="H_{\max} = y_0 + \frac{(v_0\sin\theta)^2}{2g}, \quad R = v_0 \cos(\theta)\,t_f"
+                    :inline="false"
+                  />
+                </div>
+                <p class="text-xs opacity-75">
+                  Here <MathLatex formula="r" /> is the cannonball radius, so
+                  impact occurs when the bottom of the ball touches ground level
+                  <MathLatex formula="y = 0" />. On level ground
+                  (<MathLatex formula="y_0 = r" />), launch angle
+                  <MathLatex formula="\theta = 45^\circ" /> maximizes horizontal
+                  range, and complementary angles (e.g., 30° &amp; 60°) share the
+                  same range.
+                </p>
+              </section>
+
+              <section>
+                <h4 class="font-bold text-lg text-secondary">
+                  3. Mechanical Energy &amp; Air Resistance
+                </h4>
+                <p>
+                  In a vacuum, total mechanical energy is conserved throughout
+                  flight:
+                </p>
+                <div
+                  class="bg-base-200 p-3 rounded-lg font-mono text-center my-2"
+                >
+                  <MathLatex
+                    formula="E = KE + PE = \frac{1}{2}mv^2 + mgy = \text{const.}"
+                    :inline="false"
+                  />
+                </div>
+                <p>
+                  When <strong>Air Drag</strong> is enabled, a quadratic drag
+                  force opposes the velocity:
+                </p>
+                <div
+                  class="bg-base-200 p-3 rounded-lg font-mono text-center my-2"
+                >
+                  <MathLatex
+                    formula="\vec{F}_d = -c_d \, |\vec{v}|\,\vec{v}"
+                    :inline="false"
+                  />
+                </div>
+                <p class="text-xs opacity-75">
+                  Air drag breaks parabolic symmetry, lowers peak height and
+                  range, and dissipates mechanical energy into heat. Because
+                  deceleration scales with <MathLatex formula="c_d / m" />, heavier
+                  cannonballs retain their speed better.
+                </p>
+              </section>
+
+              <section>
+                <h4 class="font-bold text-lg text-secondary">
+                  4. Visual Guide &amp; Controls
+                </h4>
+                <ul class="list-disc ml-6 space-y-1.5">
+                  <li>
+                    <strong>Dashed Sky Arc:</strong> Theoretical vacuum parabola
+                    updated live as you aim.
+                  </li>
+                  <li>
+                    <strong>Glowing Target Ring:</strong> Predicted ground impact
+                    marker along the firing lane.
+                  </li>
+                  <li>
+                    <strong>Ghost Trails:</strong> Keep previous shots to compare
+                    angles (e.g., 30° vs 45° vs 60°) or vacuum vs air drag.
+                  </li>
+                </ul>
+              </section>
+
+              <section class="pt-3 border-t border-base-300">
+                <h4
+                  class="font-bold text-sm text-base-content/80 mb-1 flex items-center gap-1.5"
+                >
+                  <Icon name="lucide:box" class="h-4 w-4 text-primary" />
+                  3D Asset Credits (CC BY 4.0)
+                </h4>
+                <p class="text-xs opacity-75">
+                  Low-poly models provided by
+                  <a
+                    href="https://polyfork.dev"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="link link-primary"
+                    >Polyfork</a
+                  >
+                  under CC BY 4.0:
+                  <a
+                    href="https://polyfork.dev/asset/historic-fortress-garrison-cannon-4995b7"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="link"
+                    >Historic Fortress Garrison Cannon</a
+                  >,
+                  <a
+                    href="https://polyfork.dev/asset/cannonball-f87cdc"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="link"
+                    >Cannonball</a
+                  >,
+                  <a
+                    href="https://polyfork.dev/asset/archery-target-762034"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="link"
+                    >Archery Target</a
+                  >,
+                  <a
+                    href="https://polyfork.dev/asset/floor-target-ring-d55035"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="link"
+                    >Floor Target Ring</a
+                  >,
+                  <a
+                    href="https://polyfork.dev/asset/sandbag-wall-section-7075ee"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="link"
+                    >Sandbag Wall Section</a
+                  >,
+                  <a
+                    href="https://polyfork.dev/asset/survey-flag-fa500f"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="link"
+                    >Survey Flag</a
+                  >,
+                  <a
+                    href="https://polyfork.dev/asset/pine-tree-3ea075"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="link"
+                    >Pine Tree</a
+                  >,
+                  <a
+                    href="https://polyfork.dev/asset/timber-crate-ba0739"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="link"
+                    >Timber Crate</a
+                  >,
+                  <a
+                    href="https://polyfork.dev/asset/oak-barrel-b65311"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="link"
+                    >Oak Barrel</a
+                  >,
+                  <a
+                    href="https://polyfork.dev/asset/traffic-cone-33e81e"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="link"
+                    >Traffic Cone</a
+                  >.
+                </p>
+              </section>
+            </template>
+            <template v-else>
+              <section>
+                <h4 class="font-bold text-lg text-secondary">
+                  1. 運動的獨立性
+                </h4>
+                <p>
+                  忽略空氣阻力時，拋體僅受恆定向下的重力（<MathLatex formula="g" />）作用。
+                  水平與垂直方向的運動彼此完全獨立：
+                </p>
+                <ul class="list-disc ml-6 mt-2 space-y-1">
+                  <li>
+                    <strong>水平方向（x）：</strong>等速度運動（<MathLatex formula="a_x = 0" />）。
+                  </li>
+                  <li>
+                    <strong>垂直方向（y）：</strong>等加速度運動（<MathLatex formula="a_y = -g" />）。
+                  </li>
+                </ul>
+              </section>
+
+              <section>
+                <h4 class="font-bold text-lg text-secondary">
+                  2. 軌跡與射程方程式
+                </h4>
+                <p>
+                  從發射原點 <MathLatex formula="(x_0, y_0)" /> 以初速度
+                  <MathLatex formula="v_0" /> 與仰角 <MathLatex formula="\theta" /> 發射：
+                </p>
+                <div
+                  class="bg-base-200 p-3 rounded-lg font-mono text-center my-2 space-y-1"
+                >
+                  <MathLatex
+                    formula="x(t) = x_0 + v_0 \cos(\theta)\,t"
+                    :inline="false"
+                  />
+                  <MathLatex
+                    formula="y(t) = y_0 + v_0 \sin(\theta)\,t - \frac{1}{2} g t^2"
+                    :inline="false"
+                  />
+                  <MathLatex
+                    formula="t_f = \frac{v_0 \sin\theta + \sqrt{(v_0\sin\theta)^2 + 2g(y_0 - r)}}{g}"
+                    :inline="false"
+                  />
+                  <MathLatex
+                    formula="H_{\max} = y_0 + \frac{(v_0\sin\theta)^2}{2g}, \quad R = v_0 \cos(\theta)\,t_f"
+                    :inline="false"
+                  />
+                </div>
+                <p class="text-xs opacity-75">
+                  其中 <MathLatex formula="r" /> 為砲彈半徑，因此當球底觸及地面
+                  <MathLatex formula="y = 0" /> 時即視為著地。在水平地面上（<MathLatex formula="y_0 = r" />），
+                  仰角 <MathLatex formula="\theta = 45^\circ" /> 會有最大水平射程，
+                  且互餘角度（如 30° 與 60°）具有相同的射程。
+                </p>
+              </section>
+
+              <section>
+                <h4 class="font-bold text-lg text-secondary">
+                  3. 力學能與空氣阻力
+                </h4>
+                <p>
+                  在真空中，總力學能在整個飛行過程中保持守恆：
+                </p>
+                <div
+                  class="bg-base-200 p-3 rounded-lg font-mono text-center my-2"
+                >
+                  <MathLatex
+                    formula="E = KE + PE = \frac{1}{2}mv^2 + mgy = \text{const.}"
+                    :inline="false"
+                  />
+                </div>
+                <p>
+                  啟用<strong>空氣阻力</strong>後，會加入與速度方向相反的二次阻力：
+                </p>
+                <div
+                  class="bg-base-200 p-3 rounded-lg font-mono text-center my-2"
+                >
+                  <MathLatex
+                    formula="\vec{F}_d = -c_d \, |\vec{v}|\,\vec{v}"
+                    :inline="false"
+                  />
+                </div>
+                <p class="text-xs opacity-75">
+                  空氣阻力會破壞拋物線的對稱性，降低最大高度與射程，並將力學能轉化為熱能散失。
+                  由於減速度正比於 <MathLatex formula="c_d / m" />，較重的砲彈能更有效維持速度。
+                </p>
+              </section>
+
+              <section>
+                <h4 class="font-bold text-lg text-secondary">
+                  4. 視覺導引與操作
+                </h4>
+                <ul class="list-disc ml-6 space-y-1.5">
+                  <li>
+                    <strong>天藍色虛線弧：</strong>隨瞄準角度即時更新的理論真空拋物線。
+                  </li>
+                  <li>
+                    <strong>發光標靶環：</strong>沿射道標示預測的地面落點位置。
+                  </li>
+                  <li>
+                    <strong>殘影軌跡：</strong>保留前幾次射擊紀錄，方便比較不同角度（如 30° / 45° / 60°）或有無空氣阻力。
+                  </li>
+                </ul>
+              </section>
+
+              <section class="pt-3 border-t border-base-300">
+                <h4
+                  class="font-bold text-sm text-base-content/80 mb-1 flex items-center gap-1.5"
+                >
+                  <Icon name="lucide:box" class="h-4 w-4 text-primary" />
+                  3D 素材授權聲明（CC BY 4.0）
+                </h4>
+                <p class="text-xs opacity-75">
+                  低多邊形模型由
+                  <a
+                    href="https://polyfork.dev"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="link link-primary"
+                    >Polyfork</a
+                  >
+                  依 CC BY 4.0 授權提供：
+                  <a
+                    href="https://polyfork.dev/asset/historic-fortress-garrison-cannon-4995b7"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="link"
+                    >Historic Fortress Garrison Cannon</a
+                  >,
+                  <a
+                    href="https://polyfork.dev/asset/cannonball-f87cdc"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="link"
+                    >Cannonball</a
+                  >,
+                  <a
+                    href="https://polyfork.dev/asset/archery-target-762034"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="link"
+                    >Archery Target</a
+                  >,
+                  <a
+                    href="https://polyfork.dev/asset/floor-target-ring-d55035"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="link"
+                    >Floor Target Ring</a
+                  >,
+                  <a
+                    href="https://polyfork.dev/asset/sandbag-wall-section-7075ee"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="link"
+                    >Sandbag Wall Section</a
+                  >,
+                  <a
+                    href="https://polyfork.dev/asset/survey-flag-fa500f"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="link"
+                    >Survey Flag</a
+                  >,
+                  <a
+                    href="https://polyfork.dev/asset/pine-tree-3ea075"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="link"
+                    >Pine Tree</a
+                  >,
+                  <a
+                    href="https://polyfork.dev/asset/timber-crate-ba0739"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="link"
+                    >Timber Crate</a
+                  >,
+                  <a
+                    href="https://polyfork.dev/asset/oak-barrel-b65311"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="link"
+                    >Oak Barrel</a
+                  >,
+                  <a
+                    href="https://polyfork.dev/asset/traffic-cone-33e81e"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="link"
+                    >Traffic Cone</a
+                  >.
+                </p>
+              </section>
+            </template>
           </div>
 
           <div class="modal-action mt-6">
             <button class="btn btn-primary" @click="showHelpModal = false">
-              Got it!
+              {{ ui.gotIt }}
             </button>
           </div>
         </div>
         <form method="dialog" class="modal-backdrop">
-          <button @click="showHelpModal = false">close</button>
+          <button @click="showHelpModal = false">{{ ui.close }}</button>
         </form>
       </dialog>
     </div>
@@ -409,7 +605,7 @@
     <!-- RESIZER BAR -->
     <div
       class="w-2 h-full cursor-col-resize bg-base-300 hover:bg-primary transition-colors flex items-center justify-center z-30 select-none shrink-0"
-      title="Drag to resize sidebar"
+      :title="ui.dragResizeTitle"
       @mousedown="startResize"
     >
       <div class="w-0.5 h-8 bg-base-content/25 rounded-full"></div>
@@ -426,11 +622,11 @@
       >
         <h1 class="text-base font-bold flex items-center gap-2">
           <Icon name="lucide:move-up-right" class="h-5 w-5 text-primary" />
-          Projectile Motion
+          {{ ui.sidebarTitle }}
         </h1>
         <button
           class="btn btn-ghost btn-xs btn-circle"
-          title="Physics Explanation"
+          :title="ui.helpTitle"
           @click="showHelpModal = true"
         >
           <Icon name="lucide:book-open" class="h-4 w-4" />
@@ -451,14 +647,14 @@
               name="lucide:sliders-horizontal"
               class="h-4 w-4 text-primary"
             />
-            Control Panel
+            {{ ui.controlPanel }}
           </div>
           <div class="collapse-content space-y-3 pt-1">
             <!-- Initial Speed -->
             <div class="form-control w-full">
               <label class="label py-0.5">
                 <span class="label-text text-xs font-medium"
-                  >Initial Speed (v₀)</span
+                  >{{ ui.initialSpeed }}</span
                 >
                 <span class="label-text-alt font-mono text-xs"
                   >{{ params.speed.toFixed(1) }} m/s</span
@@ -479,7 +675,7 @@
             <div class="form-control w-full">
               <label class="label py-0.5">
                 <span class="label-text text-xs font-medium"
-                  >Launch Angle (θ)</span
+                  >{{ ui.launchAngle }}</span
                 >
                 <span class="label-text-alt font-mono text-xs"
                   >{{ params.angle.toFixed(0) }}°</span
@@ -506,7 +702,7 @@
             <!-- Gravity -->
             <div class="form-control w-full">
               <label class="label py-0.5">
-                <span class="label-text text-xs font-medium">Gravity (g)</span>
+                <span class="label-text text-xs font-medium">{{ ui.gravity }}</span>
                 <span class="label-text-alt font-mono text-xs"
                   >{{ params.gravity.toFixed(2) }} m/s²</span
                 >
@@ -533,7 +729,7 @@
                   :disabled="isSimulating"
                   @click="params.gravity = preset.value"
                 >
-                  {{ preset.label }}
+                  {{ getGravityLabel(preset.label) }}
                 </button>
               </div>
             </div>
@@ -542,7 +738,7 @@
             <div class="form-control w-full">
               <label class="label py-0.5">
                 <span class="label-text text-xs font-medium"
-                  >Platform Elevation (h₀)</span
+                  >{{ ui.platformElevation }}</span
                 >
                 <span class="label-text-alt font-mono text-xs"
                   >{{ params.elevation.toFixed(1) }} m</span
@@ -563,7 +759,7 @@
             <div class="form-control w-full">
               <label class="label py-0.5">
                 <span class="label-text text-xs font-medium"
-                  >Projectile Mass (m)</span
+                  >{{ ui.projectileMass }}</span
                 >
                 <span class="label-text-alt font-mono text-xs"
                   >{{ params.mass.toFixed(1) }} kg</span
@@ -585,7 +781,7 @@
               <label class="flex items-center justify-between cursor-pointer">
                 <span class="text-xs font-medium flex items-center gap-1.5">
                   <Icon name="lucide:wind" class="h-3.5 w-3.5 text-info" />
-                  Air Resistance (Quadratic Drag)
+                  {{ ui.airResistance }}
                 </span>
                 <input
                   v-model="params.enableDrag"
@@ -597,7 +793,7 @@
               <div v-if="params.enableDrag" class="form-control w-full">
                 <label class="label py-0.5">
                   <span class="label-text text-[11px]"
-                    >Drag Coefficient (c<sub>d</sub>)</span
+                    >{{ ui.dragCoeff }} (c<sub>d</sub>)</span
                   >
                   <span class="label-text-alt font-mono text-[11px]"
                     >{{ params.dragCoeff.toFixed(3) }} kg/m</span
@@ -623,14 +819,14 @@
                   type="checkbox"
                   class="checkbox checkbox-xs checkbox-primary"
                 />
-                <span>Keep previous shots ({{ ghostTrailCount }}/4)</span>
+                <span>{{ ui.keepPreviousShots }} ({{ ghostTrailCount }}/4)</span>
               </label>
               <button
                 class="btn btn-ghost btn-xs text-[11px] h-6 min-h-0"
                 :disabled="ghostTrailCount === 0"
                 @click="clearGhostTrails"
               >
-                Clear
+                {{ ui.clear }}
               </button>
             </div>
 
@@ -648,7 +844,7 @@
                   "
                   class="h-4 w-4"
                 />
-                {{ isSimulating || isFinished ? "Restart" : "Fire" }}
+                {{ isSimulating || isFinished ? ui.restart : ui.fire }}
               </button>
 
               <button
@@ -660,7 +856,7 @@
                   :name="isPaused ? 'lucide:play' : 'lucide:pause'"
                   class="h-4 w-4"
                 />
-                {{ isPaused ? "Resume" : "Pause" }}
+                {{ isPaused ? ui.resume : ui.pause }}
               </button>
             </div>
 
@@ -669,7 +865,7 @@
               @click="resetSimulation"
             >
               <Icon name="lucide:undo-2" class="h-3.5 w-3.5" />
-              Reset to Firing Line
+              {{ ui.resetToFiringLine }}
             </button>
           </div>
         </div>
@@ -683,7 +879,7 @@
             class="collapse-title text-sm font-bold flex items-center gap-2"
           >
             <Icon name="lucide:line-chart" class="h-4 w-4 text-secondary" />
-            Analysis Charts
+            {{ ui.analysisCharts }}
           </div>
           <div class="collapse-content pt-1 space-y-2">
             <div class="form-control w-full">
@@ -691,21 +887,11 @@
                 v-model="selectedChartMode"
                 class="select select-bordered select-xs w-full"
               >
-                <option value="trajectory">
-                  Trajectory: Height y vs Range Δx (m)
-                </option>
-                <option value="position">
-                  Position vs Time: Δx &amp; y (m vs s)
-                </option>
-                <option value="velocity">
-                  Velocity vs Time: vₓ, vᵧ &amp; |v| (m/s vs s)
-                </option>
-                <option value="energy">
-                  Energy vs Time: KE, PE &amp; Total E (J vs s)
-                </option>
-                <option value="acceleration">
-                  Acceleration vs Time: aₓ &amp; aᵧ (m/s² vs s)
-                </option>
+                <option value="trajectory">{{ ui.optTrajectory }}</option>
+                <option value="position">{{ ui.optPosition }}</option>
+                <option value="velocity">{{ ui.optVelocity }}</option>
+                <option value="energy">{{ ui.optEnergy }}</option>
+                <option value="acceleration">{{ ui.optAcceleration }}</option>
               </select>
             </div>
 
@@ -721,7 +907,7 @@
               @click="exportChartCSV"
             >
               <Icon name="lucide:download" class="h-3.5 w-3.5" />
-              Export Chart Data (CSV)
+              {{ ui.exportChartCsv }}
             </button>
           </div>
         </div>
@@ -735,54 +921,54 @@
             class="collapse-title text-sm font-bold flex items-center gap-2"
           >
             <Icon name="lucide:activity" class="h-4 w-4 text-accent" />
-            Live Data
+            {{ ui.liveData }}
           </div>
           <div class="collapse-content pt-1 space-y-2">
             <div class="overflow-x-auto">
               <table class="table table-xs table-zebra w-full font-mono">
                 <tbody>
                   <tr>
-                    <th class="font-sans">Flight Time (t)</th>
+                    <th class="font-sans">{{ ui.rowFlightTime }}</th>
                     <td class="text-right">{{ liveData.t }} s</td>
                   </tr>
                   <tr>
-                    <th class="font-sans">Range (Δx)</th>
+                    <th class="font-sans">{{ ui.rowRange }}</th>
                     <td class="text-right">{{ liveData.range }} m</td>
                   </tr>
                   <tr>
-                    <th class="font-sans">Height (y)</th>
+                    <th class="font-sans">{{ ui.rowHeight }}</th>
                     <td class="text-right">{{ liveData.y }} m</td>
                   </tr>
                   <tr>
-                    <th class="font-sans">Peak Height (H<sub>max</sub>)</th>
+                    <th class="font-sans">{{ ui.rowPeakHeight }} (H<sub>max</sub>)</th>
                     <td class="text-right">{{ liveData.maxHeight }} m</td>
                   </tr>
                   <tr>
-                    <th class="font-sans">Velocity (vₓ, vᵧ)</th>
+                    <th class="font-sans">{{ ui.rowVelocity }} (vₓ, vᵧ)</th>
                     <td class="text-right">
                       {{ liveData.vx }}, {{ liveData.vy }} m/s
                     </td>
                   </tr>
                   <tr>
-                    <th class="font-sans">Speed (|v|)</th>
+                    <th class="font-sans">{{ ui.rowSpeed }}</th>
                     <td class="text-right">{{ liveData.speed }} m/s</td>
                   </tr>
                   <tr>
-                    <th class="font-sans">Acceleration (aₓ, aᵧ)</th>
+                    <th class="font-sans">{{ ui.rowAccel }} (aₓ, aᵧ)</th>
                     <td class="text-right">
                       {{ liveData.ax }}, {{ liveData.ay }} m/s²
                     </td>
                   </tr>
                   <tr>
-                    <th class="font-sans">Kinetic Energy (KE)</th>
+                    <th class="font-sans">{{ ui.rowKe }}</th>
                     <td class="text-right">{{ liveData.ke }} J</td>
                   </tr>
                   <tr>
-                    <th class="font-sans">Potential Energy (PE)</th>
+                    <th class="font-sans">{{ ui.rowPe }}</th>
                     <td class="text-right">{{ liveData.pe }} J</td>
                   </tr>
                   <tr>
-                    <th class="font-sans font-semibold">Total Energy (E)</th>
+                    <th class="font-sans font-semibold">{{ ui.rowTotalE }}</th>
                     <td class="text-right font-semibold">
                       {{ liveData.totalE }} J
                     </td>
@@ -797,7 +983,7 @@
               @click="exportLogsToCSV"
             >
               <Icon name="lucide:file-spreadsheet" class="h-3.5 w-3.5" />
-              Export Simulation Data (CSV)
+              {{ ui.exportSimCsv }}
             </button>
           </div>
         </div>
@@ -901,6 +1087,197 @@ const ghostPalette = [0xf59e0b, 0x38bdf8, 0xa855f7, 0xf43f5e];
 // REACTIVE UI & SIMULATION STATE
 // ==========================================
 
+const { locale } = useI18n();
+const isZh = computed(() => locale.value === "zh-TW");
+const ui = computed(() =>
+  isZh.value
+    ? {
+        loadingEnv: "正在載入 3D 環境...",
+        loadingAssets: "正在載入低多邊形 3D 模型...",
+        assetFallback: "部分 3D 模型載入失敗，已改用替代幾何模型。",
+        hudTitle: "拋體彈道靶場",
+        statusLabel: "狀態",
+        statusLanded: "已著地",
+        statusPaused: "已暫停",
+        statusInFlight: "飛行中",
+        statusReady: "準備中",
+        hudTime: "時間",
+        hudSpeed: "速率 |v|",
+        hudHeight: "高度 y",
+        hudRange: "射程 Δx",
+        predRange: "預測射程",
+        predPeakH: "預測最大高度",
+        predFlightT: "預測飛行時間",
+        toggleVectorsTitle: "切換向量箭頭",
+        vectors: "向量",
+        toggleArcTitle: "切換理論真空拋物線",
+        arc: "拋物線",
+        toggleFollowTitle: "切換追蹤鏡頭",
+        follow: "追蹤",
+        resetCameraTitle: "重設相機視角",
+        helpTitle: "物理解說",
+        legendVelocity: "v（速度）",
+        legendComponents: "vₓ, vᵧ（分量）",
+        legendAccel: "a（加速度）",
+        impactPrefix: "著地！",
+        impactRange: "射程",
+        impactPeak: "最大高度",
+        impactFlight: "飛行時間",
+        impactErr: "誤差",
+        impactVsVacuum: "相較真空",
+        modalTitle: "物理概念：拋體運動",
+        gotIt: "了解！",
+        close: "關閉",
+        dragResizeTitle: "拖曳以調整側邊欄寬度",
+        sidebarTitle: "拋體運動",
+        controlPanel: "控制面板",
+        initialSpeed: "初速度 (v₀)",
+        launchAngle: "發射仰角 (θ)",
+        gravity: "重力加速度 (g)",
+        platformElevation: "發射台高度 (h₀)",
+        projectileMass: "砲彈質量 (m)",
+        airResistance: "空氣阻力（二次阻力）",
+        dragCoeff: "阻力係數",
+        keepPreviousShots: "保留前次射擊軌跡",
+        clear: "清除",
+        restart: "重新開始",
+        fire: "發射",
+        resume: "繼續",
+        pause: "暫停",
+        resetToFiringLine: "重置回發射線",
+        analysisCharts: "分析圖表",
+        optTrajectory: "軌跡：高度 y 對射程 Δx (m)",
+        optPosition: "位置對時間：Δx 與 y (m vs s)",
+        optVelocity: "速度對時間：vₓ、vᵧ 與 |v| (m/s vs s)",
+        optEnergy: "能量對時間：KE、PE 與總能量 E (J vs s)",
+        optAcceleration: "加速度對時間：aₓ 與 aᵧ (m/s² vs s)",
+        exportChartCsv: "匯出圖表資料 (CSV)",
+        liveData: "即時數據",
+        rowFlightTime: "飛行時間 (t)",
+        rowRange: "射程 (Δx)",
+        rowHeight: "高度 (y)",
+        rowPeakHeight: "最大高度",
+        rowVelocity: "速度",
+        rowSpeed: "速率 (|v|)",
+        rowAccel: "加速度",
+        rowKe: "動能 (KE)",
+        rowPe: "位能 (PE)",
+        rowTotalE: "總能量 (E)",
+        exportSimCsv: "匯出模擬數據 (CSV)",
+        chartMeasuredPath: "實測軌跡",
+        chartVacuumRef: "真空參考線",
+        chartRangeXAxis: "水平射程 Δx (m)",
+        chartHeightYAxis: "高度 y (m)",
+        chartRangeLabel: "射程 Δx (m)",
+        chartHeightLabel: "高度 y (m)",
+        chartTimeAxis: "時間 t (s)",
+        chartPosAxis: "位置 (m)",
+        chartSpeedLabel: "速率 |v| (m/s)",
+        chartVelAxis: "速度 (m/s)",
+        chartTotalELabel: "總能量 E (J)",
+        chartEnergyAxis: "能量 (J)",
+        chartAccelAxis: "加速度 (m/s²)",
+      }
+    : {
+        loadingEnv: "Loading 3D Environment...",
+        loadingAssets: "Loading low-poly 3D assets...",
+        assetFallback: "Some 3D models failed to load; using fallback geometry.",
+        hudTitle: "Projectile Ballistics Range",
+        statusLabel: "Status",
+        statusLanded: "Landed",
+        statusPaused: "Paused",
+        statusInFlight: "In Flight",
+        statusReady: "Ready",
+        hudTime: "Time",
+        hudSpeed: "Speed |v|",
+        hudHeight: "Height y",
+        hudRange: "Range Δx",
+        predRange: "Pred. Range",
+        predPeakH: "Pred. Peak H",
+        predFlightT: "Pred. Flight t",
+        toggleVectorsTitle: "Toggle Vector Arrows",
+        vectors: "Vectors",
+        toggleArcTitle: "Toggle Theoretical Vacuum Arc",
+        arc: "Arc",
+        toggleFollowTitle: "Toggle Follow Camera",
+        follow: "Follow",
+        resetCameraTitle: "Reset Camera",
+        helpTitle: "Physics Explanation",
+        legendVelocity: "v (Velocity)",
+        legendComponents: "vₓ, vᵧ (Components)",
+        legendAccel: "a (Acceleration)",
+        impactPrefix: "Impact!",
+        impactRange: "Range",
+        impactPeak: "Peak",
+        impactFlight: "Flight",
+        impactErr: "err",
+        impactVsVacuum: "vs vacuum",
+        modalTitle: "Physics Concepts: Projectile Motion",
+        gotIt: "Got it!",
+        close: "close",
+        dragResizeTitle: "Drag to resize sidebar",
+        sidebarTitle: "Projectile Motion",
+        controlPanel: "Control Panel",
+        initialSpeed: "Initial Speed (v₀)",
+        launchAngle: "Launch Angle (θ)",
+        gravity: "Gravity (g)",
+        platformElevation: "Platform Elevation (h₀)",
+        projectileMass: "Projectile Mass (m)",
+        airResistance: "Air Resistance (Quadratic Drag)",
+        dragCoeff: "Drag Coefficient",
+        keepPreviousShots: "Keep previous shots",
+        clear: "Clear",
+        restart: "Restart",
+        fire: "Fire",
+        resume: "Resume",
+        pause: "Pause",
+        resetToFiringLine: "Reset to Firing Line",
+        analysisCharts: "Analysis Charts",
+        optTrajectory: "Trajectory: Height y vs Range Δx (m)",
+        optPosition: "Position vs Time: Δx & y (m vs s)",
+        optVelocity: "Velocity vs Time: vₓ, vᵧ & |v| (m/s vs s)",
+        optEnergy: "Energy vs Time: KE, PE & Total E (J vs s)",
+        optAcceleration: "Acceleration vs Time: aₓ & aᵧ (m/s² vs s)",
+        exportChartCsv: "Export Chart Data (CSV)",
+        liveData: "Live Data",
+        rowFlightTime: "Flight Time (t)",
+        rowRange: "Range (Δx)",
+        rowHeight: "Height (y)",
+        rowPeakHeight: "Peak Height",
+        rowVelocity: "Velocity",
+        rowSpeed: "Speed (|v|)",
+        rowAccel: "Acceleration",
+        rowKe: "Kinetic Energy (KE)",
+        rowPe: "Potential Energy (PE)",
+        rowTotalE: "Total Energy (E)",
+        exportSimCsv: "Export Simulation Data (CSV)",
+        chartMeasuredPath: "Measured Path",
+        chartVacuumRef: "Vacuum Ref.",
+        chartRangeXAxis: "Horizontal Range Δx (m)",
+        chartHeightYAxis: "Height y (m)",
+        chartRangeLabel: "Range Δx (m)",
+        chartHeightLabel: "Height y (m)",
+        chartTimeAxis: "Time t (s)",
+        chartPosAxis: "Position (m)",
+        chartSpeedLabel: "Speed |v| (m/s)",
+        chartVelAxis: "Velocity (m/s)",
+        chartTotalELabel: "Total E (J)",
+        chartEnergyAxis: "Energy (J)",
+        chartAccelAxis: "Acceleration (m/s²)",
+      }
+);
+
+const getGravityLabel = (label: string) => {
+  if (!isZh.value) return label;
+  const map: Record<string, string> = {
+    Moon: "月球",
+    Mars: "火星",
+    Earth: "地球",
+    "Jup.": "木星",
+  };
+  return map[label] ?? label;
+};
+
 const isClient = ref(false);
 const canvasContainer = ref<HTMLElement | null>(null);
 const canvasRef = ref<HTMLCanvasElement | null>(null);
@@ -956,10 +1333,10 @@ const launchOrigin = reactive({ x: 1.0, y: 1.3 });
 const dataLogs: DataPoint[] = [];
 
 const simulationStatus = computed(() => {
-  if (isFinished.value) return "Landed";
-  if (isSimulating.value && isPaused.value) return "Paused";
-  if (isSimulating.value) return "In Flight";
-  return "Ready";
+  if (isFinished.value) return ui.value.statusLanded;
+  if (isSimulating.value && isPaused.value) return ui.value.statusPaused;
+  if (isSimulating.value) return ui.value.statusInFlight;
+  return ui.value.statusReady;
 });
 
 const statusColorClass = computed(() => {
@@ -2003,7 +2380,7 @@ const getChartConfig = () => {
   if (mode === "trajectory") {
     const datasets: any[] = [
       {
-        label: "Measured Path",
+        label: ui.value.chartMeasuredPath,
         data: dataLogs.map((d) => ({ x: d.range, y: d.y })),
         borderColor: "#f97316",
         backgroundColor: "rgba(249, 115, 22, 0.15)",
@@ -2024,7 +2401,7 @@ const getChartConfig = () => {
         });
       }
       datasets.push({
-        label: "Vacuum Ref.",
+        label: ui.value.chartVacuumRef,
         data: refPts,
         borderColor: "#0284c7",
         borderDash: [5, 4],
@@ -2036,8 +2413,8 @@ const getChartConfig = () => {
     return {
       type: "line" as const,
       datasets,
-      xTitle: "Horizontal Range Δx (m)",
-      yTitle: "Height y (m)",
+      xTitle: ui.value.chartRangeXAxis,
+      yTitle: ui.value.chartHeightYAxis,
       parsing: false,
     };
   }
@@ -2047,22 +2424,22 @@ const getChartConfig = () => {
       type: "line" as const,
       datasets: [
         {
-          label: "Range Δx (m)",
+          label: ui.value.chartRangeLabel,
           data: dataLogs.map((d) => ({ x: d.t, y: d.range })),
           borderColor: "#0ea5e9",
           borderWidth: 2,
           pointRadius: 0,
         },
         {
-          label: "Height y (m)",
+          label: ui.value.chartHeightLabel,
           data: dataLogs.map((d) => ({ x: d.t, y: d.y })),
           borderColor: "#f97316",
           borderWidth: 2,
           pointRadius: 0,
         },
       ],
-      xTitle: "Time t (s)",
-      yTitle: "Position (m)",
+      xTitle: ui.value.chartTimeAxis,
+      yTitle: ui.value.chartPosAxis,
       parsing: false,
     };
   }
@@ -2086,15 +2463,15 @@ const getChartConfig = () => {
           pointRadius: 0,
         },
         {
-          label: "Speed |v| (m/s)",
+          label: ui.value.chartSpeedLabel,
           data: dataLogs.map((d) => ({ x: d.t, y: d.speed })),
           borderColor: "#10b981",
           borderWidth: 2,
           pointRadius: 0,
         },
       ],
-      xTitle: "Time t (s)",
-      yTitle: "Velocity (m/s)",
+      xTitle: ui.value.chartTimeAxis,
+      yTitle: ui.value.chartVelAxis,
       parsing: false,
     };
   }
@@ -2118,7 +2495,7 @@ const getChartConfig = () => {
           pointRadius: 0,
         },
         {
-          label: "Total E (J)",
+          label: ui.value.chartTotalELabel,
           data: dataLogs.map((d) => ({ x: d.t, y: d.totalE })),
           borderColor: "#111827",
           borderDash: [4, 3],
@@ -2126,8 +2503,8 @@ const getChartConfig = () => {
           pointRadius: 0,
         },
       ],
-      xTitle: "Time t (s)",
-      yTitle: "Energy (J)",
+      xTitle: ui.value.chartTimeAxis,
+      yTitle: ui.value.chartEnergyAxis,
       parsing: false,
     };
   }
@@ -2151,8 +2528,8 @@ const getChartConfig = () => {
         pointRadius: 0,
       },
     ],
-    xTitle: "Time t (s)",
-    yTitle: "Acceleration (m/s²)",
+    xTitle: ui.value.chartTimeAxis,
+    yTitle: ui.value.chartAccelAxis,
     parsing: false,
   };
 };
@@ -2673,6 +3050,10 @@ watch(
 );
 
 watch(selectedChartMode, () => {
+  updateChart();
+});
+
+watch(locale, () => {
   updateChart();
 });
 

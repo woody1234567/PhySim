@@ -18,7 +18,7 @@
           class="flex items-center gap-3 rounded-xl bg-base-100 px-5 py-3 shadow-lg border border-base-300"
         >
           <span class="loading loading-spinner loading-md text-primary"></span>
-          <span class="font-medium text-sm">Loading low-poly 3D assets...</span>
+          <span class="font-medium text-sm">{{ ui.loadingAssets }}</span>
         </div>
       </div>
 
@@ -28,7 +28,7 @@
         class="absolute bottom-4 left-4 z-10 alert alert-warning py-2 px-3 text-xs max-w-sm shadow"
       >
         <Icon name="lucide:alert-triangle" class="h-4 w-4 shrink-0" />
-        <span>Some 3D models failed to load; using fallback geometry.</span>
+        <span>{{ ui.assetFallback }}</span>
       </div>
 
       <!-- Overlay HUD (Top Left) -->
@@ -37,17 +37,17 @@
       >
         <div class="font-bold text-amber-300 tracking-wide mb-1 flex items-center gap-1.5">
           <Icon name="lucide:timer" class="h-4 w-4" />
-          Simple Pendulum Lab
+          {{ ui.hudTitle }}
         </div>
         <div>
-          Status:
+          {{ ui.statusLabel }}:
           <span :class="statusColorClass" class="font-semibold">{{
             simulationStatus
           }}</span>
         </div>
-        <div>Time: {{ liveData.t }} s</div>
-        <div>Angle θ: {{ liveData.angleDeg }}°</div>
-        <div>Tension: {{ liveData.tension }} N</div>
+        <div>{{ ui.hudTime }}: {{ liveData.t }} s</div>
+        <div>{{ ui.hudAngle }}: {{ liveData.angleDeg }}°</div>
+        <div>{{ ui.hudTension }}: {{ liveData.tension }} N</div>
         <div class="pt-1 mt-1 border-t border-white/15 text-[11px] space-y-0.5">
           <div class="text-sky-300">
             T<sub>SHM</sub>: {{ theoreticalPeriodSHM.toFixed(3) }} s
@@ -71,11 +71,11 @@
               ? 'btn-primary border-primary'
               : 'bg-base-100/80 border-base-300 hover:bg-base-200'
           "
-          title="Toggle Vector Arrows"
+          :title="ui.toggleVectorsTitle"
           @click="toggleVectors"
         >
           <Icon name="lucide:move-up-right" class="h-4 w-4" />
-          <span class="hidden sm:inline">Vectors</span>
+          <span class="hidden sm:inline">{{ ui.vectors }}</span>
         </button>
         <button
           class="btn btn-sm rounded-full shadow backdrop-blur transition-all pointer-events-auto border"
@@ -84,15 +84,15 @@
               ? 'btn-secondary border-secondary'
               : 'bg-base-100/80 border-base-300 hover:bg-base-200'
           "
-          title="Toggle Trajectory Trail"
+          :title="ui.toggleTrailTitle"
           @click="toggleTrail"
         >
           <Icon name="lucide:activity" class="h-4 w-4" />
-          <span class="hidden sm:inline">Trail</span>
+          <span class="hidden sm:inline">{{ ui.trail }}</span>
         </button>
         <button
           class="btn btn-circle btn-ghost btn-md text-primary-focus bg-base-100/80 backdrop-blur hover:bg-base-200 shadow transition-all pointer-events-auto"
-          title="Physics Explanation"
+          :title="ui.helpTitle"
           @click="showHelpModal = true"
         >
           <Icon name="lucide:help-circle" class="h-6 w-6" />
@@ -106,15 +106,15 @@
       >
         <span class="flex items-center gap-1.5">
           <span class="inline-block w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
-          v (Velocity)
+          {{ ui.legendVelocity }}
         </span>
         <span class="flex items-center gap-1.5">
           <span class="inline-block w-2.5 h-2.5 rounded-full bg-rose-500"></span>
-          a (Acceleration)
+          {{ ui.legendAccel }}
         </span>
         <span class="flex items-center gap-1.5">
           <span class="inline-block w-2.5 h-2.5 rounded-full bg-amber-400"></span>
-          T (Tension)
+          {{ ui.legendTension }}
         </span>
       </div>
 
@@ -125,243 +125,460 @@
         >
           <h3 class="font-bold text-2xl mb-4 flex items-center gap-2">
             <Icon name="lucide:graduation-cap" class="text-primary h-7 w-7" />
-            Physics Concepts: Simple Pendulum
+            {{ ui.modalTitle }}
           </h3>
 
           <div
             class="space-y-4 text-sm leading-relaxed overflow-y-auto max-h-[70vh] pr-2"
           >
-            <section>
-              <h4 class="font-bold text-lg text-secondary">
-                1. Equation of Motion &amp; Period
-              </h4>
-              <p>
-                A mass <MathLatex formula="m" /> suspended on a light,
-                inextensible cable of length <MathLatex formula="L" /> obeys the
-                nonlinear pendulum equation:
-              </p>
-              <div class="bg-base-200 p-3 rounded-lg text-center my-2">
-                <MathLatex
-                  formula="\ddot{\theta} + b\,\dot{\theta} + \frac{g}{L}\sin(\theta) = 0"
-                  :inline="false"
-                />
-              </div>
-              <p>
-                For small angles (<MathLatex formula="\sin\theta \approx \theta" />),
-                the motion approximates Simple Harmonic Motion (SHM) with period:
-              </p>
-              <div class="bg-base-200 p-3 rounded-lg text-center my-2">
-                <MathLatex
-                  formula="T_{\text{SHM}} = 2\pi \sqrt{\frac{L}{g}}"
-                  :inline="false"
-                />
-              </div>
-              <p class="text-xs opacity-80">
-                At larger amplitudes, the true period is longer and is computed in
-                the HUD via the exact complete elliptic integral:
-                <MathLatex
-                  formula="T_{\text{exact}} = 4\sqrt{\frac{L}{g}}\,K\!\left(\sin\frac{\theta_0}{2}\right)"
-                />.
-                Try comparing <MathLatex formula="\theta_0 = 15^\circ" /> vs.
-                <MathLatex formula="85^\circ" />!
-              </p>
-            </section>
+            <template v-if="!isZh">
+              <section>
+                <h4 class="font-bold text-lg text-secondary">
+                  1. Equation of Motion &amp; Period
+                </h4>
+                <p>
+                  A mass <MathLatex formula="m" /> suspended on a light,
+                  inextensible cable of length <MathLatex formula="L" /> obeys the
+                  nonlinear pendulum equation:
+                </p>
+                <div class="bg-base-200 p-3 rounded-lg text-center my-2">
+                  <MathLatex
+                    formula="\ddot{\theta} + b\,\dot{\theta} + \frac{g}{L}\sin(\theta) = 0"
+                    :inline="false"
+                  />
+                </div>
+                <p>
+                  For small angles (<MathLatex formula="\sin\theta \approx \theta" />),
+                  the motion approximates Simple Harmonic Motion (SHM) with period:
+                </p>
+                <div class="bg-base-200 p-3 rounded-lg text-center my-2">
+                  <MathLatex
+                    formula="T_{\text{SHM}} = 2\pi \sqrt{\frac{L}{g}}"
+                    :inline="false"
+                  />
+                </div>
+                <p class="text-xs opacity-80">
+                  At larger amplitudes, the true period is longer and is computed in
+                  the HUD via the exact complete elliptic integral:
+                  <MathLatex
+                    formula="T_{\text{exact}} = 4\sqrt{\frac{L}{g}}\,K\!\left(\sin\frac{\theta_0}{2}\right)"
+                  />.
+                  Try comparing <MathLatex formula="\theta_0 = 15^\circ" /> vs.
+                  <MathLatex formula="85^\circ" />!
+                </p>
+              </section>
 
-            <section>
-              <h4 class="font-bold text-lg text-secondary">
-                2. Restoring Force &amp; Cable Tension
-              </h4>
-              <p>
-                Gravity decomposes into a tangential restoring force and a radial
-                component balanced by the cable tension
-                <MathLatex formula="T" />:
-              </p>
-              <div class="bg-base-200 p-3 rounded-lg text-center my-2 space-y-2">
-                <MathLatex
-                  formula="F_{\text{restore}} = -m g \sin(\theta)"
-                  :inline="false"
-                />
-                <MathLatex
-                  formula="T = m g \cos(\theta) + m \frac{v^2}{L}"
-                  :inline="false"
-                />
-              </div>
-              <p>
-                Tension always peaks at the lowest point
-                (<MathLatex formula="\theta = 0" />), where speed
-                <MathLatex formula="v" /> is maximum and the full weight aligns
-                with the cable.
-              </p>
-            </section>
+              <section>
+                <h4 class="font-bold text-lg text-secondary">
+                  2. Restoring Force &amp; Cable Tension
+                </h4>
+                <p>
+                  Gravity decomposes into a tangential restoring force and a radial
+                  component balanced by the cable tension
+                  <MathLatex formula="T" />:
+                </p>
+                <div class="bg-base-200 p-3 rounded-lg text-center my-2 space-y-2">
+                  <MathLatex
+                    formula="F_{\text{restore}} = -m g \sin(\theta)"
+                    :inline="false"
+                  />
+                  <MathLatex
+                    formula="T = m g \cos(\theta) + m \frac{v^2}{L}"
+                    :inline="false"
+                  />
+                </div>
+                <p>
+                  Tension always peaks at the lowest point
+                  (<MathLatex formula="\theta = 0" />), where speed
+                  <MathLatex formula="v" /> is maximum and the full weight aligns
+                  with the cable.
+                </p>
+              </section>
 
-            <section>
-              <h4 class="font-bold text-lg text-secondary">
-                3. Mechanical Energy &amp; Damping
-              </h4>
-              <p>
-                Taking the equilibrium height
-                (<MathLatex formula="\theta = 0" />) as zero potential energy:
-              </p>
-              <div class="bg-base-200 p-3 rounded-lg text-center my-2">
-                <MathLatex
-                  formula="E = K + U = \frac{1}{2}mv^2 + mgL(1 - \cos\theta)"
-                  :inline="false"
-                />
-              </div>
-              <p>
-                With zero air damping, <MathLatex formula="E" /> remains constant
-                while <MathLatex formula="K" /> and <MathLatex formula="U" />
-                exchange smoothly. Increasing damping dissipates energy and causes
-                the <strong>Phase Space (ω vs θ)</strong> chart to spiral inward.
-              </p>
-            </section>
+              <section>
+                <h4 class="font-bold text-lg text-secondary">
+                  3. Mechanical Energy &amp; Damping
+                </h4>
+                <p>
+                  Taking the equilibrium height
+                  (<MathLatex formula="\theta = 0" />) as zero potential energy:
+                </p>
+                <div class="bg-base-200 p-3 rounded-lg text-center my-2">
+                  <MathLatex
+                    formula="E = K + U = \frac{1}{2}mv^2 + mgL(1 - \cos\theta)"
+                    :inline="false"
+                  />
+                </div>
+                <p>
+                  With zero air damping, <MathLatex formula="E" /> remains constant
+                  while <MathLatex formula="K" /> and <MathLatex formula="U" />
+                  exchange smoothly. Increasing damping dissipates energy and causes
+                  the <strong>Phase Space (ω vs θ)</strong> chart to spiral inward.
+                </p>
+              </section>
 
-            <section>
-              <h4 class="font-bold text-lg text-secondary">4. Controls Guide</h4>
-              <ul class="list-disc ml-6 space-y-1.5">
-                <li>
-                  <strong>Wire Length (<MathLatex formula="L" />):</strong>
-                  Dynamically scales the observatory gantry height and sets the
-                  oscillation period.
-                </li>
-                <li>
-                  <strong>Bob Mass (<MathLatex formula="m" />):</strong> Scales
-                  the cannonball size subtly, tension, and energies—without
-                  changing the period of an ideal pendulum.
-                </li>
-                <li>
-                  <strong>Initial Angle (<MathLatex formula="\theta_0" />):</strong>
-                  Sets the release angle on the 3D brass protractor.
-                </li>
-                <li>
-                  <strong>Gravity (<MathLatex formula="g" />):</strong> Use
-                  Earth, Mars, or Moon presets to compare swing cadence.
-                </li>
-                <li>
-                  <strong>Air Damping:</strong> Adds linear drag to observe
-                  amplitude decay and energy loss.
-                </li>
-              </ul>
-            </section>
+              <section>
+                <h4 class="font-bold text-lg text-secondary">4. Controls Guide</h4>
+                <ul class="list-disc ml-6 space-y-1.5">
+                  <li>
+                    <strong>Wire Length (<MathLatex formula="L" />):</strong>
+                    Dynamically scales the observatory gantry height and sets the
+                    oscillation period.
+                  </li>
+                  <li>
+                    <strong>Bob Mass (<MathLatex formula="m" />):</strong> Scales
+                    the cannonball size subtly, tension, and energies—without
+                    changing the period of an ideal pendulum.
+                  </li>
+                  <li>
+                    <strong>Initial Angle (<MathLatex formula="\theta_0" />):</strong>
+                    Sets the release angle on the 3D brass protractor.
+                  </li>
+                  <li>
+                    <strong>Gravity (<MathLatex formula="g" />):</strong> Use
+                    Earth, Mars, or Moon presets to compare swing cadence.
+                  </li>
+                  <li>
+                    <strong>Air Damping:</strong> Adds linear drag to observe
+                    amplitude decay and energy loss.
+                  </li>
+                </ul>
+              </section>
 
-            <section class="pt-2 border-t border-base-300">
-              <h4 class="font-bold text-sm text-secondary mb-1.5">
-                5. 3D Asset Credits (CC BY 4.0)
-              </h4>
-              <p class="text-xs opacity-80 mb-2">
-                Free low-poly <code>.glb</code> models from
-                <a
-                  href="https://polyfork.dev"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class="link link-primary"
-                  >Polyfork</a
-                >
-                under CC BY 4.0:
-              </p>
-              <ul class="list-disc ml-5 text-xs space-y-0.5 opacity-80">
-                <li>
+              <section class="pt-2 border-t border-base-300">
+                <h4 class="font-bold text-sm text-secondary mb-1.5">
+                  5. 3D Asset Credits (CC BY 4.0)
+                </h4>
+                <p class="text-xs opacity-80 mb-2">
+                  Free low-poly <code>.glb</code> models from
                   <a
-                    href="https://polyfork.dev/asset/cannonball-f87cdc"
+                    href="https://polyfork.dev"
                     target="_blank"
                     rel="noopener noreferrer"
-                    class="link"
-                    >Cannonball</a
+                    class="link link-primary"
+                    >Polyfork</a
                   >
-                  by Polyfork (338 tris)
-                </li>
-                <li>
+                  under CC BY 4.0:
+                </p>
+                <ul class="list-disc ml-5 text-xs space-y-0.5 opacity-80">
+                  <li>
+                    <a
+                      href="https://polyfork.dev/asset/cannonball-f87cdc"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="link"
+                      >Cannonball</a
+                    >
+                    by Polyfork (338 tris)
+                  </li>
+                  <li>
+                    <a
+                      href="https://polyfork.dev/asset/brass-and-glass-railing-e6a84e"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="link"
+                      >Brass and Glass Railing Run</a
+                    >
+                    by Polyfork (504 tris)
+                  </li>
+                  <li>
+                    <a
+                      href="https://polyfork.dev/asset/globe-lamp-346cb6"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="link"
+                      >Globe Lamp</a
+                    >
+                    by Polyfork (486 tris)
+                  </li>
+                  <li>
+                    <a
+                      href="https://polyfork.dev/asset/display-plinth-7360f7"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="link"
+                      >Display Plinth</a
+                    >
+                    by Polyfork (172 tris)
+                  </li>
+                  <li>
+                    <a
+                      href="https://polyfork.dev/asset/station-clock-post-eaaf63"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="link"
+                      >Station Clock Post</a
+                    >
+                    by Polyfork (880 tris)
+                  </li>
+                  <li>
+                    <a
+                      href="https://polyfork.dev/asset/teaching-board-7ba611"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="link"
+                      >Teaching Board</a
+                    >
+                    by Polyfork (382 tris)
+                  </li>
+                  <li>
+                    <a
+                      href="https://polyfork.dev/asset/marble-inlay-floor-tile-12f451"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="link"
+                      >Marble Inlay Floor Tile</a
+                    >
+                    by Polyfork (368 tris)
+                  </li>
+                  <li>
+                    <a
+                      href="https://polyfork.dev/asset/granite-plaza-bench-bd4b97"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="link"
+                      >Granite Plaza Bench</a
+                    >
+                    by Polyfork (406 tris)
+                  </li>
+                  <li>
+                    <a
+                      href="https://polyfork.dev/asset/pine-tree-3ea075"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="link"
+                      >Pine Tree</a
+                    >
+                    by Polyfork (70 tris)
+                  </li>
+                </ul>
+              </section>
+            </template>
+            <template v-else>
+              <section>
+                <h4 class="font-bold text-lg text-secondary">
+                  1. 運動方程式與週期
+                </h4>
+                <p>
+                  質量為 <MathLatex formula="m" /> 的擺錘懸掛於長度為
+                  <MathLatex formula="L" /> 的輕質不可伸長細繩上，其非線性單擺運動方程式為：
+                </p>
+                <div class="bg-base-200 p-3 rounded-lg text-center my-2">
+                  <MathLatex
+                    formula="\ddot{\theta} + b\,\dot{\theta} + \frac{g}{L}\sin(\theta) = 0"
+                    :inline="false"
+                  />
+                </div>
+                <p>
+                  在小角度近似（<MathLatex formula="\sin\theta \approx \theta" />）下，
+                  運動可視為簡諧運動（SHM），其週期公式為：
+                </p>
+                <div class="bg-base-200 p-3 rounded-lg text-center my-2">
+                  <MathLatex
+                    formula="T_{\text{SHM}} = 2\pi \sqrt{\frac{L}{g}}"
+                    :inline="false"
+                  />
+                </div>
+                <p class="text-xs opacity-80">
+                  在較大擺角下，實際週期會變長；上方 HUD 會以第一類完全橢圓積分計算精確週期：
+                  <MathLatex
+                    formula="T_{\text{exact}} = 4\sqrt{\frac{L}{g}}\,K\!\left(\sin\frac{\theta_0}{2}\right)"
+                  />。
+                  試著比較 <MathLatex formula="\theta_0 = 15^\circ" /> 與
+                  <MathLatex formula="85^\circ" /> 的差異！
+                </p>
+              </section>
+
+              <section>
+                <h4 class="font-bold text-lg text-secondary">
+                  2. 回復力與繩張力
+                </h4>
+                <p>
+                  重力可分解為切線方向的回復力，以及與繩張力
+                  <MathLatex formula="T" /> 共同提供向心力的徑向分量：
+                </p>
+                <div class="bg-base-200 p-3 rounded-lg text-center my-2 space-y-2">
+                  <MathLatex
+                    formula="F_{\text{restore}} = -m g \sin(\theta)"
+                    :inline="false"
+                  />
+                  <MathLatex
+                    formula="T = m g \cos(\theta) + m \frac{v^2}{L}"
+                    :inline="false"
+                  />
+                </div>
+                <p>
+                  繩張力永遠在最低點（<MathLatex formula="\theta = 0" />）達到最大值，
+                  因為此時速率 <MathLatex formula="v" /> 最大，且重力完全沿著擺繩方向。
+                </p>
+              </section>
+
+              <section>
+                <h4 class="font-bold text-lg text-secondary">
+                  3. 力學能與阻尼
+                </h4>
+                <p>
+                  取平衡位置高度（<MathLatex formula="\theta = 0" />）作為零位能面：
+                </p>
+                <div class="bg-base-200 p-3 rounded-lg text-center my-2">
+                  <MathLatex
+                    formula="E = K + U = \frac{1}{2}mv^2 + mgL(1 - \cos\theta)"
+                    :inline="false"
+                  />
+                </div>
+                <p>
+                  當空氣阻尼為零時，總力學能 <MathLatex formula="E" /> 保持守恆，
+                  動能 <MathLatex formula="K" /> 與位能 <MathLatex formula="U" />
+                  平順交換。增加阻尼會耗散能量，使
+                  <strong>相空間圖（ω vs θ）</strong> 呈現向內收斂的螺旋。
+                </p>
+              </section>
+
+              <section>
+                <h4 class="font-bold text-lg text-secondary">4. 操作指南</h4>
+                <ul class="list-disc ml-6 space-y-1.5">
+                  <li>
+                    <strong>擺長（<MathLatex formula="L" />）：</strong>
+                    動態調整觀測台龍門架高度，並決定擺動週期。
+                  </li>
+                  <li>
+                    <strong>擺錘質量（<MathLatex formula="m" />）：</strong>
+                    微幅縮放砲彈大小並影響張力與能量，但不會改變理想單擺的週期。
+                  </li>
+                  <li>
+                    <strong>初始擺角（<MathLatex formula="\theta_0" />）：</strong>
+                    設定 3D 黃銅量角器上的釋放角度。
+                  </li>
+                  <li>
+                    <strong>重力加速度（<MathLatex formula="g" />）：</strong>
+                    可透過地球、火星、月球預設值比較擺動快慢。
+                  </li>
+                  <li>
+                    <strong>空氣阻尼：</strong>
+                    加入線性阻力以觀察振幅衰減與能量損耗。
+                  </li>
+                </ul>
+              </section>
+
+              <section class="pt-2 border-t border-base-300">
+                <h4 class="font-bold text-sm text-secondary mb-1.5">
+                  5. 3D 素材授權聲明（CC BY 4.0）
+                </h4>
+                <p class="text-xs opacity-80 mb-2">
+                  免費低多邊形 <code>.glb</code> 模型來自
                   <a
-                    href="https://polyfork.dev/asset/brass-and-glass-railing-e6a84e"
+                    href="https://polyfork.dev"
                     target="_blank"
                     rel="noopener noreferrer"
-                    class="link"
-                    >Brass and Glass Railing Run</a
+                    class="link link-primary"
+                    >Polyfork</a
                   >
-                  by Polyfork (504 tris)
-                </li>
-                <li>
-                  <a
-                    href="https://polyfork.dev/asset/globe-lamp-346cb6"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    class="link"
-                    >Globe Lamp</a
-                  >
-                  by Polyfork (486 tris)
-                </li>
-                <li>
-                  <a
-                    href="https://polyfork.dev/asset/display-plinth-7360f7"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    class="link"
-                    >Display Plinth</a
-                  >
-                  by Polyfork (172 tris)
-                </li>
-                <li>
-                  <a
-                    href="https://polyfork.dev/asset/station-clock-post-eaaf63"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    class="link"
-                    >Station Clock Post</a
-                  >
-                  by Polyfork (880 tris)
-                </li>
-                <li>
-                  <a
-                    href="https://polyfork.dev/asset/teaching-board-7ba611"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    class="link"
-                    >Teaching Board</a
-                  >
-                  by Polyfork (382 tris)
-                </li>
-                <li>
-                  <a
-                    href="https://polyfork.dev/asset/marble-inlay-floor-tile-12f451"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    class="link"
-                    >Marble Inlay Floor Tile</a
-                  >
-                  by Polyfork (368 tris)
-                </li>
-                <li>
-                  <a
-                    href="https://polyfork.dev/asset/granite-plaza-bench-bd4b97"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    class="link"
-                    >Granite Plaza Bench</a
-                  >
-                  by Polyfork (406 tris)
-                </li>
-                <li>
-                  <a
-                    href="https://polyfork.dev/asset/pine-tree-3ea075"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    class="link"
-                    >Pine Tree</a
-                  >
-                  by Polyfork (70 tris)
-                </li>
-              </ul>
-            </section>
+                  （CC BY 4.0）：
+                </p>
+                <ul class="list-disc ml-5 text-xs space-y-0.5 opacity-80">
+                  <li>
+                    <a
+                      href="https://polyfork.dev/asset/cannonball-f87cdc"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="link"
+                      >Cannonball</a
+                    >
+                    by Polyfork (338 tris)
+                  </li>
+                  <li>
+                    <a
+                      href="https://polyfork.dev/asset/brass-and-glass-railing-e6a84e"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="link"
+                      >Brass and Glass Railing Run</a
+                    >
+                    by Polyfork (504 tris)
+                  </li>
+                  <li>
+                    <a
+                      href="https://polyfork.dev/asset/globe-lamp-346cb6"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="link"
+                      >Globe Lamp</a
+                    >
+                    by Polyfork (486 tris)
+                  </li>
+                  <li>
+                    <a
+                      href="https://polyfork.dev/asset/display-plinth-7360f7"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="link"
+                      >Display Plinth</a
+                    >
+                    by Polyfork (172 tris)
+                  </li>
+                  <li>
+                    <a
+                      href="https://polyfork.dev/asset/station-clock-post-eaaf63"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="link"
+                      >Station Clock Post</a
+                    >
+                    by Polyfork (880 tris)
+                  </li>
+                  <li>
+                    <a
+                      href="https://polyfork.dev/asset/teaching-board-7ba611"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="link"
+                      >Teaching Board</a
+                    >
+                    by Polyfork (382 tris)
+                  </li>
+                  <li>
+                    <a
+                      href="https://polyfork.dev/asset/marble-inlay-floor-tile-12f451"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="link"
+                      >Marble Inlay Floor Tile</a
+                    >
+                    by Polyfork (368 tris)
+                  </li>
+                  <li>
+                    <a
+                      href="https://polyfork.dev/asset/granite-plaza-bench-bd4b97"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="link"
+                      >Granite Plaza Bench</a
+                    >
+                    by Polyfork (406 tris)
+                  </li>
+                  <li>
+                    <a
+                      href="https://polyfork.dev/asset/pine-tree-3ea075"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="link"
+                      >Pine Tree</a
+                    >
+                    by Polyfork (70 tris)
+                  </li>
+                </ul>
+              </section>
+            </template>
           </div>
 
           <div class="modal-action mt-6">
             <button class="btn btn-primary" @click="showHelpModal = false">
-              Got it!
+              {{ ui.gotIt }}
             </button>
           </div>
         </div>
         <form method="dialog" class="modal-backdrop">
-          <button @click="showHelpModal = false">close</button>
+          <button @click="showHelpModal = false">{{ ui.close }}</button>
         </form>
       </dialog>
     </div>
@@ -369,7 +586,7 @@
     <!-- Draggable Resizer Handle -->
     <div
       class="w-2 h-full bg-base-300 hover:bg-primary cursor-col-resize flex items-center justify-center select-none transition-colors shadow-md shrink-0 z-20"
-      title="Drag to resize sidebar"
+      :title="ui.dragResizeTitle"
       @mousedown="startResize"
     >
       <div class="h-8 w-1 bg-base-content/25 rounded"></div>
@@ -385,19 +602,19 @@
       >
         <span class="flex items-center gap-2 truncate">
           <Icon name="lucide:sliders-horizontal" class="h-5 w-5 text-primary" />
-          Pendulum Lab
+          {{ ui.sidebarTitle }}
         </span>
         <div class="flex items-center gap-1">
           <button
             class="btn btn-ghost btn-xs"
-            title="Reset Camera View"
+            :title="ui.resetCameraTitle"
             @click="resetCameraView"
           >
             <Icon name="lucide:camera" class="h-4 w-4" />
           </button>
           <button
             class="btn btn-ghost btn-xs"
-            title="Physics Explanation"
+            :title="ui.helpTitle"
             @click="showHelpModal = true"
           >
             <Icon name="lucide:book-open" class="h-4 w-4" />
@@ -412,14 +629,14 @@
         >
           <input type="checkbox" checked />
           <div class="collapse-title text-sm font-bold uppercase tracking-wider">
-            Control Panel
+            {{ ui.controlPanel }}
           </div>
           <div class="collapse-content">
             <div class="flex flex-col gap-3.5 pt-1">
               <!-- Wire Length -->
               <div class="form-control w-full">
                 <label class="label py-0.5">
-                  <span class="label-text text-sm font-medium">Wire Length (L)</span>
+                  <span class="label-text text-sm font-medium">{{ ui.wireLength }}</span>
                   <span class="label-text-alt font-mono font-bold text-primary">
                     {{ params.length.toFixed(1) }} m
                   </span>
@@ -438,7 +655,7 @@
               <!-- Bob Mass -->
               <div class="form-control w-full">
                 <label class="label py-0.5">
-                  <span class="label-text text-sm font-medium">Bob Mass (m)</span>
+                  <span class="label-text text-sm font-medium">{{ ui.bobMass }}</span>
                   <span class="label-text-alt font-mono font-bold text-secondary">
                     {{ params.mass.toFixed(1) }} kg
                   </span>
@@ -457,7 +674,7 @@
               <!-- Initial Angle -->
               <div class="form-control w-full">
                 <label class="label py-0.5">
-                  <span class="label-text text-sm font-medium">Initial Angle (θ₀)</span>
+                  <span class="label-text text-sm font-medium">{{ ui.initialAngle }}</span>
                   <span class="label-text-alt font-mono font-bold text-accent">
                     {{ params.angle.toFixed(0) }}°
                   </span>
@@ -476,7 +693,7 @@
               <!-- Gravity -->
               <div class="form-control w-full">
                 <label class="label py-0.5">
-                  <span class="label-text text-sm font-medium">Gravity (g)</span>
+                  <span class="label-text text-sm font-medium">{{ ui.gravity }}</span>
                   <span class="label-text-alt font-mono font-bold text-info">
                     {{ params.gravity.toFixed(2) }} m/s²
                   </span>
@@ -500,7 +717,7 @@
                     "
                     @click="setGravity(9.81)"
                   >
-                    Earth
+                    {{ ui.earth }}
                   </button>
                   <button
                     class="btn btn-xs flex-1"
@@ -511,7 +728,7 @@
                     "
                     @click="setGravity(3.72)"
                   >
-                    Mars
+                    {{ ui.mars }}
                   </button>
                   <button
                     class="btn btn-xs flex-1"
@@ -522,7 +739,7 @@
                     "
                     @click="setGravity(1.62)"
                   >
-                    Moon
+                    {{ ui.moon }}
                   </button>
                 </div>
               </div>
@@ -530,7 +747,7 @@
               <!-- Air Damping -->
               <div class="form-control w-full">
                 <label class="label py-0.5">
-                  <span class="label-text text-sm font-medium">Air Damping</span>
+                  <span class="label-text text-sm font-medium">{{ ui.airDamping }}</span>
                   <span class="label-text-alt font-mono font-bold">
                     {{ params.damping.toFixed(3) }}
                   </span>
@@ -564,7 +781,7 @@
                   class="h-4 w-4 shrink-0"
                 />
                 <span>
-                  SHM error at {{ Math.abs(params.angle).toFixed(0) }}°:
+                  {{ ui.shmErrorPrefix }} {{ Math.abs(params.angle).toFixed(0) }}°:
                   <strong>+{{ periodDeviationPct.toFixed(2) }}%</strong>
                 </span>
               </div>
@@ -580,14 +797,14 @@
                     @click="startOrResume"
                   >
                     <Icon name="lucide:play" class="h-4 w-4" />
-                    {{ hasStarted ? (isPaused ? "Resume" : "Running") : "Start" }}
+                    {{ hasStarted ? (isPaused ? ui.resume : ui.running) : ui.start }}
                   </button>
                   <button
                     class="btn btn-sm btn-error btn-outline font-bold"
                     @click="resetSimulation"
                   >
                     <Icon name="lucide:rotate-ccw" class="h-4 w-4" />
-                    Restart
+                    {{ ui.restart }}
                   </button>
                 </div>
                 <button
@@ -599,7 +816,7 @@
                     :name="isPaused ? 'lucide:play' : 'lucide:pause'"
                     class="h-4 w-4"
                   />
-                  {{ isPaused ? "Resume Simulation" : "Pause Simulation" }}
+                  {{ isPaused ? ui.resumeSim : ui.pauseSim }}
                 </button>
               </div>
             </div>
@@ -612,30 +829,24 @@
         >
           <input type="checkbox" checked />
           <div class="collapse-title text-sm font-bold uppercase tracking-wider">
-            Analysis Charts
+            {{ ui.analysisCharts }}
           </div>
           <div class="collapse-content">
             <div class="flex flex-col gap-2.5 pt-1">
               <div class="form-control w-full">
                 <label class="label py-0.5">
-                  <span class="label-text text-sm font-medium">Plot Variable</span>
+                  <span class="label-text text-sm font-medium">{{ ui.plotVariable }}</span>
                 </label>
                 <select
                   v-model="chartVariable"
                   class="select select-bordered select-sm w-full"
                 >
-                  <option value="angle">Angle θ vs Time (deg vs s)</option>
-                  <option value="tension">Cable Tension T vs Time (N vs s)</option>
-                  <option value="energy">
-                    Mechanical Energy K / U / E (J vs s)
-                  </option>
-                  <option value="omega">
-                    Angular Velocity ω vs Time (rad/s vs s)
-                  </option>
-                  <option value="speed">Speed |v| vs Time (m/s vs s)</option>
-                  <option value="phaseSpace">
-                    Phase Space (ω rad/s vs θ deg)
-                  </option>
+                  <option value="angle">{{ ui.optAngle }}</option>
+                  <option value="tension">{{ ui.optTension }}</option>
+                  <option value="energy">{{ ui.optEnergy }}</option>
+                  <option value="omega">{{ ui.optOmega }}</option>
+                  <option value="speed">{{ ui.optSpeed }}</option>
+                  <option value="phaseSpace">{{ ui.optPhaseSpace }}</option>
                 </select>
               </div>
 
@@ -651,7 +862,7 @@
                 @click="exportChartCSV"
               >
                 <Icon name="lucide:download" class="h-3.5 w-3.5" />
-                Export Chart Data (CSV)
+                {{ ui.exportChartCsv }}
               </button>
             </div>
           </div>
@@ -663,68 +874,68 @@
         >
           <input type="checkbox" checked />
           <div class="collapse-title text-sm font-bold uppercase tracking-wider">
-            Live Data
+            {{ ui.liveData }}
           </div>
           <div class="collapse-content">
             <div class="overflow-x-auto pt-1">
               <table class="table table-xs table-zebra w-full font-mono">
                 <thead>
                   <tr>
-                    <th class="font-sans">Quantity</th>
-                    <th class="text-right font-sans">Value</th>
+                    <th class="font-sans">{{ ui.colQuantity }}</th>
+                    <th class="text-right font-sans">{{ ui.colValue }}</th>
                   </tr>
                 </thead>
                 <tbody>
                   <tr>
-                    <td class="font-sans font-semibold">Time (t)</td>
+                    <td class="font-sans font-semibold">{{ ui.rowTime }}</td>
                     <td class="text-right font-bold">{{ liveData.t }} s</td>
                   </tr>
                   <tr>
-                    <td class="font-sans font-semibold">Angle (θ)</td>
+                    <td class="font-sans font-semibold">{{ ui.rowAngle }}</td>
                     <td class="text-right text-sky-600 dark:text-sky-400 font-bold">
                       {{ liveData.angleDeg }}°
                     </td>
                   </tr>
                   <tr>
-                    <td class="font-sans font-semibold">Angular Vel (ω)</td>
+                    <td class="font-sans font-semibold">{{ ui.rowOmega }}</td>
                     <td class="text-right">{{ liveData.omega }} rad/s</td>
                   </tr>
                   <tr>
-                    <td class="font-sans font-semibold">Angular Accel (α)</td>
+                    <td class="font-sans font-semibold">{{ ui.rowAlpha }}</td>
                     <td class="text-right">{{ liveData.alpha }} rad/s²</td>
                   </tr>
                   <tr>
-                    <td class="font-sans font-semibold">Speed (|v|)</td>
+                    <td class="font-sans font-semibold">{{ ui.rowSpeed }}</td>
                     <td class="text-right text-emerald-600 dark:text-emerald-400">
                       {{ liveData.speed }} m/s
                     </td>
                   </tr>
                   <tr class="bg-amber-500/10">
                     <td class="font-sans font-semibold text-amber-700 dark:text-amber-300">
-                      Cable Tension (T)
+                      {{ ui.rowTension }}
                     </td>
                     <td class="text-right font-bold text-amber-700 dark:text-amber-300">
                       {{ liveData.tension }} N
                     </td>
                   </tr>
                   <tr>
-                    <td class="font-sans font-semibold">Restoring Force</td>
+                    <td class="font-sans font-semibold">{{ ui.rowRestore }}</td>
                     <td class="text-right">{{ liveData.fRestore }} N</td>
                   </tr>
                   <tr>
-                    <td class="font-sans font-semibold">Kinetic Energy (K)</td>
+                    <td class="font-sans font-semibold">{{ ui.rowKe }}</td>
                     <td class="text-right">{{ liveData.ke }} J</td>
                   </tr>
                   <tr>
-                    <td class="font-sans font-semibold">Potential Energy (U)</td>
+                    <td class="font-sans font-semibold">{{ ui.rowPe }}</td>
                     <td class="text-right">{{ liveData.pe }} J</td>
                   </tr>
                   <tr>
-                    <td class="font-sans font-semibold">Total Energy (E)</td>
+                    <td class="font-sans font-semibold">{{ ui.rowTotalE }}</td>
                     <td class="text-right font-bold">{{ liveData.eTotal }} J</td>
                   </tr>
                   <tr>
-                    <td class="font-sans font-semibold">Height (h)</td>
+                    <td class="font-sans font-semibold">{{ ui.rowHeight }}</td>
                     <td class="text-right">{{ liveData.height }} m</td>
                   </tr>
                 </tbody>
@@ -736,7 +947,7 @@
                 @click="exportLogsToCSV"
               >
                 <Icon name="lucide:file-spreadsheet" class="h-3.5 w-3.5" />
-                Export Simulation Data (CSV)
+                {{ ui.exportSimCsv }}
               </button>
             </div>
           </div>
@@ -800,6 +1011,171 @@ interface PendulumState {
 }
 
 const { loadPolyforkModel, createFallbackModel } = usePolyforkModel();
+const { locale } = useI18n();
+const isZh = computed(() => locale.value === "zh-TW");
+const ui = computed(() =>
+  isZh.value
+    ? {
+        loadingAssets: "正在載入低多邊形 3D 模型...",
+        assetFallback: "部分 3D 模型載入失敗，已改用替代幾何模型。",
+        hudTitle: "單擺實驗室",
+        statusLabel: "狀態",
+        statusReady: "準備中",
+        statusPaused: "已暫停",
+        statusRunning: "模擬中",
+        hudTime: "時間",
+        hudAngle: "擺角 θ",
+        hudTension: "繩張力",
+        toggleVectorsTitle: "切換向量箭頭",
+        vectors: "向量",
+        toggleTrailTitle: "切換軌跡",
+        trail: "軌跡",
+        helpTitle: "物理解說",
+        legendVelocity: "v（速度）",
+        legendAccel: "a（加速度）",
+        legendTension: "T（繩張力）",
+        modalTitle: "物理概念：單擺運動",
+        gotIt: "了解！",
+        close: "關閉",
+        dragResizeTitle: "拖曳以調整側邊欄寬度",
+        sidebarTitle: "單擺實驗室",
+        resetCameraTitle: "重設相機視角",
+        controlPanel: "控制面板",
+        wireLength: "擺長 (L)",
+        bobMass: "擺錘質量 (m)",
+        initialAngle: "初始擺角 (θ₀)",
+        gravity: "重力加速度 (g)",
+        earth: "地球",
+        mars: "火星",
+        moon: "月球",
+        airDamping: "空氣阻尼",
+        shmErrorPrefix: "SHM 近似誤差（θ₀ =",
+        start: "開始",
+        resume: "繼續",
+        running: "模擬中",
+        restart: "重新開始",
+        resumeSim: "繼續模擬",
+        pauseSim: "暫停模擬",
+        analysisCharts: "分析圖表",
+        plotVariable: "繪圖變數",
+        optAngle: "擺角 θ 對時間 (deg vs s)",
+        optTension: "繩張力 T 對時間 (N vs s)",
+        optEnergy: "力學能 K / U / E (J vs s)",
+        optOmega: "角速度 ω 對時間 (rad/s vs s)",
+        optSpeed: "速率 |v| 對時間 (m/s vs s)",
+        optPhaseSpace: "相空間圖 (ω rad/s vs θ deg)",
+        exportChartCsv: "匯出圖表資料 (CSV)",
+        liveData: "即時數據",
+        colQuantity: "物理量",
+        colValue: "數值",
+        rowTime: "時間 (t)",
+        rowAngle: "擺角 (θ)",
+        rowOmega: "角速度 (ω)",
+        rowAlpha: "角加速度 (α)",
+        rowSpeed: "速率 (|v|)",
+        rowTension: "繩張力 (T)",
+        rowRestore: "回復力",
+        rowKe: "動能 (K)",
+        rowPe: "位能 (U)",
+        rowTotalE: "總能量 (E)",
+        rowHeight: "高度 (h)",
+        exportSimCsv: "匯出模擬數據 (CSV)",
+        chartTimeAxis: "時間 t (s)",
+        chartValueAxis: "數值",
+        chartPhaseLabel: "相空間圖 (ω vs θ)",
+        chartAngleAxis: "擺角 θ (deg)",
+        chartOmegaAxis: "角速度 ω (rad/s)",
+        chartKeLabel: "動能 K (J)",
+        chartPeLabel: "位能 U (J)",
+        chartTotalELabel: "總能量 E (J)",
+        chartEnergyAxis: "能量 (J)",
+        chartTensionLabel: "繩張力 T (N)",
+        chartTensionAxis: "繩張力 T (N)",
+        chartOmegaLabel: "角速度 ω (rad/s)",
+        chartSpeedLabel: "速率 |v| (m/s)",
+        chartSpeedAxis: "速率 (m/s)",
+      }
+    : {
+        loadingAssets: "Loading low-poly 3D assets...",
+        assetFallback: "Some 3D models failed to load; using fallback geometry.",
+        hudTitle: "Simple Pendulum Lab",
+        statusLabel: "Status",
+        statusReady: "Ready",
+        statusPaused: "Paused",
+        statusRunning: "Running",
+        hudTime: "Time",
+        hudAngle: "Angle θ",
+        hudTension: "Tension",
+        toggleVectorsTitle: "Toggle Vector Arrows",
+        vectors: "Vectors",
+        toggleTrailTitle: "Toggle Trajectory Trail",
+        trail: "Trail",
+        helpTitle: "Physics Explanation",
+        legendVelocity: "v (Velocity)",
+        legendAccel: "a (Acceleration)",
+        legendTension: "T (Tension)",
+        modalTitle: "Physics Concepts: Simple Pendulum",
+        gotIt: "Got it!",
+        close: "close",
+        dragResizeTitle: "Drag to resize sidebar",
+        sidebarTitle: "Pendulum Lab",
+        resetCameraTitle: "Reset Camera View",
+        controlPanel: "Control Panel",
+        wireLength: "Wire Length (L)",
+        bobMass: "Bob Mass (m)",
+        initialAngle: "Initial Angle (θ₀)",
+        gravity: "Gravity (g)",
+        earth: "Earth",
+        mars: "Mars",
+        moon: "Moon",
+        airDamping: "Air Damping",
+        shmErrorPrefix: "SHM error at",
+        start: "Start",
+        resume: "Resume",
+        running: "Running",
+        restart: "Restart",
+        resumeSim: "Resume Simulation",
+        pauseSim: "Pause Simulation",
+        analysisCharts: "Analysis Charts",
+        plotVariable: "Plot Variable",
+        optAngle: "Angle θ vs Time (deg vs s)",
+        optTension: "Cable Tension T vs Time (N vs s)",
+        optEnergy: "Mechanical Energy K / U / E (J vs s)",
+        optOmega: "Angular Velocity ω vs Time (rad/s vs s)",
+        optSpeed: "Speed |v| vs Time (m/s vs s)",
+        optPhaseSpace: "Phase Space (ω rad/s vs θ deg)",
+        exportChartCsv: "Export Chart Data (CSV)",
+        liveData: "Live Data",
+        colQuantity: "Quantity",
+        colValue: "Value",
+        rowTime: "Time (t)",
+        rowAngle: "Angle (θ)",
+        rowOmega: "Angular Vel (ω)",
+        rowAlpha: "Angular Accel (α)",
+        rowSpeed: "Speed (|v|)",
+        rowTension: "Cable Tension (T)",
+        rowRestore: "Restoring Force",
+        rowKe: "Kinetic Energy (K)",
+        rowPe: "Potential Energy (U)",
+        rowTotalE: "Total Energy (E)",
+        rowHeight: "Height (h)",
+        exportSimCsv: "Export Simulation Data (CSV)",
+        chartTimeAxis: "Time t (s)",
+        chartValueAxis: "Value",
+        chartPhaseLabel: "Phase Portrait (ω vs θ)",
+        chartAngleAxis: "Angle θ (deg)",
+        chartOmegaAxis: "Angular Velocity ω (rad/s)",
+        chartKeLabel: "Kinetic K (J)",
+        chartPeLabel: "Potential U (J)",
+        chartTotalELabel: "Total E (J)",
+        chartEnergyAxis: "Energy (J)",
+        chartTensionLabel: "Tension T (N)",
+        chartTensionAxis: "Tension T (N)",
+        chartOmegaLabel: "Angular Vel ω (rad/s)",
+        chartSpeedLabel: "Speed |v| (m/s)",
+        chartSpeedAxis: "Speed (m/s)",
+      }
+);
 
 // ==========================================
 // CONSTANTS
@@ -887,9 +1263,9 @@ const periodDeviationPct = computed(
 );
 
 const simulationStatus = computed(() => {
-  if (!hasStarted.value) return "Ready";
-  if (isPaused.value) return "Paused";
-  return "Running";
+  if (!hasStarted.value) return ui.value.statusReady;
+  if (isPaused.value) return ui.value.statusPaused;
+  return ui.value.statusRunning;
 });
 
 const statusColorClass = computed(() => {
@@ -1036,6 +1412,10 @@ onBeforeUnmount(() => {
 });
 
 watch(chartVariable, () => {
+  updateChart();
+});
+
+watch(locale, () => {
   updateChart();
 });
 
@@ -2273,11 +2653,11 @@ function initChart() {
       },
       scales: {
         x: {
-          title: { display: true, text: "Time (s)", font: { size: 10 } },
+          title: { display: true, text: ui.value.chartTimeAxis, font: { size: 10 } },
           ticks: { maxTicksLimit: 6, font: { size: 10 } },
         },
         y: {
-          title: { display: true, text: "Value", font: { size: 10 } },
+          title: { display: true, text: ui.value.chartValueAxis, font: { size: 10 } },
           ticks: { maxTicksLimit: 6, font: { size: 10 } },
         },
       },
@@ -2296,7 +2676,7 @@ function updateChart() {
     chartInstance.data.labels = [];
     chartInstance.data.datasets = [
       {
-        label: "Phase Portrait (ω vs θ)",
+        label: ui.value.chartPhaseLabel,
         data: sampled.map((d) => ({ x: d.angleDeg, y: d.omega })),
         borderColor: "#7c3aed",
         backgroundColor: "rgba(124, 58, 237, 0.15)",
@@ -2309,11 +2689,11 @@ function updateChart() {
     const xScale = chartInstance.options.scales?.x as any;
     if (xScale) {
       xScale.type = "linear";
-      xScale.title = { display: true, text: "Angle θ (deg)", font: { size: 10 } };
+      xScale.title = { display: true, text: ui.value.chartAngleAxis, font: { size: 10 } };
     }
     const yScale = chartInstance.options.scales?.y as any;
     if (yScale) {
-      yScale.title = { display: true, text: "Angular Velocity ω (rad/s)", font: { size: 10 } };
+      yScale.title = { display: true, text: ui.value.chartOmegaAxis, font: { size: 10 } };
     }
     chartInstance.update("none");
     return;
@@ -2322,7 +2702,7 @@ function updateChart() {
   const xScale = chartInstance.options.scales?.x as any;
   if (xScale) {
     xScale.type = "category";
-    xScale.title = { display: true, text: "Time t (s)", font: { size: 10 } };
+    xScale.title = { display: true, text: ui.value.chartTimeAxis, font: { size: 10 } };
   }
 
   chartInstance.data.labels = sampled.map((d) => d.t.toFixed(2));
@@ -2331,7 +2711,7 @@ function updateChart() {
   if (v === "energy") {
     chartInstance.data.datasets = [
       {
-        label: "Kinetic K (J)",
+        label: ui.value.chartKeLabel,
         data: sampled.map((d) => d.ke),
         borderColor: "#10b981",
         borderWidth: 1.8,
@@ -2339,7 +2719,7 @@ function updateChart() {
         tension: 0.1,
       },
       {
-        label: "Potential U (J)",
+        label: ui.value.chartPeLabel,
         data: sampled.map((d) => d.pe),
         borderColor: "#0ea5e9",
         borderWidth: 1.8,
@@ -2347,7 +2727,7 @@ function updateChart() {
         tension: 0.1,
       },
       {
-        label: "Total E (J)",
+        label: ui.value.chartTotalELabel,
         data: sampled.map((d) => d.eTotal),
         borderColor: "#1e293b",
         borderDash: [4, 3],
@@ -2357,12 +2737,12 @@ function updateChart() {
       },
     ];
     if (yScale) {
-      yScale.title = { display: true, text: "Energy (J)", font: { size: 10 } };
+      yScale.title = { display: true, text: ui.value.chartEnergyAxis, font: { size: 10 } };
     }
   } else if (v === "angle") {
     chartInstance.data.datasets = [
       {
-        label: "Angle θ (deg)",
+        label: ui.value.chartAngleAxis,
         data: sampled.map((d) => d.angleDeg),
         borderColor: "#0284c7",
         backgroundColor: "rgba(2, 132, 199, 0.12)",
@@ -2373,12 +2753,12 @@ function updateChart() {
       },
     ];
     if (yScale) {
-      yScale.title = { display: true, text: "Angle θ (deg)", font: { size: 10 } };
+      yScale.title = { display: true, text: ui.value.chartAngleAxis, font: { size: 10 } };
     }
   } else if (v === "tension") {
     chartInstance.data.datasets = [
       {
-        label: "Tension T (N)",
+        label: ui.value.chartTensionLabel,
         data: sampled.map((d) => d.tension),
         borderColor: "#d97706",
         backgroundColor: "rgba(217, 119, 6, 0.12)",
@@ -2389,12 +2769,12 @@ function updateChart() {
       },
     ];
     if (yScale) {
-      yScale.title = { display: true, text: "Tension T (N)", font: { size: 10 } };
+      yScale.title = { display: true, text: ui.value.chartTensionAxis, font: { size: 10 } };
     }
   } else if (v === "omega") {
     chartInstance.data.datasets = [
       {
-        label: "Angular Vel ω (rad/s)",
+        label: ui.value.chartOmegaLabel,
         data: sampled.map((d) => d.omega),
         borderColor: "#8b5cf6",
         backgroundColor: "rgba(139, 92, 246, 0.12)",
@@ -2410,7 +2790,7 @@ function updateChart() {
   } else if (v === "speed") {
     chartInstance.data.datasets = [
       {
-        label: "Speed |v| (m/s)",
+        label: ui.value.chartSpeedLabel,
         data: sampled.map((d) => d.speed),
         borderColor: "#059669",
         backgroundColor: "rgba(5, 150, 105, 0.12)",
@@ -2421,7 +2801,7 @@ function updateChart() {
       },
     ];
     if (yScale) {
-      yScale.title = { display: true, text: "Speed (m/s)", font: { size: 10 } };
+      yScale.title = { display: true, text: ui.value.chartSpeedAxis, font: { size: 10 } };
     }
   }
 

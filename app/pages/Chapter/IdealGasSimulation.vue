@@ -18,7 +18,7 @@
           class="flex items-center gap-3 rounded-xl bg-slate-900 px-5 py-3 text-slate-100 shadow-xl border border-slate-700"
         >
           <span class="loading loading-spinner loading-md text-sky-400"></span>
-          <span class="text-sm font-medium">Loading low-poly 3D lab assets...</span>
+          <span class="text-sm font-medium">{{ ui.loadingAssets }}</span>
         </div>
       </div>
 
@@ -28,7 +28,7 @@
         class="absolute bottom-4 left-4 z-10 alert alert-warning py-2 px-3 text-xs max-w-sm shadow-lg"
       >
         <Icon name="lucide:alert-triangle" class="h-4 w-4 shrink-0" />
-        <span>Some 3D models failed to load; using fallback geometry.</span>
+        <span>{{ ui.assetFallback }}</span>
       </div>
 
       <!-- Top-Left Simulation HUD -->
@@ -39,22 +39,22 @@
           class="font-bold text-sky-300 tracking-wide mb-1 flex items-center gap-1.5 font-sans"
         >
           <Icon name="lucide:wind" class="h-4 w-4" />
-          Ideal Gas Lab
+          {{ ui.hudTitle }}
         </div>
         <div class="flex justify-between gap-4">
-          <span class="text-slate-300">Status:</span>
+          <span class="text-slate-300">{{ ui.statusLabel }}</span>
           <span :class="statusColorClass" class="font-semibold">{{
             simulationStatus
           }}</span>
         </div>
         <div class="flex justify-between gap-4">
-          <span class="text-slate-300">Mode:</span>
+          <span class="text-slate-300">{{ ui.modeLabel }}</span>
           <span class="text-amber-200 font-sans font-medium text-xs">{{
             processModeLabel
           }}</span>
         </div>
         <div class="flex justify-between gap-4">
-          <span class="text-slate-300">Time:</span>
+          <span class="text-slate-300">{{ ui.timeLabel }}</span>
           <span>{{ liveData.time }} s</span>
         </div>
         <div class="pt-1 mt-1 border-t border-white/15 text-[11px] space-y-0.5">
@@ -67,7 +67,7 @@
             <span>{{ liveData.pressureIdeal }} Pa</span>
           </div>
           <div class="flex justify-between gap-4 text-orange-300">
-            <span>Temp T:</span>
+            <span>{{ ui.tempLabel }}</span>
             <span>{{ liveData.temperature }} K</span>
           </div>
           <div class="flex justify-between gap-4 text-slate-200">
@@ -86,11 +86,11 @@
               ? 'btn-primary border-primary'
               : 'bg-slate-900/75 text-slate-100 border-white/15 hover:bg-slate-800'
           "
-          title="Toggle Velocity Vector Arrows"
+          :title="ui.toggleVectorsTitle"
           @click="toggleVectors"
         >
           <Icon name="lucide:move-up-right" class="h-4 w-4" />
-          <span class="hidden sm:inline">Vectors</span>
+          <span class="hidden sm:inline">{{ ui.vectors }}</span>
         </button>
         <button
           class="btn btn-sm rounded-full shadow backdrop-blur transition-all pointer-events-auto border"
@@ -99,15 +99,15 @@
               ? 'btn-secondary border-secondary'
               : 'bg-slate-900/75 text-slate-100 border-white/15 hover:bg-slate-800'
           "
-          title="Toggle Wall Collision Flashes"
+          :title="ui.toggleImpactsTitle"
           @click="showWallGlow = !showWallGlow"
         >
           <Icon name="lucide:sparkles" class="h-4 w-4" />
-          <span class="hidden sm:inline">Impacts</span>
+          <span class="hidden sm:inline">{{ ui.impacts }}</span>
         </button>
         <button
           class="btn btn-circle btn-sm md:btn-md bg-slate-900/80 text-sky-300 border border-white/15 backdrop-blur hover:bg-slate-800 shadow transition-all pointer-events-auto"
-          title="Physics Explanation & Credits"
+          :title="ui.helpBtnTitle"
           @click="showHelpModal = true"
         >
           <Icon name="lucide:help-circle" class="h-5 w-5" />
@@ -119,7 +119,7 @@
         class="pointer-events-none absolute bottom-4 right-4 z-10 rounded-xl bg-slate-900/78 text-slate-100 backdrop-blur-sm px-3 py-2 text-[11px] font-mono shadow border border-white/10"
       >
         <div class="flex items-center justify-between gap-4 mb-1 text-slate-300">
-          <span>Molecular Speed</span>
+          <span>{{ ui.molecularSpeed }}</span>
           <span>v / v<sub>rms</sub></span>
         </div>
         <div
@@ -149,121 +149,213 @@
         >
           <h3 class="font-bold text-2xl mb-4 flex items-center gap-2">
             <Icon name="lucide:graduation-cap" class="text-primary h-7 w-7" />
-            Physics Concepts: Ideal Gas &amp; Kinetic Theory
+            {{ ui.modalTitle }}
           </h3>
 
           <div
             class="space-y-4 text-sm leading-relaxed overflow-y-auto max-h-[70vh] pr-2"
           >
-            <section>
-              <h4 class="font-bold text-lg text-secondary">
-                1. Ideal Gas Equation of State
-              </h4>
-              <p>
-                A macroscopic gas of <MathLatex formula="N" /> non-interacting
-                point-like particles in a container of volume
-                <MathLatex formula="V = L^3" /> at absolute temperature
-                <MathLatex formula="T" /> obeys:
-              </p>
-              <div class="bg-base-200 p-3 rounded-lg text-center my-2">
-                <MathLatex
-                  formula="P \cdot V = n R T = N k T"
-                  :inline="false"
-                />
-              </div>
-              <p class="text-xs opacity-80">
-                To keep numbers readable on screen, this simulation uses a scaled
-                Boltzmann constant <MathLatex formula="k = 1.0" /> in reduced
-                laboratory units.
-              </p>
-            </section>
+            <template v-if="isZh">
+              <section>
+                <h4 class="font-bold text-lg text-secondary">
+                  1. 理想氣體狀態方程式
+                </h4>
+                <p>
+                  由 <MathLatex formula="N" /> 個彼此不交互作用的點粒子組成的巨觀氣體，置於體積為
+                  <MathLatex formula="V = L^3" />、絕對溫度為
+                  <MathLatex formula="T" /> 的容器中時，遵守：
+                </p>
+                <div class="bg-base-200 p-3 rounded-lg text-center my-2">
+                  <MathLatex
+                    formula="P \cdot V = n R T = N k T"
+                    :inline="false"
+                  />
+                </div>
+                <p class="text-xs opacity-80">
+                  為了讓畫面數值便於閱讀，本模擬採用縮放後的波茲曼常數
+                  <MathLatex formula="k = 1.0" />（無因次實驗室單位）。
+                </p>
+              </section>
 
-            <section>
-              <h4 class="font-bold text-lg text-secondary">
-                2. Microscopic Pressure from Wall Collisions
-              </h4>
-              <p>
-                Rather than computing pressure solely from kinetic energy, this
-                simulation measures <strong>real wall pressure</strong> by
-                summing the momentum impulse
-                <MathLatex formula="\Delta p = 2 m |v_{\perp}|" /> transferred
-                during every elastic wall impact over total surface area
-                <MathLatex formula="A = 6 L^2" />:
-              </p>
-              <div class="bg-base-200 p-3 rounded-lg text-center my-2">
-                <MathLatex
-                  formula="P_{\text{meas}} = \frac{1}{A \, \Delta t} \sum_{\text{hits}} 2 m |v_{\perp}|"
-                  :inline="false"
-                />
-              </div>
-              <p class="text-xs opacity-80">
-                Watch the live readout and analog pedestal gauge fluctuate
-                around <MathLatex formula="P_{\text{ideal}} = N k T / V" /> —
-                larger <MathLatex formula="N" /> reduces relative fluctuations
-                as <MathLatex formula="1/\sqrt{N}" />.
-              </p>
-            </section>
+              <section>
+                <h4 class="font-bold text-lg text-secondary">
+                  2. 由器壁碰撞計算微觀壓力
+                </h4>
+                <p>
+                  本模擬並非單純由動能推算壓力，而是透過加總每次彈性撞擊器壁所傳遞的動量衝量
+                  <MathLatex formula="\Delta p = 2 m |v_{\perp}|" />，除以總表面積
+                  <MathLatex formula="A = 6 L^2" />，測量出<strong>真實器壁壓力</strong>：
+                </p>
+                <div class="bg-base-200 p-3 rounded-lg text-center my-2">
+                  <MathLatex
+                    formula="P_{\text{meas}} = \frac{1}{A \, \Delta t} \sum_{\text{hits}} 2 m |v_{\perp}|"
+                    :inline="false"
+                  />
+                </div>
+                <p class="text-xs opacity-80">
+                  觀察即時讀數與類比壓力計如何圍繞
+                  <MathLatex formula="P_{\text{ideal}} = N k T / V" /> 波動 —
+                  增加 <MathLatex formula="N" /> 會使相對漲落依
+                  <MathLatex formula="1/\sqrt{N}" /> 減小。
+                </p>
+              </section>
 
-            <section>
-              <h4 class="font-bold text-lg text-secondary">
-                3. Maxwell–Boltzmann Speed Distribution
-              </h4>
-              <p>
-                Gas particles do <em>not</em> share a single speed. In thermal
-                equilibrium, speeds follow the 3D Maxwell–Boltzmann distribution
-                with RMS speed
-                <MathLatex formula="v_{\text{rms}} = \sqrt{3kT/m}" />:
-              </p>
-              <div class="bg-base-200 p-3 rounded-lg text-center my-2">
-                <MathLatex
-                  formula="f(v) = 4\pi \left(\frac{m}{2\pi k T}\right)^{3/2} v^2 \exp\!\left(-\frac{m v^2}{2 k T}\right)"
-                  :inline="false"
-                />
-              </div>
-              <p class="text-xs opacity-80">
-                Try switching to <strong>Analysis Charts → Speed Distribution</strong>
-                and toggling particle-particle collisions to watch the live
-                histogram match the theoretical curve.
-              </p>
-            </section>
+              <section>
+                <h4 class="font-bold text-lg text-secondary">
+                  3. 馬克士威–波茲曼速率分佈
+                </h4>
+                <p>
+                  氣體粒子並<em>非</em>具有單一速率。在熱平衡狀態下，粒子速率遵守 3D 馬克士威–波茲曼分佈，其方均根速率為
+                  <MathLatex formula="v_{\text{rms}} = \sqrt{3kT/m}" />：
+                </p>
+                <div class="bg-base-200 p-3 rounded-lg text-center my-2">
+                  <MathLatex
+                    formula="f(v) = 4\pi \left(\frac{m}{2\pi k T}\right)^{3/2} v^2 \exp\!\left(-\frac{m v^2}{2 k T}\right)"
+                    :inline="false"
+                  />
+                </div>
+                <p class="text-xs opacity-80">
+                  試著切換至<strong>分析圖表 → 速率分佈</strong>，並開關粒子間碰撞，觀察即時直方圖如何貼合理論曲線。
+                </p>
+              </section>
 
-            <section>
-              <h4 class="font-bold text-lg text-secondary">
-                4. Thermodynamic Processes
-              </h4>
-              <ul class="list-disc ml-6 space-y-1.5">
-                <li>
-                  <strong>Isothermal (Boyle's Law):</strong> Thermostat holds
-                  <MathLatex formula="T" /> constant while you vary
-                  <MathLatex formula="V" />, yielding
-                  <MathLatex formula="P V = \text{const}" />.
-                </li>
-                <li>
-                  <strong>Isochoric (Gay-Lussac's Law):</strong> Volume
-                  <MathLatex formula="V" /> is locked while you vary
-                  <MathLatex formula="T" />, yielding
-                  <MathLatex formula="P / T = \text{const}" />.
-                </li>
-                <li>
-                  <strong>Adiabatic (Insulated, Q = 0):</strong> Thermostat is
-                  turned off. Compressing the container does work on the gas,
-                  raising temperature according to
-                  <MathLatex formula="T V^{\gamma - 1} = \text{const}" /> and
-                  <MathLatex formula="P V^{\gamma} = \text{const}" /> with
-                  <MathLatex formula="\gamma = 5/3" /> for a monatomic gas.
-                </li>
-              </ul>
-            </section>
+              <section>
+                <h4 class="font-bold text-lg text-secondary">
+                  4. 熱力學過程
+                </h4>
+                <ul class="list-disc ml-6 space-y-1.5">
+                  <li>
+                    <strong>等溫過程（波以耳定律）：</strong>恆溫器固定
+                    <MathLatex formula="T" /> 同時改變
+                    <MathLatex formula="V" />，符合
+                    <MathLatex formula="P V = \text{const}" />。
+                  </li>
+                  <li>
+                    <strong>等容過程（蓋-呂薩克定律）：</strong>體積
+                    <MathLatex formula="V" /> 鎖定同時改變
+                    <MathLatex formula="T" />，符合
+                    <MathLatex formula="P / T = \text{const}" />。
+                  </li>
+                  <li>
+                    <strong>絕熱過程（絕熱，Q = 0）：</strong>關閉恆溫器。壓縮容器會對氣體作功，使溫度依
+                    <MathLatex formula="T V^{\gamma - 1} = \text{const}" /> 與
+                    <MathLatex formula="P V^{\gamma} = \text{const}" /> 上升（單原子氣體
+                    <MathLatex formula="\gamma = 5/3" />）。
+                  </li>
+                </ul>
+              </section>
+            </template>
+            <template v-else>
+              <section>
+                <h4 class="font-bold text-lg text-secondary">
+                  1. Ideal Gas Equation of State
+                </h4>
+                <p>
+                  A macroscopic gas of <MathLatex formula="N" /> non-interacting
+                  point-like particles in a container of volume
+                  <MathLatex formula="V = L^3" /> at absolute temperature
+                  <MathLatex formula="T" /> obeys:
+                </p>
+                <div class="bg-base-200 p-3 rounded-lg text-center my-2">
+                  <MathLatex
+                    formula="P \cdot V = n R T = N k T"
+                    :inline="false"
+                  />
+                </div>
+                <p class="text-xs opacity-80">
+                  To keep numbers readable on screen, this simulation uses a scaled
+                  Boltzmann constant <MathLatex formula="k = 1.0" /> in reduced
+                  laboratory units.
+                </p>
+              </section>
+
+              <section>
+                <h4 class="font-bold text-lg text-secondary">
+                  2. Microscopic Pressure from Wall Collisions
+                </h4>
+                <p>
+                  Rather than computing pressure solely from kinetic energy, this
+                  simulation measures <strong>real wall pressure</strong> by
+                  summing the momentum impulse
+                  <MathLatex formula="\Delta p = 2 m |v_{\perp}|" /> transferred
+                  during every elastic wall impact over total surface area
+                  <MathLatex formula="A = 6 L^2" />:
+                </p>
+                <div class="bg-base-200 p-3 rounded-lg text-center my-2">
+                  <MathLatex
+                    formula="P_{\text{meas}} = \frac{1}{A \, \Delta t} \sum_{\text{hits}} 2 m |v_{\perp}|"
+                    :inline="false"
+                  />
+                </div>
+                <p class="text-xs opacity-80">
+                  Watch the live readout and analog pedestal gauge fluctuate
+                  around <MathLatex formula="P_{\text{ideal}} = N k T / V" /> —
+                  larger <MathLatex formula="N" /> reduces relative fluctuations
+                  as <MathLatex formula="1/\sqrt{N}" />.
+                </p>
+              </section>
+
+              <section>
+                <h4 class="font-bold text-lg text-secondary">
+                  3. Maxwell–Boltzmann Speed Distribution
+                </h4>
+                <p>
+                  Gas particles do <em>not</em> share a single speed. In thermal
+                  equilibrium, speeds follow the 3D Maxwell–Boltzmann distribution
+                  with RMS speed
+                  <MathLatex formula="v_{\text{rms}} = \sqrt{3kT/m}" />:
+                </p>
+                <div class="bg-base-200 p-3 rounded-lg text-center my-2">
+                  <MathLatex
+                    formula="f(v) = 4\pi \left(\frac{m}{2\pi k T}\right)^{3/2} v^2 \exp\!\left(-\frac{m v^2}{2 k T}\right)"
+                    :inline="false"
+                  />
+                </div>
+                <p class="text-xs opacity-80">
+                  Try switching to <strong>Analysis Charts → Speed Distribution</strong>
+                  and toggling particle-particle collisions to watch the live
+                  histogram match the theoretical curve.
+                </p>
+              </section>
+
+              <section>
+                <h4 class="font-bold text-lg text-secondary">
+                  4. Thermodynamic Processes
+                </h4>
+                <ul class="list-disc ml-6 space-y-1.5">
+                  <li>
+                    <strong>Isothermal (Boyle's Law):</strong> Thermostat holds
+                    <MathLatex formula="T" /> constant while you vary
+                    <MathLatex formula="V" />, yielding
+                    <MathLatex formula="P V = \text{const}" />.
+                  </li>
+                  <li>
+                    <strong>Isochoric (Gay-Lussac's Law):</strong> Volume
+                    <MathLatex formula="V" /> is locked while you vary
+                    <MathLatex formula="T" />, yielding
+                    <MathLatex formula="P / T = \text{const}" />.
+                  </li>
+                  <li>
+                    <strong>Adiabatic (Insulated, Q = 0):</strong> Thermostat is
+                    turned off. Compressing the container does work on the gas,
+                    raising temperature according to
+                    <MathLatex formula="T V^{\gamma - 1} = \text{const}" /> and
+                    <MathLatex formula="P V^{\gamma} = \text{const}" /> with
+                    <MathLatex formula="\gamma = 5/3" /> for a monatomic gas.
+                  </li>
+                </ul>
+              </section>
+            </template>
 
             <section class="pt-2 border-t border-base-300">
               <h4
                 class="font-bold text-base text-secondary flex items-center gap-1.5 mb-1"
               >
                 <Icon name="lucide:box" class="h-4 w-4" />
-                3D Asset Credits (CC BY 4.0)
+                {{ ui.creditsTitle }}
               </h4>
               <p class="text-xs opacity-80 mb-2">
-                Free low-poly <code>.glb</code> models from
+                {{ ui.creditsIntroBefore }}
                 <a
                   href="https://polyfork.dev"
                   target="_blank"
@@ -271,7 +363,7 @@
                   class="link link-primary"
                   >Polyfork</a
                 >
-                under CC BY 4.0:
+                {{ ui.creditsIntroAfter }}
               </p>
               <ul class="list-disc ml-5 text-xs space-y-0.5 opacity-80">
                 <li>
@@ -360,12 +452,12 @@
 
           <div class="modal-action mt-6">
             <button class="btn btn-primary" @click="showHelpModal = false">
-              Got it!
+              {{ ui.gotIt }}
             </button>
           </div>
         </div>
         <form method="dialog" class="modal-backdrop">
-          <button @click="showHelpModal = false">close</button>
+          <button @click="showHelpModal = false">{{ ui.close }}</button>
         </form>
       </dialog>
     </div>
@@ -373,7 +465,7 @@
     <!-- Draggable Vertical Resizer -->
     <div
       class="w-2 h-full bg-base-300 hover:bg-primary cursor-col-resize flex items-center justify-center select-none transition-colors shadow-md shrink-0 z-20"
-      title="Drag to resize sidebar"
+      :title="ui.resizeTitle"
       @mousedown="startResize"
     >
       <div class="h-8 w-1 bg-base-content/25 rounded"></div>
@@ -390,19 +482,19 @@
       >
         <span class="flex items-center gap-2 truncate">
           <Icon name="lucide:sliders-horizontal" class="h-5 w-5 text-primary" />
-          Kinetic Gas Lab
+          {{ ui.sidebarTitle }}
         </span>
         <div class="flex items-center gap-1">
           <button
             class="btn btn-ghost btn-xs"
-            title="Reset Camera View"
+            :title="ui.resetCamera"
             @click="resetCameraView"
           >
             <Icon name="lucide:camera" class="h-4 w-4" />
           </button>
           <button
             class="btn btn-ghost btn-xs"
-            title="Physics Explanation"
+            :title="ui.physicsExplanation"
             @click="showHelpModal = true"
           >
             <Icon name="lucide:book-open" class="h-4 w-4" />
@@ -418,7 +510,7 @@
         >
           <input type="checkbox" checked />
           <div class="collapse-title text-sm font-bold uppercase tracking-wider">
-            Control Panel
+            {{ ui.controlPanel }}
           </div>
           <div class="collapse-content">
             <div class="flex flex-col gap-3 pt-1">
@@ -426,7 +518,7 @@
               <div class="form-control w-full">
                 <label class="label py-0.5">
                   <span class="label-text text-xs font-medium">
-                    Process Mode
+                    {{ ui.processMode }}
                   </span>
                 </label>
                 <select
@@ -434,9 +526,9 @@
                   class="select select-bordered select-sm w-full"
                   @change="onProcessModeChange"
                 >
-                  <option value="isothermal">Isothermal — Boyle (T fixed)</option>
-                  <option value="isochoric">Isochoric — Gay-Lussac (V fixed)</option>
-                  <option value="adiabatic">Adiabatic — Insulated (Q = 0)</option>
+                  <option value="isothermal">{{ ui.optIsothermal }}</option>
+                  <option value="isochoric">{{ ui.optIsochoric }}</option>
+                  <option value="adiabatic">{{ ui.optAdiabatic }}</option>
                 </select>
               </div>
 
@@ -447,7 +539,7 @@
                   @click="resetSimulation"
                 >
                   <Icon name="lucide:rotate-ccw" class="h-4 w-4" />
-                  {{ hasStarted ? "Restart" : "Start" }}
+                  {{ hasStarted ? ui.restart : ui.start }}
                 </button>
                 <button
                   class="btn btn-sm flex-1"
@@ -458,14 +550,14 @@
                     :name="isPaused ? 'lucide:play' : 'lucide:pause'"
                     class="h-4 w-4"
                   />
-                  {{ isPaused ? "Resume" : "Pause" }}
+                  {{ isPaused ? ui.resume : ui.pause }}
                 </button>
               </div>
 
               <div
                 class="divider my-0 text-[11px] uppercase tracking-wider opacity-60"
               >
-                Gas State Parameters
+                {{ ui.gasStateParams }}
               </div>
 
               <!-- Gas Species Quick Presets -->
@@ -489,12 +581,12 @@
               <div class="form-control w-full">
                 <label class="label py-0.5">
                   <span class="label-text text-xs font-medium">
-                    Temperature (T)
+                    {{ ui.temperatureLabel }}
                     <span
                       v-if="processMode === 'adiabatic'"
                       class="badge badge-xs badge-warning ml-1"
                     >
-                      Insulated
+                      {{ ui.insulatedBadge }}
                     </span>
                   </span>
                   <span class="label-text-alt font-mono font-semibold text-error">
@@ -522,12 +614,12 @@
               <div class="form-control w-full">
                 <label class="label py-0.5">
                   <span class="label-text text-xs font-medium">
-                    Chamber Size (L)
+                    {{ ui.chamberSizeLabel }}
                     <span
                       v-if="processMode === 'isochoric'"
                       class="badge badge-xs badge-info ml-1"
                     >
-                      Locked
+                      {{ ui.lockedBadge }}
                     </span>
                   </span>
                   <span class="label-text-alt font-mono font-semibold text-info">
@@ -553,7 +645,7 @@
               <div class="form-control w-full">
                 <label class="label py-0.5">
                   <span class="label-text text-xs font-medium">
-                    Particles (N)
+                    {{ ui.particlesLabel }}
                   </span>
                   <span
                     class="label-text-alt font-mono font-semibold text-success"
@@ -576,7 +668,7 @@
               <div class="form-control w-full">
                 <label class="label py-0.5">
                   <span class="label-text text-xs font-medium">
-                    Particle Mass (m)
+                    {{ ui.particleMassLabel }}
                   </span>
                   <span class="label-text-alt font-mono font-semibold">
                     {{ particleMass.toFixed(1) }} u
@@ -596,13 +688,13 @@
               <div
                 class="divider my-0 text-[11px] uppercase tracking-wider opacity-60"
               >
-                Simulation Options
+                {{ ui.simOptions }}
               </div>
 
               <!-- Particle-Particle Collisions Toggle -->
               <label class="label cursor-pointer py-1 justify-between">
                 <span class="label-text text-xs font-medium">
-                  Elastic Particle–Particle Collisions
+                  {{ ui.elasticCollisions }}
                 </span>
                 <input
                   v-model="enableParticleCollisions"
@@ -616,7 +708,7 @@
               <div class="form-control w-full">
                 <label class="label py-0.5">
                   <span class="label-text text-xs font-medium">
-                    Time Scale
+                    {{ ui.timeScale }}
                   </span>
                   <span class="label-text-alt font-mono font-semibold">
                     {{ timeScale.toFixed(2) }}×
@@ -641,14 +733,14 @@
         >
           <input type="checkbox" checked />
           <div class="collapse-title text-sm font-bold uppercase tracking-wider">
-            Analysis Charts
+            {{ ui.analysisCharts }}
           </div>
           <div class="collapse-content">
             <div class="flex flex-col gap-2.5 pt-1">
               <div class="form-control w-full">
                 <label class="label py-0.5">
                   <span class="label-text text-xs font-medium">
-                    Plot Variable
+                    {{ ui.plotVariable }}
                   </span>
                 </label>
                 <select
@@ -657,16 +749,16 @@
                   @change="updateChart(true)"
                 >
                   <option value="speedDist">
-                    Maxwell–Boltzmann Speed Distribution (N vs m/s)
+                    {{ ui.chartOptSpeedDist }}
                   </option>
                   <option value="timeSeries">
-                    Pressure &amp; Temperature vs Time (Pa, K vs s)
+                    {{ ui.chartOptTimeSeries }}
                   </option>
                   <option value="PV">
-                    Pressure vs Volume — Boyle / Adiabat (Pa vs m³)
+                    {{ ui.chartOptPV }}
                   </option>
                   <option value="PT">
-                    Pressure vs Temperature — Gay-Lussac (Pa vs K)
+                    {{ ui.chartOptPT }}
                   </option>
                 </select>
               </div>
@@ -687,15 +779,15 @@
                   @click="exportChartData"
                 >
                   <Icon name="lucide:download" class="h-3.5 w-3.5" />
-                  Export Chart CSV
+                  {{ ui.exportChartCsv }}
                 </button>
                 <button
                   class="btn btn-ghost btn-xs"
-                  title="Clear logged history"
+                  :title="ui.clearLogsTitle"
                   @click="clearLogsAndChart"
                 >
                   <Icon name="lucide:trash-2" class="h-3.5 w-3.5" />
-                  Clear
+                  {{ ui.clear }}
                 </button>
               </div>
             </div>
@@ -708,60 +800,60 @@
         >
           <input type="checkbox" checked />
           <div class="collapse-title text-sm font-bold uppercase tracking-wider">
-            Live Data
+            {{ ui.liveData }}
           </div>
           <div class="collapse-content">
             <div class="overflow-x-auto pt-1">
               <table class="table table-xs w-full">
                 <tbody>
                   <tr>
-                    <td class="text-base-content/75">Elapsed Time (t)</td>
+                    <td class="text-base-content/75">{{ ui.rowElapsedTime }}</td>
                     <td class="font-mono text-right">{{ liveData.time }} s</td>
                   </tr>
                   <tr>
-                    <td class="text-base-content/75">Measured Pressure (P<sub>meas</sub>)</td>
+                    <td class="text-base-content/75">{{ ui.rowMeasuredPressure }} (P<sub>meas</sub>)</td>
                     <td class="font-mono font-bold text-right text-success">
                       {{ liveData.pressureMeasured }} Pa
                     </td>
                   </tr>
                   <tr>
-                    <td class="text-base-content/75">Ideal Pressure (NkT/V)</td>
+                    <td class="text-base-content/75">{{ ui.rowIdealPressure }} (NkT/V)</td>
                     <td class="font-mono text-right text-info">
                       {{ liveData.pressureIdeal }} Pa
                     </td>
                   </tr>
                   <tr>
-                    <td class="text-base-content/75">Temperature (T)</td>
+                    <td class="text-base-content/75">{{ ui.rowTemperature }} (T)</td>
                     <td class="font-mono text-right text-error">
                       {{ liveData.temperature }} K
                     </td>
                   </tr>
                   <tr>
-                    <td class="text-base-content/75">Volume (V = L³)</td>
+                    <td class="text-base-content/75">{{ ui.rowVolume }} (V = L³)</td>
                     <td class="font-mono text-right">
                       {{ liveData.volume }} m³
                     </td>
                   </tr>
                   <tr>
-                    <td class="text-base-content/75">RMS Speed (v<sub>rms</sub>)</td>
+                    <td class="text-base-content/75">{{ ui.rowRmsSpeed }} (v<sub>rms</sub>)</td>
                     <td class="font-mono text-right">
                       {{ liveData.vRms }} m/s
                     </td>
                   </tr>
                   <tr>
-                    <td class="text-base-content/75">Kinetic Energy (K)</td>
+                    <td class="text-base-content/75">{{ ui.rowKineticEnergy }} (K)</td>
                     <td class="font-mono text-right">
                       {{ liveData.kineticEnergy }} J
                     </td>
                   </tr>
                   <tr>
-                    <td class="text-base-content/75">Wall Impacts / s</td>
+                    <td class="text-base-content/75">{{ ui.rowWallImpacts }}</td>
                     <td class="font-mono text-right">
                       {{ liveData.collisionRate }} Hz
                     </td>
                   </tr>
                   <tr>
-                    <td class="text-base-content/75">Ideal Ratio (P<sub>meas</sub>V / NkT)</td>
+                    <td class="text-base-content/75">{{ ui.rowIdealRatio }} (P<sub>meas</sub>V / NkT)</td>
                     <td
                       class="font-mono font-bold text-right"
                       :class="ratioColorClass"
@@ -778,7 +870,7 @@
               @click="exportLogsToCSV"
             >
               <Icon name="lucide:file-spreadsheet" class="h-3.5 w-3.5" />
-              Export Simulation Data (CSV)
+              {{ ui.exportSimCsv }}
             </button>
           </div>
         </div>
@@ -794,6 +886,7 @@ import {
   onMounted,
   reactive,
   ref,
+  watch,
 } from "vue";
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
@@ -907,19 +1000,211 @@ const refPressure = ref(0);
 const refVolume = ref(1728);
 const refTemperature = ref(300);
 
+// --- i18n ---
+const { locale } = useI18n();
+const isZh = computed(() => locale.value === "zh-TW");
+const ui = computed(() =>
+  isZh.value
+    ? {
+        loadingAssets: "正在載入低多邊形 3D 實驗室資源...",
+        assetFallback: "部分 3D 模型載入失敗，改用備用幾何體。",
+        hudTitle: "理想氣體實驗室",
+        statusLabel: "狀態：",
+        modeLabel: "模式：",
+        timeLabel: "時間：",
+        tempLabel: "溫度 T：",
+        toggleVectorsTitle: "切換速度向量箭頭",
+        vectors: "向量",
+        toggleImpactsTitle: "切換器壁碰撞閃光",
+        impacts: "碰撞",
+        helpBtnTitle: "物理解說與模型致謝",
+        molecularSpeed: "分子速率",
+        modalTitle: "物理概念：理想氣體與氣體動力論",
+        creditsTitle: "3D 模型致謝（CC BY 4.0）",
+        creditsIntroBefore: "以下免費低多邊形 .glb 模型來自",
+        creditsIntroAfter: "（CC BY 4.0 授權）：",
+        gotIt: "了解了！",
+        close: "關閉",
+        resizeTitle: "拖曳以調整側邊欄寬度",
+        sidebarTitle: "氣體動力實驗室",
+        resetCamera: "重設相機視角",
+        physicsExplanation: "物理解說",
+        controlPanel: "控制面板",
+        processMode: "熱力學過程模式",
+        optIsothermal: "等溫過程 — 波以耳（固定 T）",
+        optIsochoric: "等容過程 — 蓋-呂薩克（固定 V）",
+        optAdiabatic: "絕熱過程 — 絕熱（Q = 0）",
+        start: "開始",
+        restart: "重新開始",
+        resume: "繼續",
+        pause: "暫停",
+        gasStateParams: "氣體狀態參數",
+        temperatureLabel: "溫度 (T)",
+        insulatedBadge: "絕熱",
+        chamberSizeLabel: "容器邊長 (L)",
+        lockedBadge: "已鎖定",
+        particlesLabel: "粒子數 (N)",
+        particleMassLabel: "粒子質量 (m)",
+        simOptions: "模擬選項",
+        elasticCollisions: "粒子間彈性碰撞",
+        timeScale: "時間倍率",
+        analysisCharts: "分析圖表",
+        plotVariable: "繪圖變數",
+        chartOptSpeedDist: "馬克士威–波茲曼速率分佈 (N vs m/s)",
+        chartOptTimeSeries: "壓力與溫度對時間 (Pa, K vs s)",
+        chartOptPV: "壓力對體積 — 波以耳／絕熱線 (Pa vs m³)",
+        chartOptPT: "壓力對溫度 — 蓋-呂薩克 (Pa vs K)",
+        exportChartCsv: "匯出圖表 CSV",
+        clearLogsTitle: "清除紀錄歷史",
+        clear: "清除",
+        liveData: "即時數據",
+        rowElapsedTime: "經過時間 (t)",
+        rowMeasuredPressure: "實測壓力",
+        rowIdealPressure: "理想壓力",
+        rowTemperature: "溫度",
+        rowVolume: "體積",
+        rowRmsSpeed: "方均根速率",
+        rowKineticEnergy: "總動能",
+        rowWallImpacts: "每秒撞擊次數",
+        rowIdealRatio: "理想氣體比值",
+        exportSimCsv: "匯出模擬數據 (CSV)",
+        gaugePressure: "壓力",
+        modeIsothermalShort: "等溫（T 固定）",
+        modeIsochoricShort: "等容（V 固定）",
+        modeAdiabaticShort: "絕熱（Q = 0）",
+        statusLoading: "載入中...",
+        statusPaused: "已暫停",
+        statusRunning: "執行中",
+        hintSpeedDist: "比較實測粒子速率分佈與當前 T、m 下的理論馬克士威–波茲曼曲線。",
+        hintTimeSeries: "真實碰撞壓力會圍繞理想氣體預測值 NkT/V 波動，T 則追蹤熱狀態。",
+        hintPV: "執行時拖曳容器邊長 (L) 以描繪波以耳等溫線 (P∝1/V) 或絕熱線 (PV⁵ᐟ³=const)。",
+        hintPT: "在等容模式下拖曳溫度 (T) 以描繪蓋-呂薩克線性定律 P = (Nk/V)T。",
+        chartSpeedAxis: "分子速率 v (m/s)",
+        chartParticleCountAxis: "粒子數量",
+        chartMeasuredN: "實測 N",
+        chartMaxwellBoltzmann: "馬克士威–波茲曼",
+        chartTimeAxis: "時間 (s)",
+        chartPressureAxis: "壓力 (Pa)",
+        chartTempAxis: "溫度 (K)",
+        chartMeasuredPV: "實測 P(V)",
+        chartAdiabat: "絕熱線 (PV⁵ᐟ³=const)",
+        chartIsotherm: "等溫線 (NkT/V)",
+        chartVolumeAxis: "體積 V (m³)",
+        chartPressurePAxis: "壓力 P (Pa)",
+        chartMeasuredPT: "實測 P(T)",
+        chartIdealPT: "理想 P = (Nk/V)T",
+        chartTempTAxis: "溫度 T (K)",
+      }
+    : {
+        loadingAssets: "Loading low-poly 3D lab assets...",
+        assetFallback: "Some 3D models failed to load; using fallback geometry.",
+        hudTitle: "Ideal Gas Lab",
+        statusLabel: "Status:",
+        modeLabel: "Mode:",
+        timeLabel: "Time:",
+        tempLabel: "Temp T:",
+        toggleVectorsTitle: "Toggle Velocity Vector Arrows",
+        vectors: "Vectors",
+        toggleImpactsTitle: "Toggle Wall Collision Flashes",
+        impacts: "Impacts",
+        helpBtnTitle: "Physics Explanation & Credits",
+        molecularSpeed: "Molecular Speed",
+        modalTitle: "Physics Concepts: Ideal Gas & Kinetic Theory",
+        creditsTitle: "3D Asset Credits (CC BY 4.0)",
+        creditsIntroBefore: "Free low-poly .glb models from",
+        creditsIntroAfter: "under CC BY 4.0:",
+        gotIt: "Got it!",
+        close: "close",
+        resizeTitle: "Drag to resize sidebar",
+        sidebarTitle: "Kinetic Gas Lab",
+        resetCamera: "Reset Camera View",
+        physicsExplanation: "Physics Explanation",
+        controlPanel: "Control Panel",
+        processMode: "Process Mode",
+        optIsothermal: "Isothermal — Boyle (T fixed)",
+        optIsochoric: "Isochoric — Gay-Lussac (V fixed)",
+        optAdiabatic: "Adiabatic — Insulated (Q = 0)",
+        start: "Start",
+        restart: "Restart",
+        resume: "Resume",
+        pause: "Pause",
+        gasStateParams: "Gas State Parameters",
+        temperatureLabel: "Temperature (T)",
+        insulatedBadge: "Insulated",
+        chamberSizeLabel: "Chamber Size (L)",
+        lockedBadge: "Locked",
+        particlesLabel: "Particles (N)",
+        particleMassLabel: "Particle Mass (m)",
+        simOptions: "Simulation Options",
+        elasticCollisions: "Elastic Particle–Particle Collisions",
+        timeScale: "Time Scale",
+        analysisCharts: "Analysis Charts",
+        plotVariable: "Plot Variable",
+        chartOptSpeedDist: "Maxwell–Boltzmann Speed Distribution (N vs m/s)",
+        chartOptTimeSeries: "Pressure & Temperature vs Time (Pa, K vs s)",
+        chartOptPV: "Pressure vs Volume — Boyle / Adiabat (Pa vs m³)",
+        chartOptPT: "Pressure vs Temperature — Gay-Lussac (Pa vs K)",
+        exportChartCsv: "Export Chart CSV",
+        clearLogsTitle: "Clear logged history",
+        clear: "Clear",
+        liveData: "Live Data",
+        rowElapsedTime: "Elapsed Time (t)",
+        rowMeasuredPressure: "Measured Pressure",
+        rowIdealPressure: "Ideal Pressure",
+        rowTemperature: "Temperature",
+        rowVolume: "Volume",
+        rowRmsSpeed: "RMS Speed",
+        rowKineticEnergy: "Kinetic Energy",
+        rowWallImpacts: "Wall Impacts / s",
+        rowIdealRatio: "Ideal Ratio",
+        exportSimCsv: "Export Simulation Data (CSV)",
+        gaugePressure: "PRESSURE",
+        modeIsothermalShort: "Isothermal (T const)",
+        modeIsochoricShort: "Isochoric (V const)",
+        modeAdiabaticShort: "Adiabatic (Q = 0)",
+        statusLoading: "Loading...",
+        statusPaused: "Paused",
+        statusRunning: "Running",
+        hintSpeedDist: "Observed particle speeds vs exact theoretical Maxwell–Boltzmann curve at the current T and m.",
+        hintTimeSeries: "Real collision pressure fluctuates around the ideal gas prediction NkT/V while T tracks thermal state.",
+        hintPV: "Drag Chamber Size (L) while running to sweep a Boyle isotherm (P∝1/V) or adiabatic curve (PV⁵ᐟ³=const).",
+        hintPT: "Drag Temperature (T) in Isochoric mode to trace Gay-Lussac's linear law P = (Nk/V)T.",
+        chartSpeedAxis: "Molecular Speed v (m/s)",
+        chartParticleCountAxis: "Particle Count",
+        chartMeasuredN: "Measured N",
+        chartMaxwellBoltzmann: "Maxwell–Boltzmann",
+        chartTimeAxis: "Time (s)",
+        chartPressureAxis: "Pressure (Pa)",
+        chartTempAxis: "Temperature (K)",
+        chartMeasuredPV: "Measured P(V)",
+        chartAdiabat: "Adiabat (PV⁵ᐟ³=const)",
+        chartIsotherm: "Isotherm (NkT/V)",
+        chartVolumeAxis: "Volume V (m³)",
+        chartPressurePAxis: "Pressure P (Pa)",
+        chartMeasuredPT: "Measured P(T)",
+        chartIdealPT: "Ideal P = (Nk/V)T",
+        chartTempTAxis: "Temperature T (K)",
+      }
+);
+
+watch(locale, () => {
+  updateChart(true);
+  drawPressureGaugeCanvas(currentMeasuredPressure, currentIdealPressure);
+});
+
 // --- Computed Labels ---
 const currentVolume = computed(() => Math.pow(boxSize.value, 3));
 
 const processModeLabel = computed(() => {
-  if (processMode.value === "isothermal") return "Isothermal (T const)";
-  if (processMode.value === "isochoric") return "Isochoric (V const)";
-  return "Adiabatic (Q = 0)";
+  if (processMode.value === "isothermal") return ui.value.modeIsothermalShort;
+  if (processMode.value === "isochoric") return ui.value.modeIsochoricShort;
+  return ui.value.modeAdiabaticShort;
 });
 
 const simulationStatus = computed(() => {
-  if (isLoadingAssets.value) return "Loading...";
-  if (isPaused.value) return "Paused";
-  return "Running";
+  if (isLoadingAssets.value) return ui.value.statusLoading;
+  if (isPaused.value) return ui.value.statusPaused;
+  return ui.value.statusRunning;
 });
 
 const statusColorClass = computed(() => {
@@ -940,13 +1225,13 @@ const ratioColorClass = computed(() => {
 const chartHintText = computed(() => {
   switch (selectedChartType.value) {
     case "speedDist":
-      return "Observed particle speeds vs exact theoretical Maxwell–Boltzmann curve at the current T and m.";
+      return ui.value.hintSpeedDist;
     case "timeSeries":
-      return "Real collision pressure fluctuates around the ideal gas prediction NkT/V while T tracks thermal state.";
+      return ui.value.hintTimeSeries;
     case "PV":
-      return "Drag Chamber Size (L) while running to sweep a Boyle isotherm (P∝1/V) or adiabatic curve (PV⁵ᐟ³=const).";
+      return ui.value.hintPV;
     case "PT":
-      return "Drag Temperature (T) in Isochoric mode to trace Gay-Lussac's linear law P = (Nk/V)T.";
+      return ui.value.hintPT;
   }
 });
 
@@ -1189,7 +1474,7 @@ function drawPressureGaugeCanvas(pMeas: number, pIdeal: number) {
   ctx.fillText(`${pMeas.toFixed(1)} Pa`, cx, cy + r * 0.42);
   ctx.fillStyle = "#475569";
   ctx.font = "bold 14px sans-serif";
-  ctx.fillText(`PRESSURE (0–${maxScale})`, cx, cy - r * 0.34);
+  ctx.fillText(`${ui.value.gaugePressure} (0–${maxScale})`, cx, cy - r * 0.34);
 
   gaugeTexture.needsUpdate = true;
 }
@@ -2384,13 +2669,13 @@ function initChart() {
   const scales: Record<string, unknown> = {
     x: {
       type: isLinearX ? "linear" : "category",
-      title: { display: true, text: "Speed v (m/s)", font: { size: 11 } },
+      title: { display: true, text: ui.value.chartSpeedAxis, font: { size: 11 } },
       ticks: { font: { size: 10 }, maxTicksLimit: isLinearX ? 7 : 8 },
     },
     y: {
       type: "linear",
       beginAtZero: true,
-      title: { display: true, text: "Particles", font: { size: 11 } },
+      title: { display: true, text: ui.value.chartParticleCountAxis, font: { size: 11 } },
       ticks: { font: { size: 10 } },
     },
   };
@@ -2400,7 +2685,7 @@ function initChart() {
       position: "right",
       beginAtZero: true,
       grid: { drawOnChartArea: false },
-      title: { display: true, text: "Temperature (K)", font: { size: 11 } },
+      title: { display: true, text: ui.value.chartTempAxis, font: { size: 11 } },
       ticks: { font: { size: 10 } },
     };
   }
@@ -2468,7 +2753,7 @@ function updateChart(force: boolean) {
       labels: centers,
       datasets: [
         {
-          label: "Measured N",
+          label: ui.value.chartMeasuredN,
           data: counts,
           borderColor: "#0ea5e9",
           backgroundColor: "rgba(14, 165, 233, 0.30)",
@@ -2478,7 +2763,7 @@ function updateChart(force: boolean) {
           borderWidth: 2,
         },
         {
-          label: "Maxwell–Boltzmann",
+          label: ui.value.chartMaxwellBoltzmann,
           data: theory,
           borderColor: "#f59e0b",
           borderDash: [5, 4],
@@ -2493,12 +2778,12 @@ function updateChart(force: boolean) {
     chartInstance.options.scales = {
       x: {
         type: "category",
-        title: { display: true, text: "Molecular Speed v (m/s)", font: { size: 11 } },
+        title: { display: true, text: ui.value.chartSpeedAxis, font: { size: 11 } },
         ticks: { font: { size: 9 }, maxTicksLimit: 8 },
       },
       y: {
         beginAtZero: true,
-        title: { display: true, text: "Particle Count", font: { size: 11 } },
+        title: { display: true, text: ui.value.chartParticleCountAxis, font: { size: 11 } },
         ticks: { font: { size: 10 } },
       },
     };
@@ -2542,14 +2827,14 @@ function updateChart(force: boolean) {
     chartInstance.options.scales = {
       x: {
         type: "category",
-        title: { display: true, text: "Time (s)", font: { size: 11 } },
+        title: { display: true, text: ui.value.chartTimeAxis, font: { size: 11 } },
         ticks: { font: { size: 9 }, maxTicksLimit: 6 },
       },
       y: {
         type: "linear",
         position: "left",
         beginAtZero: true,
-        title: { display: true, text: "Pressure (Pa)", font: { size: 11 } },
+        title: { display: true, text: ui.value.chartPressureAxis, font: { size: 11 } },
         ticks: { font: { size: 10 } },
       },
       y1: {
@@ -2557,7 +2842,7 @@ function updateChart(force: boolean) {
         position: "right",
         beginAtZero: true,
         grid: { drawOnChartArea: false },
-        title: { display: true, text: "Temperature (K)", font: { size: 11 } },
+        title: { display: true, text: ui.value.chartTempAxis, font: { size: 11 } },
         ticks: { font: { size: 10 } },
       },
     };
@@ -2588,7 +2873,7 @@ function updateChart(force: boolean) {
       labels: [],
       datasets: [
         {
-          label: "Measured P(V)",
+          label: ui.value.chartMeasuredPV,
           data: pts,
           borderColor: "#10b981",
           backgroundColor: "rgba(16, 185, 129, 0.7)",
@@ -2598,8 +2883,8 @@ function updateChart(force: boolean) {
         {
           label:
             processMode.value === "adiabatic"
-              ? "Adiabat (PV⁵ᐟ³=const)"
-              : "Isotherm (NkT/V)",
+              ? ui.value.chartAdiabat
+              : ui.value.chartIsotherm,
           data: curvePts,
           borderColor: "#f59e0b",
           borderDash: [5, 4],
@@ -2614,13 +2899,13 @@ function updateChart(force: boolean) {
       x: {
         type: "linear",
         min: 0,
-        title: { display: true, text: "Volume V (m³)", font: { size: 11 } },
+        title: { display: true, text: ui.value.chartVolumeAxis, font: { size: 11 } },
         ticks: { font: { size: 10 } },
       },
       y: {
         type: "linear",
         beginAtZero: true,
-        title: { display: true, text: "Pressure P (Pa)", font: { size: 11 } },
+        title: { display: true, text: ui.value.chartPressurePAxis, font: { size: 11 } },
         ticks: { font: { size: 10 } },
       },
     };
@@ -2639,7 +2924,7 @@ function updateChart(force: boolean) {
       labels: [],
       datasets: [
         {
-          label: "Measured P(T)",
+          label: ui.value.chartMeasuredPT,
           data: pts,
           borderColor: "#0ea5e9",
           backgroundColor: "rgba(14, 165, 233, 0.7)",
@@ -2647,7 +2932,7 @@ function updateChart(force: boolean) {
           pointRadius: 2.5,
         },
         {
-          label: "Ideal P = (Nk/V)T",
+          label: ui.value.chartIdealPT,
           data: linePts,
           borderColor: "#f97316",
           borderDash: [5, 4],
@@ -2663,13 +2948,13 @@ function updateChart(force: boolean) {
         type: "linear",
         min: 0,
         max: 1050,
-        title: { display: true, text: "Temperature T (K)", font: { size: 11 } },
+        title: { display: true, text: ui.value.chartTempTAxis, font: { size: 11 } },
         ticks: { font: { size: 10 } },
       },
       y: {
         type: "linear",
         beginAtZero: true,
-        title: { display: true, text: "Pressure P (Pa)", font: { size: 11 } },
+        title: { display: true, text: ui.value.chartPressurePAxis, font: { size: 11 } },
         ticks: { font: { size: 10 } },
       },
     };

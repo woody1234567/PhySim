@@ -14,19 +14,19 @@
         <h1
           class="text-4xl md:text-6xl font-bold mb-6 drop-shadow-[0_0_15px_rgba(255,255,255,0.5)] leading-tight"
         >
-          Learning physics <br />
-          <span class="text-primary">with world in your hand</span>
+          {{ t.hero.titleLine1 }} <br />
+          <span class="text-primary">{{ t.hero.titleHighlight }}</span>
         </h1>
         <p
           class="text-xl md:text-3xl font-light drop-shadow-md text-gray-200 mb-8"
         >
-          PhySim, your learning companion.
+          {{ t.hero.subtitle }}
         </p>
         <button
           class="btn btn-primary btn-lg pointer-events-auto hover:scale-105 transition-transform shadow-[0_0_20px_rgba(var(--p),0.5)]"
           @click="$emit('scrollToSims')"
         >
-          Start Exploring
+          {{ t.hero.cta }}
         </button>
       </div>
     </div>
@@ -47,6 +47,7 @@ import * as THREE from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 
+const { t } = useI18n();
 const canvasRef = ref(null);
 const showText = ref(false);
 const loading = ref(true);

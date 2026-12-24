@@ -18,7 +18,7 @@
           class="flex items-center gap-3 rounded-xl bg-base-100 px-5 py-3 shadow-lg border border-base-300"
         >
           <span class="loading loading-spinner loading-md text-primary"></span>
-          <span class="font-medium text-sm">Loading low-poly 3D assets...</span>
+          <span class="font-medium text-sm">{{ ui.loadingAssets }}</span>
         </div>
       </div>
 
@@ -28,7 +28,7 @@
         class="absolute bottom-4 left-4 z-10 alert alert-warning py-2 px-3 text-xs max-w-sm shadow"
       >
         <Icon name="lucide:alert-triangle" class="h-4 w-4 shrink-0" />
-        <span>Some 3D models failed to load; using fallback geometry.</span>
+        <span>{{ ui.assetFallback }}</span>
       </div>
 
       <!-- Overlay HUD (Top Left) -->
@@ -39,30 +39,30 @@
           class="font-bold text-amber-300 tracking-wide mb-1 flex items-center gap-1.5"
         >
           <Icon name="lucide:circle-dashed" class="h-4 w-4" />
-          Parabolic Bowl Lab
+          {{ ui.hudTitle }}
         </div>
         <div>
-          Status:
+          {{ ui.statusLabel }}
           <span :class="statusColorClass" class="font-semibold">{{
             simulationStatus
           }}</span>
         </div>
-        <div>Time: {{ liveData.t }} s</div>
-        <div>Height y: {{ liveData.y }} m</div>
-        <div>Speed |v|: {{ liveData.speed }} m/s</div>
-        <div>Normal N: {{ liveData.normalForce }} N</div>
+        <div>{{ ui.timeLabel }} {{ liveData.t }} s</div>
+        <div>{{ ui.heightLabel }} {{ liveData.y }} m</div>
+        <div>{{ ui.speedLabel }} {{ liveData.speed }} m/s</div>
+        <div>{{ ui.normalLabel }} {{ liveData.normalForce }} N</div>
         <div class="pt-1 mt-1 border-t border-white/15 text-[11px] space-y-0.5">
           <div class="text-sky-300">
-            Total E: {{ liveData.eTotal }} J
+            {{ ui.totalELabel }} {{ liveData.eTotal }} J
           </div>
           <div v-if="isCircularBowl" class="text-emerald-300">
             v<sub>circ</sub>: {{ circularOrbitSpeed.toFixed(2) }} m/s
           </div>
           <div v-else class="text-amber-200">
-            Ratio a/b: {{ (params.a / params.b).toFixed(2) }}
+            {{ ui.ratioLabel }} {{ (params.a / params.b).toFixed(2) }}
           </div>
           <div class="text-rose-200">
-            Drift ΔE: {{ liveData.energyDrift }}%
+            {{ ui.driftLabel }} {{ liveData.energyDrift }}%
           </div>
         </div>
       </div>
@@ -76,11 +76,11 @@
               ? 'btn-primary border-primary'
               : 'bg-base-100/80 border-base-300 hover:bg-base-200'
           "
-          title="Toggle Vector Arrows"
+          :title="ui.toggleVectorsTitle"
           @click="toggleVectors"
         >
           <Icon name="lucide:move-up-right" class="h-4 w-4" />
-          <span class="hidden sm:inline">Vectors</span>
+          <span class="hidden sm:inline">{{ ui.vectors }}</span>
         </button>
         <button
           class="btn btn-sm rounded-full shadow backdrop-blur transition-all pointer-events-auto border"
@@ -89,15 +89,15 @@
               ? 'btn-secondary border-secondary'
               : 'bg-base-100/80 border-base-300 hover:bg-base-200'
           "
-          title="Toggle Trajectory Trail"
+          :title="ui.toggleTrailTitle"
           @click="toggleTrail"
         >
           <Icon name="lucide:activity" class="h-4 w-4" />
-          <span class="hidden sm:inline">Trail</span>
+          <span class="hidden sm:inline">{{ ui.trail }}</span>
         </button>
         <button
           class="btn btn-circle btn-ghost btn-md text-primary-focus bg-base-100/80 backdrop-blur hover:bg-base-200 shadow transition-all pointer-events-auto"
-          title="Physics Explanation"
+          :title="ui.physicsExplanation"
           @click="showHelpModal = true"
         >
           <Icon name="lucide:help-circle" class="h-6 w-6" />
@@ -111,22 +111,22 @@
       >
         <span class="flex items-center gap-1.5">
           <span class="inline-block w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
-          v (Velocity)
+          {{ ui.legendV }}
         </span>
         <span class="flex items-center gap-1.5">
           <span class="inline-block w-2.5 h-2.5 rounded-full bg-amber-400"></span>
-          N (Normal)
+          {{ ui.legendN }}
         </span>
         <span class="flex items-center gap-1.5">
           <span class="inline-block w-2.5 h-2.5 rounded-full bg-rose-500"></span>
-          mg (Gravity)
+          {{ ui.legendG }}
         </span>
         <span
           v-if="params.frictionEnabled"
           class="flex items-center gap-1.5"
         >
           <span class="inline-block w-2.5 h-2.5 rounded-full bg-purple-400"></span>
-          F<sub>f</sub> (Friction)
+          F<sub>f</sub> ({{ ui.legendF }})
         </span>
       </div>
 
@@ -137,146 +137,256 @@
         >
           <h3 class="font-bold text-2xl mb-4 flex items-center gap-2">
             <Icon name="lucide:graduation-cap" class="text-primary h-7 w-7" />
-            Physics Concepts: Parabolic Bowl Simulation
+            {{ ui.modalTitle }}
           </h3>
 
           <div
             class="space-y-4 text-sm leading-relaxed overflow-y-auto max-h-[70vh] pr-2"
           >
-            <section>
-              <h4 class="font-bold text-lg text-secondary">
-                1. Paraboloid Surface Geometry
-              </h4>
-              <p>
-                A particle of mass <MathLatex formula="m" /> is constrained to
-                slide on a smooth elliptic paraboloid basin defined in vertical
-                height <MathLatex formula="y" /> (using Three.js Y-up
-                coordinates):
-              </p>
-              <div class="bg-base-200 p-3 rounded-lg text-center my-2">
-                <MathLatex
-                  formula="y = a x^2 + b z^2"
-                  :inline="false"
-                />
-              </div>
-              <p>
-                where <MathLatex formula="a > 0" /> and
-                <MathLatex formula="b > 0" /> control curvature along the
-                <MathLatex formula="x" />- and <MathLatex formula="z" />-axes
-                respectively. The inward unit normal vector is:
-              </p>
-              <div class="bg-base-200 p-3 rounded-lg text-center my-2">
-                <MathLatex
-                  formula="\hat{\mathbf{n}} = \frac{(-2ax,\; 1,\; -2bz)}{\sqrt{1 + 4a^2x^2 + 4b^2z^2}}"
-                  :inline="false"
-                />
-              </div>
-            </section>
+            <template v-if="isZh">
+              <section>
+                <h4 class="font-bold text-lg text-secondary">
+                  1. 拋物面幾何結構
+                </h4>
+                <p>
+                  質量為 <MathLatex formula="m" /> 的質點受限於光滑橢圓拋物面盆內滑動，其垂直高度
+                  <MathLatex formula="y" />（採用 Three.js Y 軸向上座標系）定義為：
+                </p>
+                <div class="bg-base-200 p-3 rounded-lg text-center my-2">
+                  <MathLatex
+                    formula="y = a x^2 + b z^2"
+                    :inline="false"
+                  />
+                </div>
+                <p>
+                  其中 <MathLatex formula="a > 0" /> 與
+                  <MathLatex formula="b > 0" /> 分別控制沿
+                  <MathLatex formula="x" /> 軸與 <MathLatex formula="z" /> 軸的曲率。向內的單位法向量為：
+                </p>
+                <div class="bg-base-200 p-3 rounded-lg text-center my-2">
+                  <MathLatex
+                    formula="\hat{\mathbf{n}} = \frac{(-2ax,\; 1,\; -2bz)}{\sqrt{1 + 4a^2x^2 + 4b^2z^2}}"
+                    :inline="false"
+                  />
+                </div>
+              </section>
 
-            <section>
-              <h4 class="font-bold text-lg text-secondary">
-                2. Lagrangian Constraint &amp; Normal Force
-              </h4>
-              <p>
-                Projecting Newton's second law onto the surface normal cancels
-                tangential acceleration and yields the exact normal reaction
-                force:
-              </p>
-              <div class="bg-base-200 p-3 rounded-lg text-center my-2">
-                <MathLatex
-                  formula="N = \frac{m\left(g + 2a\dot{x}^2 + 2b\dot{z}^2\right)}{\sqrt{1 + 4a^2x^2 + 4b^2z^2}}"
-                  :inline="false"
-                />
-              </div>
-              <p class="text-xs opacity-80">
-                Notice the curvature term
-                <MathLatex formula="2a\dot{x}^2 + 2b\dot{z}^2" />: as the ball
-                speeds through the bottom of the bowl, <MathLatex formula="N" />
-                rises well above its weight <MathLatex formula="mg" />.
-              </p>
-            </section>
+              <section>
+                <h4 class="font-bold text-lg text-secondary">
+                  2. 拉格朗日約束與正向力
+                </h4>
+                <p>
+                  將牛頓第二定律投影至曲面法線方向，可消去切線加速度並得到精確的正向反作用力：
+                </p>
+                <div class="bg-base-200 p-3 rounded-lg text-center my-2">
+                  <MathLatex
+                    formula="N = \frac{m\left(g + 2a\dot{x}^2 + 2b\dot{z}^2\right)}{\sqrt{1 + 4a^2x^2 + 4b^2z^2}}"
+                    :inline="false"
+                  />
+                </div>
+                <p class="text-xs opacity-80">
+                  注意曲率項
+                  <MathLatex formula="2a\dot{x}^2 + 2b\dot{z}^2" />：當球高速通過碗底時，正向力
+                  <MathLatex formula="N" /> 會遠大於其重量 <MathLatex formula="mg" />。
+                </p>
+              </section>
 
-            <section>
-              <h4 class="font-bold text-lg text-secondary">
-                3. Circular Orbits &amp; Lissajous Motion
-              </h4>
-              <p>
-                For a circular bowl (<MathLatex formula="a = b" />) with zero
-                friction, launching tangentially at height
-                <MathLatex formula="y_0" /> achieves a perfectly level circular
-                orbit when:
-              </p>
-              <div class="bg-base-200 p-3 rounded-lg text-center my-2">
-                <MathLatex
-                  formula="v_{\text{circ}} = \sqrt{2 g y_0}"
-                  :inline="false"
-                />
-              </div>
-              <p class="text-xs opacity-80">
-                Remarkably, <MathLatex formula="v_{\text{circ}}" /> depends only
-                on gravity and height — not on the curvature
-                <MathLatex formula="a" />. When <MathLatex formula="a \ne b" />,
-                the orthogonal oscillation periods differ and the top-down chart
-                reveals rich rosette / Lissajous curves.
-              </p>
-            </section>
+              <section>
+                <h4 class="font-bold text-lg text-secondary">
+                  3. 圓形軌道與利薩如曲線
+                </h4>
+                <p>
+                  對於無摩擦的圓形碗（<MathLatex formula="a = b" />），從高度
+                  <MathLatex formula="y_0" /> 沿切線發射時，形成完美水平圓形軌道的條件為：
+                </p>
+                <div class="bg-base-200 p-3 rounded-lg text-center my-2">
+                  <MathLatex
+                    formula="v_{\text{circ}} = \sqrt{2 g y_0}"
+                    :inline="false"
+                  />
+                </div>
+                <p class="text-xs opacity-80">
+                  值得注意的是，<MathLatex formula="v_{\text{circ}}" /> 僅與重力及高度有關，與曲率
+                  <MathLatex formula="a" /> 無關。當 <MathLatex formula="a \ne b" /> 時，正交方向的振盪週期不同，俯視圖會呈現豐富的玫瑰線／利薩如曲線。
+                </p>
+              </section>
 
-            <section>
-              <h4 class="font-bold text-lg text-secondary">
-                4. Energy Conservation &amp; Friction
-              </h4>
-              <p>
-                Measuring height from the bowl vertex (<MathLatex formula="y = 0" />),
-                the mechanical energy of the sliding particle is:
-              </p>
-              <div class="bg-base-200 p-3 rounded-lg text-center my-2">
-                <MathLatex
-                  formula="E = K + U = \frac{1}{2}m|\mathbf{v}|^2 + mgy"
-                  :inline="false"
-                />
-              </div>
-              <p>
-                When kinetic friction <MathLatex formula="F_f = \mu N" /> is
-                enabled, mechanical energy dissipates smoothly as heat
-                <MathLatex formula="Q = |W_f| = \int \mu N \, ds" />, while the
-                accounted sum <MathLatex formula="E + Q" /> remains constant.
-                The simulation integrates the exact Lagrangian equations with
-                4th-order Runge-Kutta (RK4) sub-steps alongside a synchronized
-                <code>cannon-es</code> world.
-              </p>
-            </section>
+              <section>
+                <h4 class="font-bold text-lg text-secondary">
+                  4. 能量守恆與摩擦
+                </h4>
+                <p>
+                  以碗底頂點（<MathLatex formula="y = 0" />）為高度基準，滑動質點的力學能為：
+                </p>
+                <div class="bg-base-200 p-3 rounded-lg text-center my-2">
+                  <MathLatex
+                    formula="E = K + U = \frac{1}{2}m|\mathbf{v}|^2 + mgy"
+                    :inline="false"
+                  />
+                </div>
+                <p>
+                  開啟庫倫動摩擦 <MathLatex formula="F_f = \mu N" /> 時，力學能會平順地以熱能
+                  <MathLatex formula="Q = |W_f| = \int \mu N \, ds" /> 耗散，總能量
+                  <MathLatex formula="E + Q" /> 保持守恆。模擬採用四階龍格–庫塔法（RK4）子步長整合精確的拉格朗日方程式，並同步
+                  <code>cannon-es</code> 物理世界。
+                </p>
+              </section>
 
-            <section>
-              <h4 class="font-bold text-lg text-secondary">5. Controls Guide</h4>
-              <ul class="list-disc ml-6 space-y-1.5">
-                <li>
-                  <strong>Initial Height (<MathLatex formula="y_0" />):</strong>
-                  Sets the starting elevation on the bowl's +X axis.
-                </li>
-                <li>
-                  <strong>Launch Speed (<MathLatex formula="v_{t,0}" />):</strong>
-                  Adds tangential velocity along the Z-axis. Try clicking
-                  <em>Circular Orbit</em> when <MathLatex formula="a = b" />.
-                </li>
-                <li>
-                  <strong>Curvature (<MathLatex formula="a, b" />):</strong>
-                  Reshapes the elliptic paraboloid basin and updates contour
-                  rings in real time.
-                </li>
-                <li>
-                  <strong>Friction (<MathLatex formula="\mu" />):</strong>
-                  Enables Coulomb kinetic friction so orbits spiral inward to
-                  rest.
-                </li>
-              </ul>
-            </section>
+              <section>
+                <h4 class="font-bold text-lg text-secondary">5. 操作說明</h4>
+                <ul class="list-disc ml-6 space-y-1.5">
+                  <li>
+                    <strong>初始高度 (<MathLatex formula="y_0" />)：</strong>設定球在碗 +X 軸上的起始高度。
+                  </li>
+                  <li>
+                    <strong>切線速率 (<MathLatex formula="v_{t,0}" />)：</strong>加入沿 Z 軸的切線初速。當
+                    <MathLatex formula="a = b" /> 時，可點擊<em>圓形軌道</em>預設值。
+                  </li>
+                  <li>
+                    <strong>曲率 (<MathLatex formula="a, b" />)：</strong>即時改變橢圓拋物面的形狀與等高線環。
+                  </li>
+                  <li>
+                    <strong>摩擦力 (<MathLatex formula="\mu" />)：</strong>啟用動摩擦力，觀察軌道向內螺旋減速至靜止。
+                  </li>
+                </ul>
+              </section>
+            </template>
+            <template v-else>
+              <section>
+                <h4 class="font-bold text-lg text-secondary">
+                  1. Paraboloid Surface Geometry
+                </h4>
+                <p>
+                  A particle of mass <MathLatex formula="m" /> is constrained to
+                  slide on a smooth elliptic paraboloid basin defined in vertical
+                  height <MathLatex formula="y" /> (using Three.js Y-up
+                  coordinates):
+                </p>
+                <div class="bg-base-200 p-3 rounded-lg text-center my-2">
+                  <MathLatex
+                    formula="y = a x^2 + b z^2"
+                    :inline="false"
+                  />
+                </div>
+                <p>
+                  where <MathLatex formula="a > 0" /> and
+                  <MathLatex formula="b > 0" /> control curvature along the
+                  <MathLatex formula="x" />- and <MathLatex formula="z" />-axes
+                  respectively. The inward unit normal vector is:
+                </p>
+                <div class="bg-base-200 p-3 rounded-lg text-center my-2">
+                  <MathLatex
+                    formula="\hat{\mathbf{n}} = \frac{(-2ax,\; 1,\; -2bz)}{\sqrt{1 + 4a^2x^2 + 4b^2z^2}}"
+                    :inline="false"
+                  />
+                </div>
+              </section>
+
+              <section>
+                <h4 class="font-bold text-lg text-secondary">
+                  2. Lagrangian Constraint &amp; Normal Force
+                </h4>
+                <p>
+                  Projecting Newton's second law onto the surface normal cancels
+                  tangential acceleration and yields the exact normal reaction
+                  force:
+                </p>
+                <div class="bg-base-200 p-3 rounded-lg text-center my-2">
+                  <MathLatex
+                    formula="N = \frac{m\left(g + 2a\dot{x}^2 + 2b\dot{z}^2\right)}{\sqrt{1 + 4a^2x^2 + 4b^2z^2}}"
+                    :inline="false"
+                  />
+                </div>
+                <p class="text-xs opacity-80">
+                  Notice the curvature term
+                  <MathLatex formula="2a\dot{x}^2 + 2b\dot{z}^2" />: as the ball
+                  speeds through the bottom of the bowl, <MathLatex formula="N" />
+                  rises well above its weight <MathLatex formula="mg" />.
+                </p>
+              </section>
+
+              <section>
+                <h4 class="font-bold text-lg text-secondary">
+                  3. Circular Orbits &amp; Lissajous Motion
+                </h4>
+                <p>
+                  For a circular bowl (<MathLatex formula="a = b" />) with zero
+                  friction, launching tangentially at height
+                  <MathLatex formula="y_0" /> achieves a perfectly level circular
+                  orbit when:
+                </p>
+                <div class="bg-base-200 p-3 rounded-lg text-center my-2">
+                  <MathLatex
+                    formula="v_{\text{circ}} = \sqrt{2 g y_0}"
+                    :inline="false"
+                  />
+                </div>
+                <p class="text-xs opacity-80">
+                  Remarkably, <MathLatex formula="v_{\text{circ}}" /> depends only
+                  on gravity and height — not on the curvature
+                  <MathLatex formula="a" />. When <MathLatex formula="a \ne b" />,
+                  the orthogonal oscillation periods differ and the top-down chart
+                  reveals rich rosette / Lissajous curves.
+                </p>
+              </section>
+
+              <section>
+                <h4 class="font-bold text-lg text-secondary">
+                  4. Energy Conservation &amp; Friction
+                </h4>
+                <p>
+                  Measuring height from the bowl vertex (<MathLatex formula="y = 0" />),
+                  the mechanical energy of the sliding particle is:
+                </p>
+                <div class="bg-base-200 p-3 rounded-lg text-center my-2">
+                  <MathLatex
+                    formula="E = K + U = \frac{1}{2}m|\mathbf{v}|^2 + mgy"
+                    :inline="false"
+                  />
+                </div>
+                <p>
+                  When kinetic friction <MathLatex formula="F_f = \mu N" /> is
+                  enabled, mechanical energy dissipates smoothly as heat
+                  <MathLatex formula="Q = |W_f| = \int \mu N \, ds" />, while the
+                  accounted sum <MathLatex formula="E + Q" /> remains constant.
+                  The simulation integrates the exact Lagrangian equations with
+                  4th-order Runge-Kutta (RK4) sub-steps alongside a synchronized
+                  <code>cannon-es</code> world.
+                </p>
+              </section>
+
+              <section>
+                <h4 class="font-bold text-lg text-secondary">5. Controls Guide</h4>
+                <ul class="list-disc ml-6 space-y-1.5">
+                  <li>
+                    <strong>Initial Height (<MathLatex formula="y_0" />):</strong>
+                    Sets the starting elevation on the bowl's +X axis.
+                  </li>
+                  <li>
+                    <strong>Launch Speed (<MathLatex formula="v_{t,0}" />):</strong>
+                    Adds tangential velocity along the Z-axis. Try clicking
+                    <em>Circular Orbit</em> when <MathLatex formula="a = b" />.
+                  </li>
+                  <li>
+                    <strong>Curvature (<MathLatex formula="a, b" />):</strong>
+                    Reshapes the elliptic paraboloid basin and updates contour
+                    rings in real time.
+                  </li>
+                  <li>
+                    <strong>Friction (<MathLatex formula="\mu" />):</strong>
+                    Enables Coulomb kinetic friction so orbits spiral inward to
+                    rest.
+                  </li>
+                </ul>
+              </section>
+            </template>
 
             <section class="pt-2 border-t border-base-300">
               <h4 class="font-bold text-sm text-secondary mb-1.5">
-                6. 3D Asset Credits (CC BY 4.0)
+                {{ ui.creditsTitle }}
               </h4>
               <p class="text-xs opacity-80 mb-2">
-                Free low-poly <code>.glb</code> models from
+                {{ ui.creditsIntroBefore }}
                 <a
                   href="https://polyfork.dev"
                   target="_blank"
@@ -284,7 +394,7 @@
                   class="link link-primary"
                   >Polyfork</a
                 >
-                under CC BY 4.0:
+                {{ ui.creditsIntroAfter }}
               </p>
               <ul class="list-disc ml-5 text-xs space-y-0.5 opacity-80">
                 <li>
@@ -373,12 +483,12 @@
 
           <div class="modal-action mt-6">
             <button class="btn btn-primary" @click="showHelpModal = false">
-              Got it!
+              {{ ui.gotIt }}
             </button>
           </div>
         </div>
         <form method="dialog" class="modal-backdrop">
-          <button @click="showHelpModal = false">close</button>
+          <button @click="showHelpModal = false">{{ ui.close }}</button>
         </form>
       </dialog>
     </div>
@@ -386,7 +496,7 @@
     <!-- Draggable Resizer Handle -->
     <div
       class="w-2 h-full bg-base-300 hover:bg-primary cursor-col-resize flex items-center justify-center select-none transition-colors shadow-md shrink-0 z-20"
-      title="Drag to resize sidebar"
+      :title="ui.resizeTitle"
       @mousedown="startResize"
     >
       <div class="h-8 w-1 bg-base-content/25 rounded"></div>
@@ -402,19 +512,19 @@
       >
         <span class="flex items-center gap-2 truncate">
           <Icon name="lucide:sliders-horizontal" class="h-5 w-5 text-primary" />
-          Bowl Lab
+          {{ ui.sidebarTitle }}
         </span>
         <div class="flex items-center gap-1">
           <button
             class="btn btn-ghost btn-xs"
-            title="Reset Camera View"
+            :title="ui.resetCamera"
             @click="resetCameraView"
           >
             <Icon name="lucide:camera" class="h-4 w-4" />
           </button>
           <button
             class="btn btn-ghost btn-xs"
-            title="Physics Explanation"
+            :title="ui.physicsExplanation"
             @click="showHelpModal = true"
           >
             <Icon name="lucide:book-open" class="h-4 w-4" />
@@ -429,7 +539,7 @@
         >
           <input type="checkbox" checked />
           <div class="collapse-title text-sm font-bold uppercase tracking-wider">
-            Control Panel
+            {{ ui.controlPanel }}
           </div>
           <div class="collapse-content">
             <div class="flex flex-col gap-3.5 pt-1">
@@ -437,7 +547,7 @@
               <div class="form-control w-full">
                 <label class="label py-0.5">
                   <span class="label-text text-sm font-medium">
-                    Initial Height (y₀)
+                    {{ ui.initialHeight }}
                   </span>
                   <span class="label-text-alt font-mono font-bold text-primary">
                     {{ params.startHeight.toFixed(2) }} m
@@ -458,7 +568,7 @@
               <div class="form-control w-full">
                 <label class="label py-0.5">
                   <span class="label-text text-sm font-medium">
-                    Tangential Speed (v<sub>t,0</sub>)
+                    {{ ui.tangentialSpeed }} (v<sub>t,0</sub>)
                   </span>
                   <span class="label-text-alt font-mono font-bold text-secondary">
                     {{ params.initialSpeed.toFixed(2) }} m/s
@@ -483,7 +593,7 @@
                     "
                     @click="setLaunchSpeed(0)"
                   >
-                    Drop (0)
+                    {{ ui.dropPreset }}
                   </button>
                   <button
                     class="btn btn-xs flex-1"
@@ -495,7 +605,7 @@
                     "
                     @click="applyCircularOrbitPreset"
                   >
-                    Circular Orbit
+                    {{ ui.circularOrbitPreset }}
                   </button>
                 </div>
               </div>
@@ -505,7 +615,7 @@
                 <div class="form-control w-full">
                   <label class="label py-0.5">
                     <span class="label-text text-xs font-medium">
-                      Curvature a (X)
+                      {{ ui.curvatureA }}
                     </span>
                     <span class="label-text-alt font-mono text-[11px] font-bold">
                       {{ params.a.toFixed(2) }}
@@ -524,7 +634,7 @@
                 <div class="form-control w-full">
                   <label class="label py-0.5">
                     <span class="label-text text-xs font-medium">
-                      Curvature b (Z)
+                      {{ ui.curvatureB }}
                     </span>
                     <span class="label-text-alt font-mono text-[11px] font-bold">
                       {{ params.b.toFixed(2) }}
@@ -554,7 +664,7 @@
                   "
                   @click="setBowlShape(0.12, 0.12)"
                 >
-                  Circular
+                  {{ ui.shapeCircular }}
                 </button>
                 <button
                   class="btn btn-xs flex-1"
@@ -566,7 +676,7 @@
                   "
                   @click="setBowlShape(0.09, 0.22)"
                 >
-                  Elliptical
+                  {{ ui.shapeElliptical }}
                 </button>
                 <button
                   class="btn btn-xs flex-1"
@@ -578,14 +688,14 @@
                   "
                   @click="setBowlShape(0.24, 0.24)"
                 >
-                  Deep
+                  {{ ui.shapeDeep }}
                 </button>
               </div>
 
               <!-- Ball Mass -->
               <div class="form-control w-full">
                 <label class="label py-0.5">
-                  <span class="label-text text-sm font-medium">Ball Mass (m)</span>
+                  <span class="label-text text-sm font-medium">{{ ui.ballMass }}</span>
                   <span class="label-text-alt font-mono font-bold">
                     {{ params.mass.toFixed(1) }} kg
                   </span>
@@ -604,7 +714,7 @@
               <!-- Gravity -->
               <div class="form-control w-full">
                 <label class="label py-0.5">
-                  <span class="label-text text-sm font-medium">Gravity (g)</span>
+                  <span class="label-text text-sm font-medium">{{ ui.gravity }}</span>
                   <span class="label-text-alt font-mono font-bold text-info">
                     {{ params.gravity.toFixed(2) }} m/s²
                   </span>
@@ -628,7 +738,7 @@
                     "
                     @click="setGravity(9.81)"
                   >
-                    Earth
+                    {{ ui.earth }}
                   </button>
                   <button
                     class="btn btn-xs flex-1"
@@ -639,7 +749,7 @@
                     "
                     @click="setGravity(3.72)"
                   >
-                    Mars
+                    {{ ui.mars }}
                   </button>
                   <button
                     class="btn btn-xs flex-1"
@@ -650,7 +760,7 @@
                     "
                     @click="setGravity(1.62)"
                   >
-                    Moon
+                    {{ ui.moon }}
                   </button>
                 </div>
               </div>
@@ -659,7 +769,7 @@
               <div class="form-control">
                 <label class="label cursor-pointer py-0.5">
                   <span class="label-text text-sm font-medium">
-                    Enable Kinetic Friction
+                    {{ ui.enableFriction }}
                   </span>
                   <input
                     v-model="params.frictionEnabled"
@@ -673,7 +783,7 @@
               <div v-if="params.frictionEnabled" class="form-control w-full">
                 <label class="label py-0.5">
                   <span class="label-text text-sm font-medium">
-                    Friction Coefficient (μ)
+                    {{ ui.frictionCoeff }}
                   </span>
                   <span class="label-text-alt font-mono font-bold text-primary">
                     {{ params.mu.toFixed(2) }}
@@ -700,11 +810,11 @@
               >
                 <Icon name="lucide:sparkles" class="h-4 w-4 shrink-0" />
                 <span v-if="isCircularBowl">
-                  Exact circular orbit:
+                  {{ ui.insightCircular }}
                   <strong>v<sub>circ</sub> = {{ circularOrbitSpeed.toFixed(2) }} m/s</strong>
                 </span>
                 <span v-else>
-                  Asymmetric bowl: X/Z small-angle periods differ
+                  {{ ui.insightAsymmetric }}
                   (<strong>T<sub>x</sub>={{ periodX.toFixed(2) }}s</strong>,
                   <strong>T<sub>z</sub>={{ periodZ.toFixed(2) }}s</strong>).
                 </span>
@@ -723,12 +833,12 @@
                     <Icon name="lucide:play" class="h-4 w-4" />
                     {{
                       isFinished
-                        ? "Start"
+                        ? ui.start
                         : hasStarted
                           ? isPaused
-                            ? "Resume"
-                            : "Running"
-                          : "Start"
+                            ? ui.resume
+                            : ui.running
+                          : ui.start
                     }}
                   </button>
                   <button
@@ -736,7 +846,7 @@
                     @click="resetSimulation"
                   >
                     <Icon name="lucide:rotate-ccw" class="h-4 w-4" />
-                    Restart
+                    {{ ui.restart }}
                   </button>
                 </div>
                 <button
@@ -748,7 +858,7 @@
                     :name="isPaused ? 'lucide:play' : 'lucide:pause'"
                     class="h-4 w-4"
                   />
-                  {{ isPaused ? "Resume Simulation" : "Pause Simulation" }}
+                  {{ isPaused ? ui.resumeSim : ui.pauseSim }}
                 </button>
               </div>
             </div>
@@ -761,31 +871,31 @@
         >
           <input type="checkbox" checked />
           <div class="collapse-title text-sm font-bold uppercase tracking-wider">
-            Analysis Charts
+            {{ ui.analysisCharts }}
           </div>
           <div class="collapse-content">
             <div class="flex flex-col gap-2.5 pt-1">
               <div class="form-control w-full">
                 <label class="label py-0.5">
-                  <span class="label-text text-sm font-medium">Plot Variable</span>
+                  <span class="label-text text-sm font-medium">{{ ui.plotVariable }}</span>
                 </label>
                 <select
                   v-model="chartVariable"
                   class="select select-bordered select-sm w-full"
                 >
                   <option value="energy">
-                    Mechanical Energy K / U / E (J vs s)
+                    {{ ui.chartOptEnergy }}
                   </option>
-                  <option value="height">Height y vs Time (m vs s)</option>
-                  <option value="speed">Speed |v| vs Time (m/s vs s)</option>
+                  <option value="height">{{ ui.chartOptHeight }}</option>
+                  <option value="speed">{{ ui.chartOptSpeed }}</option>
                   <option value="normal">
-                    Normal Force N vs Time (N vs s)
+                    {{ ui.chartOptNormal }}
                   </option>
                   <option value="trajectory">
-                    Top-Down Trajectory (z vs x, m)
+                    {{ ui.chartOptTrajectory }}
                   </option>
                   <option value="phaseSpace">
-                    Phase Space (vₓ m/s vs x m)
+                    {{ ui.chartOptPhaseSpace }}
                   </option>
                 </select>
               </div>
@@ -802,7 +912,7 @@
                 @click="exportChartCSV"
               >
                 <Icon name="lucide:download" class="h-3.5 w-3.5" />
-                Export Chart Data (CSV)
+                {{ ui.exportChartCsv }}
               </button>
             </div>
           </div>
@@ -814,45 +924,45 @@
         >
           <input type="checkbox" checked />
           <div class="collapse-title text-sm font-bold uppercase tracking-wider">
-            Live Data
+            {{ ui.liveData }}
           </div>
           <div class="collapse-content">
             <div class="overflow-x-auto pt-1">
               <table class="table table-xs table-zebra w-full font-mono">
                 <thead>
                   <tr>
-                    <th class="font-sans">Quantity</th>
-                    <th class="text-right font-sans">Value</th>
+                    <th class="font-sans">{{ ui.colQuantity }}</th>
+                    <th class="text-right font-sans">{{ ui.colValue }}</th>
                   </tr>
                 </thead>
                 <tbody>
                   <tr>
-                    <td class="font-sans font-semibold">Time (t)</td>
+                    <td class="font-sans font-semibold">{{ ui.rowTime }}</td>
                     <td class="text-right font-bold">{{ liveData.t }} s</td>
                   </tr>
                   <tr>
-                    <td class="font-sans font-semibold">Height (y)</td>
+                    <td class="font-sans font-semibold">{{ ui.rowHeight }}</td>
                     <td class="text-right text-sky-600 dark:text-sky-400 font-bold">
                       {{ liveData.y }} m
                     </td>
                   </tr>
                   <tr>
-                    <td class="font-sans font-semibold">Horizontal (x, z)</td>
+                    <td class="font-sans font-semibold">{{ ui.rowHorizontal }}</td>
                     <td class="text-right">{{ liveData.xz }} m</td>
                   </tr>
                   <tr>
-                    <td class="font-sans font-semibold">Speed (|v|)</td>
+                    <td class="font-sans font-semibold">{{ ui.rowSpeed }}</td>
                     <td class="text-right text-emerald-600 dark:text-emerald-400">
                       {{ liveData.speed }} m/s
                     </td>
                   </tr>
                   <tr>
-                    <td class="font-sans font-semibold">Acceleration (|a|)</td>
+                    <td class="font-sans font-semibold">{{ ui.rowAccel }}</td>
                     <td class="text-right">{{ liveData.accel }} m/s²</td>
                   </tr>
                   <tr class="bg-amber-500/10">
                     <td class="font-sans font-semibold text-amber-700 dark:text-amber-300">
-                      Normal Force (N)
+                      {{ ui.rowNormalForce }}
                     </td>
                     <td class="text-right font-bold text-amber-700 dark:text-amber-300">
                       {{ liveData.normalForce }} N
@@ -860,28 +970,28 @@
                   </tr>
                   <tr v-if="params.frictionEnabled">
                     <td class="font-sans font-semibold text-purple-600 dark:text-purple-400">
-                      Friction (F<sub>f</sub>)
+                      {{ ui.rowFriction }} (F<sub>f</sub>)
                     </td>
                     <td class="text-right">{{ liveData.frictionForce }} N</td>
                   </tr>
                   <tr>
-                    <td class="font-sans font-semibold">Kinetic Energy (K)</td>
+                    <td class="font-sans font-semibold">{{ ui.rowKE }}</td>
                     <td class="text-right">{{ liveData.ke }} J</td>
                   </tr>
                   <tr>
-                    <td class="font-sans font-semibold">Potential Energy (U)</td>
+                    <td class="font-sans font-semibold">{{ ui.rowPE }}</td>
                     <td class="text-right">{{ liveData.pe }} J</td>
                   </tr>
                   <tr v-if="params.frictionEnabled">
-                    <td class="font-sans font-semibold">Friction Loss (Q)</td>
+                    <td class="font-sans font-semibold">{{ ui.rowFrictionLoss }}</td>
                     <td class="text-right">{{ liveData.frictionLoss }} J</td>
                   </tr>
                   <tr>
-                    <td class="font-sans font-semibold">Total Energy (E)</td>
+                    <td class="font-sans font-semibold">{{ ui.rowTotalE }}</td>
                     <td class="text-right font-bold">{{ liveData.eTotal }} J</td>
                   </tr>
                   <tr>
-                    <td class="font-sans font-semibold">Conserved (E + Q)</td>
+                    <td class="font-sans font-semibold">{{ ui.rowConserved }}</td>
                     <td class="text-right">{{ liveData.eConserved }} J</td>
                   </tr>
                 </tbody>
@@ -893,7 +1003,7 @@
                 @click="exportLogsToCSV"
               >
                 <Icon name="lucide:file-spreadsheet" class="h-3.5 w-3.5" />
-                Export Simulation Data (CSV)
+                {{ ui.exportSimCsv }}
               </button>
             </div>
           </div>
@@ -1032,13 +1142,228 @@ const periodZ = computed(
   () => (2 * Math.PI) / Math.sqrt(2 * params.b * params.gravity)
 );
 
+// ==========================================
+// i18n
+// ==========================================
+const { locale } = useI18n();
+const isZh = computed(() => locale.value === "zh-TW");
+const ui = computed(() =>
+  isZh.value
+    ? {
+        loadingAssets: "正在載入低多邊形 3D 資源...",
+        assetFallback: "部分 3D 模型載入失敗，改用備用幾何體。",
+        hudTitle: "拋物面碗實驗室",
+        statusLabel: "狀態：",
+        timeLabel: "時間：",
+        heightLabel: "高度 y：",
+        speedLabel: "速率 |v|：",
+        normalLabel: "正向力 N：",
+        totalELabel: "總能量 E：",
+        ratioLabel: "曲率比 a/b：",
+        driftLabel: "誤差 ΔE：",
+        toggleVectorsTitle: "切換向量箭頭",
+        vectors: "向量",
+        toggleTrailTitle: "切換軌跡線",
+        trail: "軌跡",
+        physicsExplanation: "物理解說",
+        legendV: "v (速度)",
+        legendN: "N (正向力)",
+        legendG: "mg (重力)",
+        legendF: "摩擦力",
+        modalTitle: "物理概念：拋物面碗運動模擬",
+        creditsTitle: "6. 3D 模型致謝（CC BY 4.0）",
+        creditsIntroBefore: "以下免費低多邊形 .glb 模型來自",
+        creditsIntroAfter: "（CC BY 4.0 授權）：",
+        gotIt: "了解了！",
+        close: "關閉",
+        resizeTitle: "拖曳以調整側邊欄寬度",
+        sidebarTitle: "拋物面實驗室",
+        resetCamera: "重設相機視角",
+        controlPanel: "控制面板",
+        initialHeight: "初始高度 (y₀)",
+        tangentialSpeed: "切線速率",
+        dropPreset: "靜止釋放 (0)",
+        circularOrbitPreset: "圓形軌道",
+        curvatureA: "曲率 a (X)",
+        curvatureB: "曲率 b (Z)",
+        shapeCircular: "圓形",
+        shapeElliptical: "橢圓",
+        shapeDeep: "深碗",
+        ballMass: "球體質量 (m)",
+        gravity: "重力加速度 (g)",
+        earth: "地球",
+        mars: "火星",
+        moon: "月球",
+        enableFriction: "啟用動摩擦力",
+        frictionCoeff: "摩擦係數 (μ)",
+        insightCircular: "精確圓形軌道：",
+        insightAsymmetric: "非對稱碗：X/Z 小角度振盪週期不同",
+        start: "開始",
+        resume: "繼續",
+        running: "執行中",
+        restart: "重新開始",
+        resumeSim: "繼續模擬",
+        pauseSim: "暫停模擬",
+        analysisCharts: "分析圖表",
+        plotVariable: "繪圖變數",
+        chartOptEnergy: "力學能 K / U / E (J vs s)",
+        chartOptHeight: "高度 y 對時間 (m vs s)",
+        chartOptSpeed: "速率 |v| 對時間 (m/s vs s)",
+        chartOptNormal: "正向力 N 對時間 (N vs s)",
+        chartOptTrajectory: "俯視軌跡 (z vs x, m)",
+        chartOptPhaseSpace: "相空間 (vₓ m/s vs x m)",
+        exportChartCsv: "匯出圖表數據 (CSV)",
+        liveData: "即時數據",
+        colQuantity: "物理量",
+        colValue: "數值",
+        rowTime: "時間 (t)",
+        rowHeight: "高度 (y)",
+        rowHorizontal: "水平座標 (x, z)",
+        rowSpeed: "速率 (|v|)",
+        rowAccel: "加速度 (|a|)",
+        rowNormalForce: "正向力 (N)",
+        rowFriction: "摩擦力",
+        rowKE: "動能 (K)",
+        rowPE: "位能 (U)",
+        rowFrictionLoss: "摩擦耗損 (Q)",
+        rowTotalE: "總力學能 (E)",
+        rowConserved: "守恆總量 (E + Q)",
+        exportSimCsv: "匯出模擬數據 (CSV)",
+        statusRim: "已達碗緣",
+        statusRest: "已靜止",
+        statusReady: "準備就緒",
+        statusPaused: "已暫停",
+        statusRunning: "執行中",
+        chartTimeAxis: "時間 t (s)",
+        chartEnergyAxis: "能量 (J)",
+        chartHeightAxis: "高度 y (m)",
+        chartSpeedAxis: "速率 |v| (m/s)",
+        chartForceAxis: "力 (N)",
+        chartPosXAxis: "位置 x (m)",
+        chartPosZAxis: "位置 z (m)",
+        chartVelXAxis: "速度 vₓ (m/s)",
+        chartPE: "位能 PE (U)",
+        chartKE: "動能 KE (K)",
+        chartTotalE: "總能 E",
+        chartNormalN: "正向力 N (N)",
+        chartWeight: "重量 mg (N)",
+        chartOrbitPath: "軌道路徑 (z vs x)",
+        chartPhasePortrait: "相圖 (vₓ vs x)",
+      }
+    : {
+        loadingAssets: "Loading low-poly 3D assets...",
+        assetFallback: "Some 3D models failed to load; using fallback geometry.",
+        hudTitle: "Parabolic Bowl Lab",
+        statusLabel: "Status:",
+        timeLabel: "Time:",
+        heightLabel: "Height y:",
+        speedLabel: "Speed |v|:",
+        normalLabel: "Normal N:",
+        totalELabel: "Total E:",
+        ratioLabel: "Ratio a/b:",
+        driftLabel: "Drift ΔE:",
+        toggleVectorsTitle: "Toggle Vector Arrows",
+        vectors: "Vectors",
+        toggleTrailTitle: "Toggle Trajectory Trail",
+        trail: "Trail",
+        physicsExplanation: "Physics Explanation",
+        legendV: "v (Velocity)",
+        legendN: "N (Normal)",
+        legendG: "mg (Gravity)",
+        legendF: "Friction",
+        modalTitle: "Physics Concepts: Parabolic Bowl Simulation",
+        creditsTitle: "6. 3D Asset Credits (CC BY 4.0)",
+        creditsIntroBefore: "Free low-poly .glb models from",
+        creditsIntroAfter: "under CC BY 4.0:",
+        gotIt: "Got it!",
+        close: "close",
+        resizeTitle: "Drag to resize sidebar",
+        sidebarTitle: "Bowl Lab",
+        resetCamera: "Reset Camera View",
+        controlPanel: "Control Panel",
+        initialHeight: "Initial Height (y₀)",
+        tangentialSpeed: "Tangential Speed",
+        dropPreset: "Drop (0)",
+        circularOrbitPreset: "Circular Orbit",
+        curvatureA: "Curvature a (X)",
+        curvatureB: "Curvature b (Z)",
+        shapeCircular: "Circular",
+        shapeElliptical: "Elliptical",
+        shapeDeep: "Deep",
+        ballMass: "Ball Mass (m)",
+        gravity: "Gravity (g)",
+        earth: "Earth",
+        mars: "Mars",
+        moon: "Moon",
+        enableFriction: "Enable Kinetic Friction",
+        frictionCoeff: "Friction Coefficient (μ)",
+        insightCircular: "Exact circular orbit:",
+        insightAsymmetric: "Asymmetric bowl: X/Z small-angle periods differ",
+        start: "Start",
+        resume: "Resume",
+        running: "Running",
+        restart: "Restart",
+        resumeSim: "Resume Simulation",
+        pauseSim: "Pause Simulation",
+        analysisCharts: "Analysis Charts",
+        plotVariable: "Plot Variable",
+        chartOptEnergy: "Mechanical Energy K / U / E (J vs s)",
+        chartOptHeight: "Height y vs Time (m vs s)",
+        chartOptSpeed: "Speed |v| vs Time (m/s vs s)",
+        chartOptNormal: "Normal Force N vs Time (N vs s)",
+        chartOptTrajectory: "Top-Down Trajectory (z vs x, m)",
+        chartOptPhaseSpace: "Phase Space (vₓ m/s vs x m)",
+        exportChartCsv: "Export Chart Data (CSV)",
+        liveData: "Live Data",
+        colQuantity: "Quantity",
+        colValue: "Value",
+        rowTime: "Time (t)",
+        rowHeight: "Height (y)",
+        rowHorizontal: "Horizontal (x, z)",
+        rowSpeed: "Speed (|v|)",
+        rowAccel: "Acceleration (|a|)",
+        rowNormalForce: "Normal Force (N)",
+        rowFriction: "Friction",
+        rowKE: "Kinetic Energy (K)",
+        rowPE: "Potential Energy (U)",
+        rowFrictionLoss: "Friction Loss (Q)",
+        rowTotalE: "Total Energy (E)",
+        rowConserved: "Conserved (E + Q)",
+        exportSimCsv: "Export Simulation Data (CSV)",
+        statusRim: "Rim Reached",
+        statusRest: "At Rest",
+        statusReady: "Ready",
+        statusPaused: "Paused",
+        statusRunning: "Running",
+        chartTimeAxis: "Time t (s)",
+        chartEnergyAxis: "Energy (J)",
+        chartHeightAxis: "Height y (m)",
+        chartSpeedAxis: "Speed |v| (m/s)",
+        chartForceAxis: "Force (N)",
+        chartPosXAxis: "Position x (m)",
+        chartPosZAxis: "Position z (m)",
+        chartVelXAxis: "Velocity vₓ (m/s)",
+        chartPE: "PE (U)",
+        chartKE: "KE (K)",
+        chartTotalE: "Total E",
+        chartNormalN: "Normal N (N)",
+        chartWeight: "Weight mg (N)",
+        chartOrbitPath: "Orbit Path (z vs x)",
+        chartPhasePortrait: "Phase Portrait (vₓ vs x)",
+      }
+);
+
+watch(locale, () => {
+  updateChart();
+});
+
 const simulationStatus = computed(() => {
   if (isFinished.value) {
-    return finishReason.value === "rim" ? "Rim Reached" : "At Rest";
+    return finishReason.value === "rim" ? ui.value.statusRim : ui.value.statusRest;
   }
-  if (!hasStarted.value) return "Ready";
-  if (isPaused.value) return "Paused";
-  return "Running";
+  if (!hasStarted.value) return ui.value.statusReady;
+  if (isPaused.value) return ui.value.statusPaused;
+  return ui.value.statusRunning;
 });
 
 const statusColorClass = computed(() => {
@@ -2688,11 +3013,11 @@ function updateChart() {
   const datasets: ChartDataset<"line", { x: number; y: number }[]>[] = [];
   switch (chartVariable.value) {
     case "energy": {
-      if (xScale?.title) xScale.title.text = "Time t (s)";
-      if (yScale?.title) yScale.title.text = "Energy (J)";
+      if (xScale?.title) xScale.title.text = ui.value.chartTimeAxis;
+      if (yScale?.title) yScale.title.text = ui.value.chartEnergyAxis;
       datasets.push(
         {
-          label: "PE (U)",
+          label: ui.value.chartPE,
           data: data.map((d) => ({ x: d.t, y: d.pe })),
           borderColor: "#0284c7",
           backgroundColor: "#0284c7",
@@ -2700,7 +3025,7 @@ function updateChart() {
           pointRadius: 0,
         },
         {
-          label: "KE (K)",
+          label: ui.value.chartKE,
           data: data.map((d) => ({ x: d.t, y: d.ke })),
           borderColor: "#10b981",
           backgroundColor: "#10b981",
@@ -2708,7 +3033,7 @@ function updateChart() {
           pointRadius: 0,
         },
         {
-          label: "Total E",
+          label: ui.value.chartTotalE,
           data: data.map((d) => ({ x: d.t, y: d.eTotal })),
           borderColor: "#7c3aed",
           backgroundColor: "#7c3aed",
@@ -2730,14 +3055,14 @@ function updateChart() {
     }
 
     case "height": {
-      if (xScale?.title) xScale.title.text = "Time t (s)";
-      if (yScale?.title) yScale.title.text = "Height y (m)";
+      if (xScale?.title) xScale.title.text = ui.value.chartTimeAxis;
+      if (yScale?.title) yScale.title.text = ui.value.chartHeightAxis;
       if (yScale) {
         yScale.min = 0;
         yScale.max = BOWL_RIM_HEIGHT;
       }
       datasets.push({
-        label: "Height y (m)",
+        label: ui.value.chartHeightAxis,
         data: data.map((d) => ({ x: d.t, y: d.y })),
         borderColor: "#0284c7",
         backgroundColor: "rgba(2, 132, 199, 0.14)",
@@ -2749,10 +3074,10 @@ function updateChart() {
     }
 
     case "speed": {
-      if (xScale?.title) xScale.title.text = "Time t (s)";
-      if (yScale?.title) yScale.title.text = "Speed |v| (m/s)";
+      if (xScale?.title) xScale.title.text = ui.value.chartTimeAxis;
+      if (yScale?.title) yScale.title.text = ui.value.chartSpeedAxis;
       datasets.push({
-        label: "Speed |v| (m/s)",
+        label: ui.value.chartSpeedAxis,
         data: data.map((d) => ({ x: d.t, y: d.speed })),
         borderColor: "#10b981",
         backgroundColor: "rgba(16, 185, 129, 0.14)",
@@ -2764,12 +3089,12 @@ function updateChart() {
     }
 
     case "normal": {
-      if (xScale?.title) xScale.title.text = "Time t (s)";
-      if (yScale?.title) yScale.title.text = "Force (N)";
+      if (xScale?.title) xScale.title.text = ui.value.chartTimeAxis;
+      if (yScale?.title) yScale.title.text = ui.value.chartForceAxis;
       const weight = params.mass * params.gravity;
       datasets.push(
         {
-          label: "Normal N (N)",
+          label: ui.value.chartNormalN,
           data: data.map((d) => ({ x: d.t, y: d.normalForce })),
           borderColor: "#f59e0b",
           backgroundColor: "#f59e0b",
@@ -2777,7 +3102,7 @@ function updateChart() {
           pointRadius: 0,
         },
         {
-          label: "Weight mg (N)",
+          label: ui.value.chartWeight,
           data: data.map((d) => ({ x: d.t, y: weight })),
           borderColor: "#94a3b8",
           backgroundColor: "#94a3b8",
@@ -2794,17 +3119,17 @@ function updateChart() {
       const rzMax = Math.sqrt(BOWL_RIM_HEIGHT / params.b);
       const bound = Math.ceil(Math.max(rxMax, rzMax) * 1.05);
       if (xScale) {
-        if (xScale.title) xScale.title.text = "Position x (m)";
+        if (xScale.title) xScale.title.text = ui.value.chartPosXAxis;
         xScale.min = -bound;
         xScale.max = bound;
       }
       if (yScale) {
-        if (yScale.title) yScale.title.text = "Position z (m)";
+        if (yScale.title) yScale.title.text = ui.value.chartPosZAxis;
         yScale.min = -bound;
         yScale.max = bound;
       }
       datasets.push({
-        label: "Orbit Path (z vs x)",
+        label: ui.value.chartOrbitPath,
         data: data.map((d) => ({ x: d.x, y: d.z })),
         borderColor: "#f97316",
         backgroundColor: "#f97316",
@@ -2816,10 +3141,10 @@ function updateChart() {
     }
 
     case "phaseSpace": {
-      if (xScale?.title) xScale.title.text = "Position x (m)";
-      if (yScale?.title) yScale.title.text = "Velocity vₓ (m/s)";
+      if (xScale?.title) xScale.title.text = ui.value.chartPosXAxis;
+      if (yScale?.title) yScale.title.text = ui.value.chartVelXAxis;
       datasets.push({
-        label: "Phase Portrait (vₓ vs x)",
+        label: ui.value.chartPhasePortrait,
         data: data.map((d) => ({ x: d.x, y: d.vx })),
         borderColor: "#8b5cf6",
         backgroundColor: "#8b5cf6",

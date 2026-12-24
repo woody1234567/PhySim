@@ -18,7 +18,7 @@
           class="flex items-center gap-3 rounded-xl bg-base-100 px-5 py-3 shadow-lg border border-base-300"
         >
           <span class="loading loading-spinner loading-md text-primary"></span>
-          <span class="font-medium text-sm">Loading low-poly 3D assets...</span>
+          <span class="font-medium text-sm">{{ ui.loadingAssets }}</span>
         </div>
       </div>
 
@@ -28,7 +28,7 @@
         class="absolute bottom-4 left-4 z-10 alert alert-warning py-2 px-3 text-xs max-w-sm shadow"
       >
         <Icon name="lucide:alert-triangle" class="h-4 w-4 shrink-0" />
-        <span>Some 3D models failed to load; using fallback geometry.</span>
+        <span>{{ ui.assetFallback }}</span>
       </div>
 
       <!-- Overlay HUD (Top Left) -->
@@ -37,16 +37,16 @@
       >
         <div class="font-bold text-sky-300 tracking-wide mb-1 flex items-center gap-1.5">
           <Icon name="lucide:zap" class="h-4 w-4" />
-          3D Collision Lab
+          {{ ui.hudTitle }}
         </div>
         <div>
-          Status:
+          {{ ui.statusLabel }}
           <span :class="statusColorClass" class="font-semibold">{{
             simulationStatus
           }}</span>
         </div>
-        <div>Time: {{ liveData.t }} s</div>
-        <div>Collisions: {{ liveData.collisions }}</div>
+        <div>{{ ui.timeLabel }} {{ liveData.t }} s</div>
+        <div>{{ ui.collisionsLabel }} {{ liveData.collisions }}</div>
         <div class="pt-1 mt-1 border-t border-white/15 text-[11px] space-y-0.5">
           <div class="text-emerald-300">
             |P<sub>tot</sub>|: {{ liveData.pTotMag }} kg·m/s
@@ -59,7 +59,7 @@
             {{ restitutionLabel }}
           </div>
           <div v-if="liveData.lastImpulse > 0" class="text-sky-200">
-            Last J: {{ liveData.lastImpulse.toFixed(2) }} N·s
+            {{ ui.lastImpulseLabel }} {{ liveData.lastImpulse.toFixed(2) }} N·s
           </div>
         </div>
       </div>
@@ -84,11 +84,11 @@
               ? 'btn-primary border-primary'
               : 'bg-base-100/80 border-base-300 hover:bg-base-200'
           "
-          title="Toggle Velocity Vectors"
+          :title="ui.toggleVectorsTitle"
           @click="toggleVectors"
         >
           <Icon name="lucide:move-up-right" class="h-4 w-4" />
-          <span class="hidden sm:inline">Vectors</span>
+          <span class="hidden sm:inline">{{ ui.vectors }}</span>
         </button>
         <button
           class="btn btn-sm rounded-full shadow backdrop-blur transition-all pointer-events-auto border"
@@ -97,11 +97,11 @@
               ? 'btn-secondary border-secondary'
               : 'bg-base-100/80 border-base-300 hover:bg-base-200'
           "
-          title="Toggle Trajectory Trails"
+          :title="ui.toggleTrailTitle"
           @click="toggleTrail"
         >
           <Icon name="lucide:activity" class="h-4 w-4" />
-          <span class="hidden sm:inline">Trail</span>
+          <span class="hidden sm:inline">{{ ui.trail }}</span>
         </button>
         <button
           class="btn btn-sm rounded-full shadow backdrop-blur transition-all pointer-events-auto border"
@@ -110,15 +110,15 @@
               ? 'btn-accent border-accent'
               : 'bg-base-100/80 border-base-300 hover:bg-base-200'
           "
-          title="Toggle Center of Mass Marker"
+          :title="ui.toggleComTitle"
           @click="toggleCoM"
         >
           <Icon name="lucide:crosshair" class="h-4 w-4" />
-          <span class="hidden sm:inline">CoM</span>
+          <span class="hidden sm:inline">{{ ui.com }}</span>
         </button>
         <button
           class="btn btn-circle btn-ghost btn-md text-primary-focus bg-base-100/80 backdrop-blur hover:bg-base-200 shadow transition-all pointer-events-auto"
-          title="Physics Explanation"
+          :title="ui.physicsExplanation"
           @click="showHelpModal = true"
         >
           <Icon name="lucide:help-circle" class="h-6 w-6" />
@@ -139,11 +139,11 @@
         </span>
         <span v-if="showCoM" class="flex items-center gap-1.5">
           <span class="inline-block w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
-          CoM (R<sub>cm</sub>)
+          {{ ui.com }} (R<sub>cm</sub>)
         </span>
         <span v-if="showVectors" class="flex items-center gap-1.5">
           <span class="inline-block w-2.5 h-2.5 rounded-full bg-amber-400"></span>
-          J (Impulse)
+          {{ ui.legendImpulse }}
         </span>
       </div>
 
@@ -154,128 +154,227 @@
         >
           <h3 class="font-bold text-2xl mb-4 flex items-center gap-2">
             <Icon name="lucide:graduation-cap" class="text-primary h-7 w-7" />
-            Physics Concepts: 3D Collisions
+            {{ ui.modalTitle }}
           </h3>
 
           <div
             class="space-y-4 text-sm leading-relaxed overflow-y-auto max-h-[70vh] pr-2"
           >
-            <section>
-              <h4 class="font-bold text-lg text-secondary">
-                1. Conservation of Linear Momentum
-              </h4>
-              <p>
-                When no external horizontal force acts on the two-sphere system
-                (Arena Walls OFF), the total momentum vector is strictly
-                conserved before and after every collision:
-              </p>
-              <div class="bg-base-200 p-3 rounded-lg text-center my-2">
-                <MathLatex
-                  formula="\vec{P}_{\text{tot}} = m_1 \vec{v}_1 + m_2 \vec{v}_2 = m_1 \vec{v}_1' + m_2 \vec{v}_2'"
-                  :inline="false"
-                />
-              </div>
-              <p class="text-xs opacity-80">
-                Equivalently, the <strong>Center of Mass (CoM)</strong> moves at
-                constant velocity
-                <MathLatex
-                  formula="\vec{V}_{\text{cm}} = \frac{m_1 \vec{v}_1 + m_2 \vec{v}_2}{m_1 + m_2}"
-                />. Watch the emerald CoM orb glide straight through impact!
-              </p>
-            </section>
+            <template v-if="isZh">
+              <section>
+                <h4 class="font-bold text-lg text-secondary">
+                  1. 線性動量守恆
+                </h4>
+                <p>
+                  當雙球系統不受水平外力作用時（場地圍牆關閉），總動量向量在每次碰撞前後皆嚴格守恆：
+                </p>
+                <div class="bg-base-200 p-3 rounded-lg text-center my-2">
+                  <MathLatex
+                    formula="\vec{P}_{\text{tot}} = m_1 \vec{v}_1 + m_2 \vec{v}_2 = m_1 \vec{v}_1' + m_2 \vec{v}_2'"
+                    :inline="false"
+                  />
+                </div>
+                <p class="text-xs opacity-80">
+                  等價地說，系統<strong>質心 (CoM)</strong> 以等速度
+                  <MathLatex
+                    formula="\vec{V}_{\text{cm}} = \frac{m_1 \vec{v}_1 + m_2 \vec{v}_2}{m_1 + m_2}"
+                  /> 運動。觀察翠綠色質心光球如何在碰撞瞬間直線前進！
+                </p>
+              </section>
 
-            <section>
-              <h4 class="font-bold text-lg text-secondary">
-                2. Coefficient of Restitution &amp; Energy Loss
-              </h4>
-              <p>
-                The coefficient of restitution <MathLatex formula="e \in [0, 1]" />
-                measures the ratio of normal separation speed to normal approach
-                speed:
-              </p>
-              <div class="bg-base-200 p-3 rounded-lg text-center my-2 space-y-2">
-                <MathLatex
-                  formula="e = -\frac{(\vec{v}_1' - \vec{v}_2') \cdot \hat{n}}{(\vec{v}_1 - \vec{v}_2) \cdot \hat{n}}"
-                  :inline="false"
-                />
-                <MathLatex
-                  formula="\Delta K = -\frac{1}{2}\,\frac{m_1 m_2}{m_1 + m_2}\,(1 - e^2)\,v_{n,\text{rel}}^2"
-                  :inline="false"
-                />
-              </div>
-              <ul class="list-disc ml-6 text-xs space-y-1 opacity-90">
-                <li>
-                  <strong>Elastic (<MathLatex formula="e = 1" />):</strong>
-                  Total kinetic energy <MathLatex formula="K" /> is conserved
-                  (<MathLatex formula="\Delta K = 0" />).
-                </li>
-                <li>
-                  <strong>Partially Inelastic (<MathLatex formula="0 < e < 1" />):</strong>
-                  Some kinetic energy transforms into heat/sound.
-                </li>
-                <li>
-                  <strong>Perfectly Inelastic (<MathLatex formula="e = 0" />):</strong>
-                  Relative normal velocity vanishes after impact, giving the
-                  maximum allowed kinetic energy loss while conserving momentum.
-                </li>
-              </ul>
-            </section>
+              <section>
+                <h4 class="font-bold text-lg text-secondary">
+                  2. 恢復係數與能量損耗
+                </h4>
+                <p>
+                  恢復係數 <MathLatex formula="e \in [0, 1]" />
+                  衡量碰撞後法線方向分離速率與碰撞前接近速率的比值：
+                </p>
+                <div class="bg-base-200 p-3 rounded-lg text-center my-2 space-y-2">
+                  <MathLatex
+                    formula="e = -\frac{(\vec{v}_1' - \vec{v}_2') \cdot \hat{n}}{(\vec{v}_1 - \vec{v}_2) \cdot \hat{n}}"
+                    :inline="false"
+                  />
+                  <MathLatex
+                    formula="\Delta K = -\frac{1}{2}\,\frac{m_1 m_2}{m_1 + m_2}\,(1 - e^2)\,v_{n,\text{rel}}^2"
+                    :inline="false"
+                  />
+                </div>
+                <ul class="list-disc ml-6 text-xs space-y-1 opacity-90">
+                  <li>
+                    <strong>彈性碰撞 (<MathLatex formula="e = 1" />)：</strong>
+                    總動能 <MathLatex formula="K" /> 守恆（<MathLatex formula="\Delta K = 0" />）。
+                  </li>
+                  <li>
+                    <strong>部分非彈性碰撞 (<MathLatex formula="0 < e < 1" />)：</strong>
+                    部分動能轉化為熱能或聲能。
+                  </li>
+                  <li>
+                    <strong>完全非彈性碰撞 (<MathLatex formula="e = 0" />)：</strong>
+                    碰撞後法線相對速度為零，在動量守恆下產生最大動能損耗。
+                  </li>
+                </ul>
+              </section>
 
-            <section>
-              <h4 class="font-bold text-lg text-secondary">
-                3. 3D Impulse Resolution
-              </h4>
-              <p>
-                Along the unit contact normal
-                <MathLatex formula="\hat{n} = (\vec{r}_1 - \vec{r}_2)/|\vec{r}_1 - \vec{r}_2|" />,
-                the collision impulse magnitude <MathLatex formula="J" /> updates
-                both velocities instantaneously:
-              </p>
-              <div class="bg-base-200 p-3 rounded-lg text-center my-2 space-y-2">
-                <MathLatex
-                  formula="J = -\frac{(1 + e)\,(\vec{v}_1 - \vec{v}_2)\cdot\hat{n}}{\frac{1}{m_1} + \frac{1}{m_2}}"
-                  :inline="false"
-                />
-                <MathLatex
-                  formula="\vec{v}_1' = \vec{v}_1 + \frac{J}{m_1}\hat{n}, \qquad \vec{v}_2' = \vec{v}_2 - \frac{J}{m_2}\hat{n}"
-                  :inline="false"
-                />
-              </div>
-            </section>
+              <section>
+                <h4 class="font-bold text-lg text-secondary">
+                  3. 3D 衝量解析
+                </h4>
+                <p>
+                  沿接觸單位法向量
+                  <MathLatex formula="\hat{n} = (\vec{r}_1 - \vec{r}_2)/|\vec{r}_1 - \vec{r}_2|" />，碰撞衝量量值
+                  <MathLatex formula="J" /> 會瞬時更新兩球速度：
+                </p>
+                <div class="bg-base-200 p-3 rounded-lg text-center my-2 space-y-2">
+                  <MathLatex
+                    formula="J = -\frac{(1 + e)\,(\vec{v}_1 - \vec{v}_2)\cdot\hat{n}}{\frac{1}{m_1} + \frac{1}{m_2}}"
+                    :inline="false"
+                  />
+                  <MathLatex
+                    formula="\vec{v}_1' = \vec{v}_1 + \frac{J}{m_1}\hat{n}, \qquad \vec{v}_2' = \vec{v}_2 - \frac{J}{m_2}\hat{n}"
+                    :inline="false"
+                  />
+                </div>
+              </section>
 
-            <section>
-              <h4 class="font-bold text-lg text-secondary">4. Controls Guide</h4>
-              <ul class="list-disc ml-6 space-y-1.5">
-                <li>
-                  <strong>Presets:</strong> Quickly compare Equal Mass Swap,
-                  Target at Rest, Heavy vs Light, Glancing 2D, Perfectly
-                  Inelastic, and Bouncing Gravity.
-                </li>
-                <li>
-                  <strong>Impact Offset (<MathLatex formula="b" />):</strong>
-                  Shifts Sphere 1 and Sphere 2 along the Z-axis to create oblique
-                  2D/3D scattering collisions.
-                </li>
-                <li>
-                  <strong>Arena Walls:</strong> Turn OFF (default) to verify
-                  exact momentum conservation with no external forces; turn ON
-                  to keep spheres bouncing inside the glass balustrade.
-                </li>
-                <li>
-                  <strong>Gravity Toggle:</strong> Adds Earth gravity
-                  (<MathLatex formula="g = 9.81\text{ m/s}^2" />) and floor
-                  bounces so you can observe parabolic collisions and total
-                  mechanical energy <MathLatex formula="E = K + U" />.
-                </li>
-              </ul>
-            </section>
+              <section>
+                <h4 class="font-bold text-lg text-secondary">4. 操作說明</h4>
+                <ul class="list-disc ml-6 space-y-1.5">
+                  <li>
+                    <strong>情境預設：</strong>快速比較等質量交換、靜止靶球、重撞輕、二維斜向碰撞、完全非彈性與重力彈跳。
+                  </li>
+                  <li>
+                    <strong>撞擊偏移 (<MathLatex formula="b" />)：</strong>
+                    沿 Z 軸偏移球體 1 與球體 2，產生 2D/3D 斜向散射碰撞。
+                  </li>
+                  <li>
+                    <strong>場地圍牆：</strong>關閉（預設）可驗證無外力下的精確動量守恆；開啟則讓兩球在玻璃欄杆內持續反彈。
+                  </li>
+                  <li>
+                    <strong>重力開關：</strong>加入地球重力（<MathLatex formula="g = 9.81\text{ m/s}^2" />）與地面反彈，觀察拋物線碰撞與總力學能
+                    <MathLatex formula="E = K + U" />。
+                  </li>
+                </ul>
+              </section>
+            </template>
+            <template v-else>
+              <section>
+                <h4 class="font-bold text-lg text-secondary">
+                  1. Conservation of Linear Momentum
+                </h4>
+                <p>
+                  When no external horizontal force acts on the two-sphere system
+                  (Arena Walls OFF), the total momentum vector is strictly
+                  conserved before and after every collision:
+                </p>
+                <div class="bg-base-200 p-3 rounded-lg text-center my-2">
+                  <MathLatex
+                    formula="\vec{P}_{\text{tot}} = m_1 \vec{v}_1 + m_2 \vec{v}_2 = m_1 \vec{v}_1' + m_2 \vec{v}_2'"
+                    :inline="false"
+                  />
+                </div>
+                <p class="text-xs opacity-80">
+                  Equivalently, the <strong>Center of Mass (CoM)</strong> moves at
+                  constant velocity
+                  <MathLatex
+                    formula="\vec{V}_{\text{cm}} = \frac{m_1 \vec{v}_1 + m_2 \vec{v}_2}{m_1 + m_2}"
+                  />. Watch the emerald CoM orb glide straight through impact!
+                </p>
+              </section>
+
+              <section>
+                <h4 class="font-bold text-lg text-secondary">
+                  2. Coefficient of Restitution &amp; Energy Loss
+                </h4>
+                <p>
+                  The coefficient of restitution <MathLatex formula="e \in [0, 1]" />
+                  measures the ratio of normal separation speed to normal approach
+                  speed:
+                </p>
+                <div class="bg-base-200 p-3 rounded-lg text-center my-2 space-y-2">
+                  <MathLatex
+                    formula="e = -\frac{(\vec{v}_1' - \vec{v}_2') \cdot \hat{n}}{(\vec{v}_1 - \vec{v}_2) \cdot \hat{n}}"
+                    :inline="false"
+                  />
+                  <MathLatex
+                    formula="\Delta K = -\frac{1}{2}\,\frac{m_1 m_2}{m_1 + m_2}\,(1 - e^2)\,v_{n,\text{rel}}^2"
+                    :inline="false"
+                  />
+                </div>
+                <ul class="list-disc ml-6 text-xs space-y-1 opacity-90">
+                  <li>
+                    <strong>Elastic (<MathLatex formula="e = 1" />):</strong>
+                    Total kinetic energy <MathLatex formula="K" /> is conserved
+                    (<MathLatex formula="\Delta K = 0" />).
+                  </li>
+                  <li>
+                    <strong>Partially Inelastic (<MathLatex formula="0 < e < 1" />):</strong>
+                    Some kinetic energy transforms into heat/sound.
+                  </li>
+                  <li>
+                    <strong>Perfectly Inelastic (<MathLatex formula="e = 0" />):</strong>
+                    Relative normal velocity vanishes after impact, giving the
+                    maximum allowed kinetic energy loss while conserving momentum.
+                  </li>
+                </ul>
+              </section>
+
+              <section>
+                <h4 class="font-bold text-lg text-secondary">
+                  3. 3D Impulse Resolution
+                </h4>
+                <p>
+                  Along the unit contact normal
+                  <MathLatex formula="\hat{n} = (\vec{r}_1 - \vec{r}_2)/|\vec{r}_1 - \vec{r}_2|" />,
+                  the collision impulse magnitude <MathLatex formula="J" /> updates
+                  both velocities instantaneously:
+                </p>
+                <div class="bg-base-200 p-3 rounded-lg text-center my-2 space-y-2">
+                  <MathLatex
+                    formula="J = -\frac{(1 + e)\,(\vec{v}_1 - \vec{v}_2)\cdot\hat{n}}{\frac{1}{m_1} + \frac{1}{m_2}}"
+                    :inline="false"
+                  />
+                  <MathLatex
+                    formula="\vec{v}_1' = \vec{v}_1 + \frac{J}{m_1}\hat{n}, \qquad \vec{v}_2' = \vec{v}_2 - \frac{J}{m_2}\hat{n}"
+                    :inline="false"
+                  />
+                </div>
+              </section>
+
+              <section>
+                <h4 class="font-bold text-lg text-secondary">4. Controls Guide</h4>
+                <ul class="list-disc ml-6 space-y-1.5">
+                  <li>
+                    <strong>Presets:</strong> Quickly compare Equal Mass Swap,
+                    Target at Rest, Heavy vs Light, Glancing 2D, Perfectly
+                    Inelastic, and Bouncing Gravity.
+                  </li>
+                  <li>
+                    <strong>Impact Offset (<MathLatex formula="b" />):</strong>
+                    Shifts Sphere 1 and Sphere 2 along the Z-axis to create oblique
+                    2D/3D scattering collisions.
+                  </li>
+                  <li>
+                    <strong>Arena Walls:</strong> Turn OFF (default) to verify
+                    exact momentum conservation with no external forces; turn ON
+                    to keep spheres bouncing inside the glass balustrade.
+                  </li>
+                  <li>
+                    <strong>Gravity Toggle:</strong> Adds Earth gravity
+                    (<MathLatex formula="g = 9.81\text{ m/s}^2" />) and floor
+                    bounces so you can observe parabolic collisions and total
+                    mechanical energy <MathLatex formula="E = K + U" />.
+                  </li>
+                </ul>
+              </section>
+            </template>
 
             <section class="pt-2 border-t border-base-300">
               <h4 class="font-bold text-sm text-secondary mb-1.5">
-                5. 3D Asset Credits (CC BY 4.0)
+                {{ ui.creditsTitle }}
               </h4>
               <p class="text-xs opacity-80 mb-2">
-                Free low-poly <code>.glb</code> models from
+                {{ ui.creditsIntroBefore }}
                 <a
                   href="https://polyfork.dev"
                   target="_blank"
@@ -283,7 +382,7 @@
                   class="link link-primary"
                   >Polyfork</a
                 >
-                under CC BY 4.0:
+                {{ ui.creditsIntroAfter }}
               </p>
               <ul class="list-disc ml-5 text-xs space-y-0.5 opacity-80">
                 <li>
@@ -392,12 +491,12 @@
 
           <div class="modal-action mt-6">
             <button class="btn btn-primary" @click="showHelpModal = false">
-              Got it!
+              {{ ui.gotIt }}
             </button>
           </div>
         </div>
         <form method="dialog" class="modal-backdrop">
-          <button @click="showHelpModal = false">close</button>
+          <button @click="showHelpModal = false">{{ ui.close }}</button>
         </form>
       </dialog>
     </div>
@@ -405,7 +504,7 @@
     <!-- Draggable Resizer Handle -->
     <div
       class="w-2 h-full bg-base-300 hover:bg-primary cursor-col-resize flex items-center justify-center select-none transition-colors shadow-md shrink-0 z-20"
-      title="Drag to resize sidebar"
+      :title="ui.resizeTitle"
       @mousedown="startResize"
     >
       <div class="h-8 w-1 bg-base-content/25 rounded"></div>
@@ -421,19 +520,19 @@
       >
         <span class="flex items-center gap-2 truncate">
           <Icon name="lucide:sliders-horizontal" class="h-5 w-5 text-primary" />
-          Collision Lab
+          {{ ui.sidebarTitle }}
         </span>
         <div class="flex items-center gap-1">
           <button
             class="btn btn-ghost btn-xs"
-            title="Reset Camera View"
+            :title="ui.resetCamera"
             @click="resetCameraView"
           >
             <Icon name="lucide:camera" class="h-4 w-4" />
           </button>
           <button
             class="btn btn-ghost btn-xs"
-            title="Physics Explanation"
+            :title="ui.physicsExplanation"
             @click="showHelpModal = true"
           >
             <Icon name="lucide:book-open" class="h-4 w-4" />
@@ -448,7 +547,7 @@
         >
           <input type="checkbox" checked />
           <div class="collapse-title text-sm font-bold uppercase tracking-wider">
-            Control Panel
+            {{ ui.controlPanel }}
           </div>
           <div class="collapse-content">
             <div class="flex flex-col gap-3 pt-1">
@@ -456,7 +555,7 @@
               <div class="form-control w-full">
                 <label class="label py-0.5">
                   <span class="label-text text-xs font-semibold uppercase tracking-wide opacity-75">
-                    Scenario Presets
+                    {{ ui.scenarioPresets }}
                   </span>
                 </label>
                 <div class="grid grid-cols-2 gap-1.5">
@@ -471,7 +570,7 @@
                     "
                     @click="applyPreset(preset)"
                   >
-                    {{ preset.label }}
+                    {{ getPresetLabel(preset.id) }}
                   </button>
                 </div>
               </div>
@@ -482,7 +581,7 @@
               <div class="form-control w-full">
                 <label class="label py-0.5">
                   <span class="label-text text-sm font-medium">
-                    Restitution (e)
+                    {{ ui.restitution }}
                   </span>
                   <span class="label-text-alt font-mono font-bold text-primary">
                     {{ params.restitution.toFixed(2) }}
@@ -498,9 +597,9 @@
                   @input="onParamChange"
                 />
                 <div class="flex justify-between text-[10px] opacity-60 font-mono mt-0.5">
-                  <span>0.0 (Inelastic)</span>
+                  <span>0.0 ({{ ui.inelasticShort }})</span>
                   <span>0.5</span>
-                  <span>1.0 (Elastic)</span>
+                  <span>1.0 ({{ ui.elasticShort }})</span>
                 </div>
               </div>
 
@@ -508,7 +607,7 @@
               <div class="form-control w-full">
                 <label class="label py-0.5">
                   <span class="label-text text-sm font-medium">
-                    Impact Offset (b)
+                    {{ ui.impactOffset }}
                   </span>
                   <span class="label-text-alt font-mono font-bold text-accent">
                     {{ params.impactOffset.toFixed(2) }} m
@@ -525,7 +624,7 @@
                 />
                 <div class="flex justify-between text-[10px] opacity-60 font-mono mt-0.5">
                   <span>-2.0 m</span>
-                  <span>Head-on (0)</span>
+                  <span>{{ ui.headOnShort }}</span>
                   <span>+2.0 m</span>
                 </div>
               </div>
@@ -535,7 +634,7 @@
                 <label
                   class="label cursor-pointer justify-between gap-2 bg-base-200/70 rounded-lg px-2.5 py-1.5 border border-base-300"
                 >
-                  <span class="label-text text-xs font-medium">Gravity</span>
+                  <span class="label-text text-xs font-medium">{{ ui.gravity }}</span>
                   <input
                     v-model="params.useGravity"
                     type="checkbox"
@@ -546,7 +645,7 @@
                 <label
                   class="label cursor-pointer justify-between gap-2 bg-base-200/70 rounded-lg px-2.5 py-1.5 border border-base-300"
                 >
-                  <span class="label-text text-xs font-medium">Arena Walls</span>
+                  <span class="label-text text-xs font-medium">{{ ui.arenaWalls }}</span>
                   <input
                     v-model="params.useWalls"
                     type="checkbox"
@@ -561,7 +660,7 @@
                 <div class="flex items-center justify-between">
                   <span class="text-xs font-bold text-rose-600 dark:text-rose-400 flex items-center gap-1.5">
                     <span class="inline-block w-2.5 h-2.5 rounded-full bg-rose-500"></span>
-                    Sphere 1 (m₁)
+                    {{ ui.sphere1 }}
                   </span>
                   <span class="font-mono text-xs font-bold text-rose-600 dark:text-rose-400">
                     {{ params.body1.mass.toFixed(1) }} kg
@@ -621,7 +720,7 @@
                 <div class="flex items-center justify-between">
                   <span class="text-xs font-bold text-sky-600 dark:text-sky-400 flex items-center gap-1.5">
                     <span class="inline-block w-2.5 h-2.5 rounded-full bg-sky-500"></span>
-                    Sphere 2 (m₂)
+                    {{ ui.sphere2 }}
                   </span>
                   <span class="font-mono text-xs font-bold text-sky-600 dark:text-sky-400">
                     {{ params.body2.mass.toFixed(1) }} kg
@@ -684,9 +783,9 @@
                   V<sub>cm</sub> = ({{ vcmPreview.x.toFixed(2) }}, {{ vcmPreview.y.toFixed(2) }}, {{ vcmPreview.z.toFixed(2) }}) m/s
                 </div>
                 <div class="opacity-80">
-                  Initial K₀ = {{ initialKineticEnergy.toFixed(2) }} J
+                  {{ ui.initialK0 }} {{ initialKineticEnergy.toFixed(2) }} J
                   <span v-if="params.useWalls" class="text-amber-600 dark:text-amber-400">
-                    · Walls ON
+                    · {{ ui.wallsOn }}
                   </span>
                 </div>
               </div>
@@ -702,12 +801,12 @@
                     <Icon name="lucide:play" class="h-4 w-4" />
                     {{
                       isFinished
-                        ? "Run Again"
+                        ? ui.runAgain
                         : hasStarted
                           ? isPaused
-                            ? "Resume"
-                            : "Running"
-                          : "Start"
+                            ? ui.resume
+                            : ui.running
+                          : ui.start
                     }}
                   </button>
                   <button
@@ -715,7 +814,7 @@
                     @click="resetSimulation"
                   >
                     <Icon name="lucide:rotate-ccw" class="h-4 w-4" />
-                    Restart
+                    {{ ui.restart }}
                   </button>
                 </div>
                 <button
@@ -727,7 +826,7 @@
                     :name="isPaused ? 'lucide:play' : 'lucide:pause'"
                     class="h-4 w-4"
                   />
-                  {{ isPaused ? "Resume Simulation" : "Pause Simulation" }}
+                  {{ isPaused ? ui.resumeSim : ui.pauseSim }}
                 </button>
               </div>
             </div>
@@ -740,35 +839,35 @@
         >
           <input type="checkbox" checked />
           <div class="collapse-title text-sm font-bold uppercase tracking-wider">
-            Analysis Charts
+            {{ ui.analysisCharts }}
           </div>
           <div class="collapse-content">
             <div class="flex flex-col gap-2.5 pt-1">
               <div class="form-control w-full">
                 <label class="label py-0.5">
-                  <span class="label-text text-sm font-medium">Plot Variable</span>
+                  <span class="label-text text-sm font-medium">{{ ui.plotVariable }}</span>
                 </label>
                 <select
                   v-model="chartVariable"
                   class="select select-bordered select-sm w-full"
                 >
                   <option value="momentum">
-                    Momentum Pₓ, P_z, |P| vs Time (kg·m/s)
+                    {{ ui.chartOptMomentum }}
                   </option>
                   <option value="energy">
-                    Kinetic Energy K₁, K₂, K_tot (J vs s)
+                    {{ ui.chartOptEnergy }}
                   </option>
                   <option value="velocityX">
-                    X-Velocity v₁ₓ, v₂ₓ, V_cmₓ (m/s vs s)
+                    {{ ui.chartOptVelX }}
                   </option>
                   <option value="speed">
-                    Speed |v₁|, |v₂| vs Time (m/s vs s)
+                    {{ ui.chartOptSpeed }}
                   </option>
                   <option value="separation">
-                    Center Distance d vs Time (m vs s)
+                    {{ ui.chartOptSep }}
                   </option>
                   <option value="energyRetained">
-                    KE Retained K / K₀ (% vs s)
+                    {{ ui.chartOptRetained }}
                   </option>
                 </select>
               </div>
@@ -785,7 +884,7 @@
                 @click="exportChartCSV"
               >
                 <Icon name="lucide:download" class="h-3.5 w-3.5" />
-                Export Chart Data (CSV)
+                {{ ui.exportChartCsv }}
               </button>
             </div>
           </div>
@@ -797,66 +896,66 @@
         >
           <input type="checkbox" checked />
           <div class="collapse-title text-sm font-bold uppercase tracking-wider">
-            Live Data
+            {{ ui.liveData }}
           </div>
           <div class="collapse-content">
             <div class="overflow-x-auto pt-1 space-y-2">
               <table class="table table-xs table-zebra w-full font-mono">
                 <thead>
                   <tr>
-                    <th class="font-sans">Quantity</th>
-                    <th class="text-right font-sans">Value</th>
+                    <th class="font-sans">{{ ui.colQuantity }}</th>
+                    <th class="text-right font-sans">{{ ui.colValue }}</th>
                   </tr>
                 </thead>
                 <tbody>
                   <tr>
-                    <td class="font-sans font-semibold">Time (t)</td>
+                    <td class="font-sans font-semibold">{{ ui.rowTime }}</td>
                     <td class="text-right font-bold">{{ liveData.t }} s</td>
                   </tr>
                   <tr class="bg-emerald-500/10">
                     <td class="font-sans font-semibold text-emerald-700 dark:text-emerald-300">
-                      Total Momentum |P|
+                      {{ ui.rowTotalMom }}
                     </td>
                     <td class="text-right font-bold text-emerald-700 dark:text-emerald-300">
                       {{ liveData.pTotMag }} kg·m/s
                     </td>
                   </tr>
                   <tr>
-                    <td class="font-sans font-semibold">Momentum Pₓ</td>
+                    <td class="font-sans font-semibold">{{ ui.rowMomX }}</td>
                     <td class="text-right">{{ liveData.pTotX }} kg·m/s</td>
                   </tr>
                   <tr>
-                    <td class="font-sans font-semibold">CoM Speed |V_cm|</td>
+                    <td class="font-sans font-semibold">{{ ui.rowComSpeed }}</td>
                     <td class="text-right">{{ liveData.vcmMag }} m/s</td>
                   </tr>
                   <tr class="bg-amber-500/10">
                     <td class="font-sans font-semibold text-amber-700 dark:text-amber-300">
-                      Kinetic Energy K
+                      {{ ui.rowKE }}
                     </td>
                     <td class="text-right font-bold text-amber-700 dark:text-amber-300">
                       {{ liveData.kTot }} J
                     </td>
                   </tr>
                   <tr v-if="params.useGravity">
-                    <td class="font-sans font-semibold">Mech. Energy E (K+U)</td>
+                    <td class="font-sans font-semibold">{{ ui.rowMechE }}</td>
                     <td class="text-right">{{ liveData.eMech }} J</td>
                   </tr>
                   <tr>
-                    <td class="font-sans font-semibold">KE Retained (K/K₀)</td>
+                    <td class="font-sans font-semibold">{{ ui.rowKeRetained }}</td>
                     <td class="text-right">{{ liveData.kRetainedPct }} %</td>
                   </tr>
                   <tr>
-                    <td class="font-sans font-semibold">Separation (d)</td>
+                    <td class="font-sans font-semibold">{{ ui.rowSep }}</td>
                     <td class="text-right">{{ liveData.distance }} m</td>
                   </tr>
                   <tr>
-                    <td class="font-sans font-semibold">Collisions / Wall Hits</td>
+                    <td class="font-sans font-semibold">{{ ui.rowCollisionsWalls }}</td>
                     <td class="text-right">
                       {{ liveData.collisions }} / {{ liveData.wallHits }}
                     </td>
                   </tr>
                   <tr>
-                    <td class="font-sans font-semibold">Last Impulse (J)</td>
+                    <td class="font-sans font-semibold">{{ ui.rowLastImpulse }}</td>
                     <td class="text-right">{{ liveData.lastImpulse.toFixed(2) }} N·s</td>
                   </tr>
                 </tbody>
@@ -865,7 +964,7 @@
               <table class="table table-xs w-full font-mono border border-base-300 rounded-lg overflow-hidden">
                 <thead class="bg-base-200">
                   <tr>
-                    <th class="font-sans">Body</th>
+                    <th class="font-sans">{{ ui.colBody }}</th>
                     <th class="text-right font-sans">|v| (m/s)</th>
                     <th class="text-right font-sans">|p| (kg·m/s)</th>
                     <th class="text-right font-sans">K (J)</th>
@@ -893,7 +992,7 @@
                 @click="exportLogsToCSV"
               >
                 <Icon name="lucide:file-spreadsheet" class="h-3.5 w-3.5" />
-                Export Simulation Data (CSV)
+                {{ ui.exportSimCsv }}
               </button>
             </div>
           </div>
@@ -1125,11 +1224,208 @@ const liveData = reactive({
   lastImpulse: 0,
 });
 
+// ==========================================
+// i18n
+// ==========================================
+const { locale } = useI18n();
+const isZh = computed(() => locale.value === "zh-TW");
+const ui = computed(() =>
+  isZh.value
+    ? {
+        loadingAssets: "正在載入低多邊形 3D 資源...",
+        assetFallback: "部分 3D 模型載入失敗，改用備用幾何體。",
+        hudTitle: "3D 碰撞實驗室",
+        statusLabel: "狀態：",
+        timeLabel: "時間：",
+        collisionsLabel: "碰撞次數：",
+        lastImpulseLabel: "前次衝量 J：",
+        toggleVectorsTitle: "切換速度向量",
+        vectors: "向量",
+        toggleTrailTitle: "切換軌跡線",
+        trail: "軌跡",
+        toggleComTitle: "切換質心標記",
+        com: "質心",
+        physicsExplanation: "物理解說",
+        legendImpulse: "J (衝量)",
+        modalTitle: "物理概念：3D 碰撞模擬",
+        creditsTitle: "5. 3D 模型致謝（CC BY 4.0）",
+        creditsIntroBefore: "以下免費低多邊形 .glb 模型來自",
+        creditsIntroAfter: "（CC BY 4.0 授權）：",
+        gotIt: "了解了！",
+        close: "關閉",
+        resizeTitle: "拖曳以調整側邊欄寬度",
+        sidebarTitle: "碰撞實驗室",
+        resetCamera: "重設相機視角",
+        controlPanel: "控制面板",
+        scenarioPresets: "情境預設",
+        restitution: "恢復係數 (e)",
+        inelasticShort: "非彈性",
+        elasticShort: "彈性",
+        impactOffset: "撞擊偏移 (b)",
+        headOnShort: "正面 (0)",
+        gravity: "重力",
+        arenaWalls: "場地圍牆",
+        sphere1: "球體 1 (m₁)",
+        sphere2: "球體 2 (m₂)",
+        initialK0: "初始動能 K₀ =",
+        wallsOn: "圍牆開啟",
+        runAgain: "再次執行",
+        resume: "繼續",
+        running: "執行中",
+        start: "開始",
+        restart: "重新開始",
+        resumeSim: "繼續模擬",
+        pauseSim: "暫停模擬",
+        analysisCharts: "分析圖表",
+        plotVariable: "繪圖變數",
+        chartOptMomentum: "動量 Pₓ, P_z, |P| 對時間 (kg·m/s)",
+        chartOptEnergy: "動能 K₁, K₂, K_tot (J vs s)",
+        chartOptVelX: "X 速度 v₁ₓ, v₂ₓ, V_cmₓ (m/s vs s)",
+        chartOptSpeed: "速率 |v₁|, |v₂| 對時間 (m/s vs s)",
+        chartOptSep: "中心距離 d 對時間 (m vs s)",
+        chartOptRetained: "動能保留率 K / K₀ (% vs s)",
+        exportChartCsv: "匯出圖表數據 (CSV)",
+        liveData: "即時數據",
+        colQuantity: "物理量",
+        colValue: "數值",
+        colBody: "物體",
+        rowTime: "時間 (t)",
+        rowTotalMom: "總動量 |P|",
+        rowMomX: "動量 Pₓ",
+        rowComSpeed: "質心速率 |V_cm|",
+        rowKE: "動能 K",
+        rowMechE: "力學能 E (K+U)",
+        rowKeRetained: "動能保留率 (K/K₀)",
+        rowSep: "間距 (d)",
+        rowCollisionsWalls: "球體碰撞 / 撞牆次數",
+        rowLastImpulse: "前次衝量 (J)",
+        exportSimCsv: "匯出模擬數據 (CSV)",
+        statusReady: "準備就緒",
+        statusCompleted: "已完成",
+        statusPaused: "已暫停",
+        statusRunning: "執行中",
+        elasticLabel: "彈性",
+        perfectlyInelasticLabel: "完全非彈性",
+        inelasticLabel: "非彈性",
+        impactWord: "碰撞",
+        chartTimeAxis: "時間 (s)",
+        chartMomAxis: "動量 (kg·m/s)",
+        chartEnergyAxis: "能量 (J)",
+        chartVelXAxis: "X 速度 (m/s)",
+        chartSpeedAxis: "速率 (m/s)",
+        chartDistAxis: "距離 d (m)",
+        chartRetainedAxis: "動能保留率 (%)",
+      }
+    : {
+        loadingAssets: "Loading low-poly 3D assets...",
+        assetFallback: "Some 3D models failed to load; using fallback geometry.",
+        hudTitle: "3D Collision Lab",
+        statusLabel: "Status:",
+        timeLabel: "Time:",
+        collisionsLabel: "Collisions:",
+        lastImpulseLabel: "Last J:",
+        toggleVectorsTitle: "Toggle Velocity Vectors",
+        vectors: "Vectors",
+        toggleTrailTitle: "Toggle Trajectory Trails",
+        trail: "Trail",
+        toggleComTitle: "Toggle Center of Mass Marker",
+        com: "CoM",
+        physicsExplanation: "Physics Explanation",
+        legendImpulse: "J (Impulse)",
+        modalTitle: "Physics Concepts: 3D Collisions",
+        creditsTitle: "5. 3D Asset Credits (CC BY 4.0)",
+        creditsIntroBefore: "Free low-poly .glb models from",
+        creditsIntroAfter: "under CC BY 4.0:",
+        gotIt: "Got it!",
+        close: "close",
+        resizeTitle: "Drag to resize sidebar",
+        sidebarTitle: "Collision Lab",
+        resetCamera: "Reset Camera View",
+        controlPanel: "Control Panel",
+        scenarioPresets: "Scenario Presets",
+        restitution: "Restitution (e)",
+        inelasticShort: "Inelastic",
+        elasticShort: "Elastic",
+        impactOffset: "Impact Offset (b)",
+        headOnShort: "Head-on (0)",
+        gravity: "Gravity",
+        arenaWalls: "Arena Walls",
+        sphere1: "Sphere 1 (m₁)",
+        sphere2: "Sphere 2 (m₂)",
+        initialK0: "Initial K₀ =",
+        wallsOn: "Walls ON",
+        runAgain: "Run Again",
+        resume: "Resume",
+        running: "Running",
+        start: "Start",
+        restart: "Restart",
+        resumeSim: "Resume Simulation",
+        pauseSim: "Pause Simulation",
+        analysisCharts: "Analysis Charts",
+        plotVariable: "Plot Variable",
+        chartOptMomentum: "Momentum Pₓ, P_z, |P| vs Time (kg·m/s)",
+        chartOptEnergy: "Kinetic Energy K₁, K₂, K_tot (J vs s)",
+        chartOptVelX: "X-Velocity v₁ₓ, v₂ₓ, V_cmₓ (m/s vs s)",
+        chartOptSpeed: "Speed |v₁|, |v₂| vs Time (m/s vs s)",
+        chartOptSep: "Center Distance d vs Time (m vs s)",
+        chartOptRetained: "KE Retained K / K₀ (% vs s)",
+        exportChartCsv: "Export Chart Data (CSV)",
+        liveData: "Live Data",
+        colQuantity: "Quantity",
+        colValue: "Value",
+        colBody: "Body",
+        rowTime: "Time (t)",
+        rowTotalMom: "Total Momentum |P|",
+        rowMomX: "Momentum Pₓ",
+        rowComSpeed: "CoM Speed |V_cm|",
+        rowKE: "Kinetic Energy K",
+        rowMechE: "Mech. Energy E (K+U)",
+        rowKeRetained: "KE Retained (K/K₀)",
+        rowSep: "Separation (d)",
+        rowCollisionsWalls: "Collisions / Wall Hits",
+        rowLastImpulse: "Last Impulse (J)",
+        exportSimCsv: "Export Simulation Data (CSV)",
+        statusReady: "READY",
+        statusCompleted: "COMPLETED",
+        statusPaused: "PAUSED",
+        statusRunning: "RUNNING",
+        elasticLabel: "Elastic",
+        perfectlyInelasticLabel: "Perfectly Inelastic",
+        inelasticLabel: "Inelastic",
+        impactWord: "Impact",
+        chartTimeAxis: "Time (s)",
+        chartMomAxis: "Momentum (kg·m/s)",
+        chartEnergyAxis: "Energy (J)",
+        chartVelXAxis: "X-Velocity (m/s)",
+        chartSpeedAxis: "Speed (m/s)",
+        chartDistAxis: "Distance d (m)",
+        chartRetainedAxis: "KE Retained (%)",
+      }
+);
+
+const PRESET_LABELS_ZH: Record<string, string> = {
+  "equal-swap": "等質量交換",
+  "target-rest": "靜止靶球",
+  "heavy-light": "重球撞輕球",
+  "glancing-2d": "二維斜向碰撞",
+  inelastic: "完全非彈性 (e = 0)",
+  "gravity-bounce": "重力彈跳",
+};
+
+function getPresetLabel(id: string): string {
+  if (isZh.value && PRESET_LABELS_ZH[id]) return PRESET_LABELS_ZH[id];
+  return presets.find((p) => p.id === id)?.label ?? id;
+}
+
+watch(locale, () => {
+  updateChart();
+});
+
 const simulationStatus = computed(() => {
-  if (!hasStarted.value) return "READY";
-  if (isFinished.value) return "COMPLETED";
-  if (isPaused.value) return "PAUSED";
-  return "RUNNING";
+  if (!hasStarted.value) return ui.value.statusReady;
+  if (isFinished.value) return ui.value.statusCompleted;
+  if (isPaused.value) return ui.value.statusPaused;
+  return ui.value.statusRunning;
 });
 
 const statusColorClass = computed(() => {
@@ -1140,9 +1436,9 @@ const statusColorClass = computed(() => {
 });
 
 const restitutionLabel = computed(() => {
-  if (params.restitution >= 0.99) return "Elastic";
-  if (params.restitution <= 0.01) return "Perfectly Inelastic";
-  return "Inelastic";
+  if (params.restitution >= 0.99) return ui.value.elasticLabel;
+  if (params.restitution <= 0.01) return ui.value.perfectlyInelasticLabel;
+  return ui.value.inelasticLabel;
 });
 
 const vcmPreview = computed(() => {
@@ -2308,7 +2604,7 @@ function triggerImpactVisual(cue: {
   const len = Math.min(3.5, Math.max(0.8, cue.impulse * 0.14));
   impulseArrow.setLength(len, 0.42, 0.25);
 
-  impactBannerText.value = `Impact #${collisionCount} · J = ${cue.impulse.toFixed(2)} N·s`;
+  impactBannerText.value = `${ui.value.impactWord} #${collisionCount} · J = ${cue.impulse.toFixed(2)} N·s`;
   if (impactBannerTimeout) clearTimeout(impactBannerTimeout);
   impactBannerTimeout = setTimeout(() => {
     impactBannerText.value = "";
@@ -2740,11 +3036,11 @@ function initChart() {
       },
       scales: {
         x: {
-          title: { display: true, text: "Time (s)", font: { size: 10 } },
+          title: { display: true, text: ui.value.chartTimeAxis, font: { size: 10 } },
           ticks: { maxTicksLimit: 6, font: { size: 9 } },
         },
         y: {
-          title: { display: true, text: "Value", font: { size: 10 } },
+          title: { display: true, text: ui.value.colValue, font: { size: 10 } },
           ticks: { font: { size: 9 } },
         },
       },
@@ -2762,7 +3058,7 @@ function getChartPayload() {
     case "momentum":
       return {
         labels,
-        yLabel: "Momentum (kg·m/s)",
+        yLabel: ui.value.chartMomAxis,
         datasets: [
           {
             ...common,
@@ -2790,7 +3086,7 @@ function getChartPayload() {
     case "energy":
       return {
         labels,
-        yLabel: "Energy (J)",
+        yLabel: ui.value.chartEnergyAxis,
         datasets: [
           {
             ...common,
@@ -2826,7 +3122,7 @@ function getChartPayload() {
     case "velocityX":
       return {
         labels,
-        yLabel: "X-Velocity (m/s)",
+        yLabel: ui.value.chartVelXAxis,
         datasets: [
           {
             ...common,
@@ -2852,7 +3148,7 @@ function getChartPayload() {
     case "speed":
       return {
         labels,
-        yLabel: "Speed (m/s)",
+        yLabel: ui.value.chartSpeedAxis,
         datasets: [
           {
             ...common,
@@ -2871,7 +3167,7 @@ function getChartPayload() {
     case "separation":
       return {
         labels,
-        yLabel: "Distance d (m)",
+        yLabel: ui.value.chartDistAxis,
         datasets: [
           {
             ...common,
@@ -2884,7 +3180,7 @@ function getChartPayload() {
     case "energyRetained":
       return {
         labels,
-        yLabel: "KE Retained (%)",
+        yLabel: ui.value.chartRetainedAxis,
         datasets: [
           {
             ...common,
@@ -2902,6 +3198,10 @@ function updateChart() {
   const payload = getChartPayload();
   chartInstance.data.labels = payload.labels;
   chartInstance.data.datasets = payload.datasets;
+  const xScale = chartInstance.options.scales?.x as
+    | { title?: { text?: string } }
+    | undefined;
+  if (xScale?.title) xScale.title.text = ui.value.chartTimeAxis;
   const yScale = chartInstance.options.scales?.y as
     | { title?: { text?: string }; min?: number; max?: number }
     | undefined;

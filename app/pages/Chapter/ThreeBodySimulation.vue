@@ -21,7 +21,7 @@
           class="flex items-center gap-3 rounded-xl bg-slate-900 px-5 py-3 text-slate-100 shadow-xl border border-slate-700"
         >
           <span class="loading loading-spinner loading-md text-sky-400"></span>
-          <span class="text-sm font-medium">Loading low-poly 3D assets...</span>
+          <span class="text-sm font-medium">{{ ui.loadingAssets }}</span>
         </div>
       </div>
 
@@ -31,7 +31,7 @@
         class="absolute bottom-4 left-4 z-10 alert alert-warning py-2 px-3 text-xs max-w-sm shadow-lg"
       >
         <Icon name="lucide:alert-triangle" class="h-4 w-4 shrink-0" />
-        <span>Some 3D models failed to load; using fallback geometry.</span>
+        <span>{{ ui.assetFallback }}</span>
       </div>
 
       <!-- Top-Left Simulation HUD -->
@@ -40,35 +40,35 @@
       >
         <div class="font-bold text-sky-300 tracking-wide mb-1 flex items-center gap-1.5 font-sans">
           <Icon name="lucide:orbit" class="h-4 w-4" />
-          Three-Body Simulation
+          {{ ui.hudTitle }}
         </div>
         <div class="flex justify-between gap-4">
-          <span class="text-slate-300">Status:</span>
+          <span class="text-slate-300">{{ ui.hudStatus }}</span>
           <span :class="statusColorClass" class="font-semibold">{{
             simulationStatus
           }}</span>
         </div>
         <div class="flex justify-between gap-4">
-          <span class="text-slate-300">Preset:</span>
+          <span class="text-slate-300">{{ ui.hudPreset }}</span>
           <span class="text-slate-100 font-medium font-sans text-xs">{{
             currentPresetLabel
           }}</span>
         </div>
         <div class="flex justify-between gap-4">
-          <span class="text-slate-300">Time:</span>
+          <span class="text-slate-300">{{ ui.hudTime }}</span>
           <span>{{ liveData.t }} s</span>
         </div>
         <div class="pt-1 mt-1 border-t border-white/15 text-[11px] space-y-0.5">
           <div class="flex justify-between gap-4 text-amber-300">
-            <span>Total E:</span>
+            <span>{{ ui.hudTotalE }}</span>
             <span>{{ liveData.eTotal }} J</span>
           </div>
           <div class="flex justify-between gap-4 text-emerald-300">
-            <span>Drift ΔE:</span>
+            <span>{{ ui.hudDriftE }}</span>
             <span>{{ liveData.energyDriftPct }} %</span>
           </div>
           <div class="flex justify-between gap-4 text-sky-200">
-            <span>|L| Mom:</span>
+            <span>{{ ui.hudAngMom }}</span>
             <span>{{ liveData.angMom }}</span>
           </div>
         </div>
@@ -83,11 +83,11 @@
               ? 'btn-primary border-primary'
               : 'bg-slate-900/75 text-slate-100 border-white/15 hover:bg-slate-800'
           "
-          title="Toggle Velocity & Force Vectors"
+          :title="ui.toggleVectorsTitle"
           @click="toggleVectors"
         >
           <Icon name="lucide:move-up-right" class="h-4 w-4" />
-          <span class="hidden sm:inline">Vectors</span>
+          <span class="hidden sm:inline">{{ ui.toggleVectors }}</span>
         </button>
         <button
           class="btn btn-sm rounded-full shadow backdrop-blur transition-all pointer-events-auto border"
@@ -96,11 +96,11 @@
               ? 'btn-secondary border-secondary'
               : 'bg-slate-900/75 text-slate-100 border-white/15 hover:bg-slate-800'
           "
-          title="Toggle Orbital Trails"
+          :title="ui.toggleTrailsTitle"
           @click="toggleTrails"
         >
           <Icon name="lucide:activity" class="h-4 w-4" />
-          <span class="hidden sm:inline">Trails</span>
+          <span class="hidden sm:inline">{{ ui.toggleTrails }}</span>
         </button>
         <button
           class="btn btn-sm rounded-full shadow backdrop-blur transition-all pointer-events-auto border"
@@ -109,15 +109,15 @@
               ? 'btn-accent border-accent'
               : 'bg-slate-900/75 text-slate-100 border-white/15 hover:bg-slate-800'
           "
-          title="Toggle Barycenter (Center of Mass)"
+          :title="ui.toggleCMTitle"
           @click="toggleBarycenter"
         >
           <Icon name="lucide:crosshair" class="h-4 w-4" />
-          <span class="hidden sm:inline">CM</span>
+          <span class="hidden sm:inline">{{ ui.toggleCM }}</span>
         </button>
         <button
           class="btn btn-circle btn-sm md:btn-md bg-slate-900/80 text-sky-300 border border-white/15 backdrop-blur hover:bg-slate-800 shadow transition-all pointer-events-auto"
-          title="Physics Explanation & Credits"
+          :title="ui.helpCreditsTitle"
           @click="showHelpModal = true"
         >
           <Icon name="lucide:help-circle" class="h-5 w-5" />
@@ -132,16 +132,16 @@
         <template v-if="showVectors">
           <span class="flex items-center gap-1.5">
             <span class="inline-block w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
-            v (Velocity)
+            {{ ui.legendVel }}
           </span>
           <span class="flex items-center gap-1.5">
             <span class="inline-block w-2.5 h-2.5 rounded-full bg-amber-400"></span>
-            F (Net Gravity)
+            {{ ui.legendForce }}
           </span>
         </template>
         <span v-if="showBarycenter" class="flex items-center gap-1.5">
           <span class="inline-block w-2.5 h-2.5 rounded-full bg-yellow-300"></span>
-          CM (Barycenter)
+          {{ ui.legendCM }}
         </span>
       </div>
 
@@ -152,104 +152,176 @@
         >
           <h3 class="font-bold text-2xl mb-4 flex items-center gap-2">
             <Icon name="lucide:graduation-cap" class="text-primary h-7 w-7" />
-            Physics Concepts: The Three-Body Problem
+            {{ ui.modalTitle }}
           </h3>
 
           <div
             class="space-y-4 text-sm leading-relaxed overflow-y-auto max-h-[70vh] pr-2"
           >
-            <section>
-              <h4 class="font-bold text-lg text-secondary">
-                1. Softened Universal Gravitation
-              </h4>
-              <p>
-                Every body attracts every other body according to Newton's law
-                of universal gravitation. To prevent numerical singularities
-                during close encounters while keeping force and potential energy
-                consistent, we apply a small Plummer softening length
-                <MathLatex formula="\varepsilon" />:
-              </p>
-              <div class="bg-base-200 p-3 rounded-lg text-center my-2">
-                <MathLatex
-                  formula="\vec{F}_{ij} = G \frac{m_i m_j}{\left(r_{ij}^2 + \varepsilon^2\right)^{3/2}}\,\vec{r}_{ij}, \qquad \vec{F}_i = \sum_{j \neq i} \vec{F}_{ij}"
-                  :inline="false"
-                />
-              </div>
-              <p class="text-xs opacity-80">
-                Each asteroid's visual radius scales as
-                <MathLatex formula="R_i \propto m_i^{1/3}" /> (constant bulk
-                density) so heavier bodies look appropriately larger.
-              </p>
-            </section>
+            <template v-if="isZh">
+              <section>
+                <h4 class="font-bold text-lg text-secondary">
+                  1. 軟化萬有引力定律
+                </h4>
+                <p>
+                  每個天體都會依牛頓萬有引力定律互相吸引。為避免近距離交會時出現數值奇異點，同時保持引力與位能一致，我們加入普魯默軟化長度（Plummer softening length）
+                  <MathLatex formula="\varepsilon" />：
+                </p>
+                <div class="bg-base-200 p-3 rounded-lg text-center my-2">
+                  <MathLatex
+                    formula="\vec{F}_{ij} = G \frac{m_i m_j}{\left(r_{ij}^2 + \varepsilon^2\right)^{3/2}}\,\vec{r}_{ij}, \qquad \vec{F}_i = \sum_{j \neq i} \vec{F}_{ij}"
+                    :inline="false"
+                  />
+                </div>
+                <p class="text-xs opacity-80">
+                  每顆小行星的視覺半徑依
+                  <MathLatex formula="R_i \propto m_i^{1/3}" />（等密度）縮放，因此質量較大的天體看起來也更大。
+                </p>
+              </section>
 
-            <section>
-              <h4 class="font-bold text-lg text-secondary">
-                2. Energy, Momentum &amp; Conservation Laws
-              </h4>
-              <p>
-                Because gravity is a conservative, internal central force, the
-                isolated three-body system conserves total mechanical energy
-                <MathLatex formula="E" />, linear momentum
-                <MathLatex formula="\vec{P}" />, and angular momentum
-                <MathLatex formula="\vec{L}" />:
-              </p>
-              <div class="bg-base-200 p-3 rounded-lg text-center my-2">
-                <MathLatex
-                  formula="E = K + U = \sum_{i=1}^{3} \tfrac{1}{2} m_i v_i^2 - \sum_{i < j} \frac{G m_i m_j}{\sqrt{r_{ij}^2 + \varepsilon^2}}"
-                  :inline="false"
-                />
-              </div>
-              <p>
-                The <strong>barycenter</strong> (center of mass) moves at a
-                constant velocity
-                <MathLatex
-                  formula="\vec{r}_{\text{cm}} = \frac{\sum m_i \vec{r}_i}{\sum m_i}"
-                />. Enabling <em>Lock CM Frame</em> subtracts the initial
-                center-of-mass velocity on reset so the system stays centered.
-              </p>
-            </section>
+              <section>
+                <h4 class="font-bold text-lg text-secondary">
+                  2. 能量、動量與守恆定律
+                </h4>
+                <p>
+                  由於重力是保守的內部連心力，孤立三體系統會守恆總力學能
+                  <MathLatex formula="E" />、線動量
+                  <MathLatex formula="\vec{P}" /> 與角動量
+                  <MathLatex formula="\vec{L}" />：
+                </p>
+                <div class="bg-base-200 p-3 rounded-lg text-center my-2">
+                  <MathLatex
+                    formula="E = K + U = \sum_{i=1}^{3} \tfrac{1}{2} m_i v_i^2 - \sum_{i < j} \frac{G m_i m_j}{\sqrt{r_{ij}^2 + \varepsilon^2}}"
+                    :inline="false"
+                  />
+                </div>
+                <p>
+                  <strong>質心（Barycenter）</strong>會以等速度運動：
+                  <MathLatex
+                    formula="\vec{r}_{\text{cm}} = \frac{\sum m_i \vec{r}_i}{\sum m_i}"
+                  />。開啟「鎖定質心座標系」會在重置時扣除初始質心速度，讓系統保持置中。
+                </p>
+              </section>
 
-            <section>
-              <h4 class="font-bold text-lg text-secondary">
-                3. Orbital Presets &amp; Chaos
-              </h4>
-              <ul class="list-disc ml-6 space-y-1.5">
-                <li>
-                  <strong>Lagrange Triangle:</strong> Exact equilateral circular
-                  equilibrium with
-                  <MathLatex formula="v = \sqrt{Gm / (\sqrt{3} R)}" />.
-                </li>
-                <li>
-                  <strong>Figure-8 Choreography:</strong> The famous periodic
-                  Chenciner–Montgomery solution where three equal masses chase
-                  one another along the same figure-eight path.
-                </li>
-                <li>
-                  <strong>Chaotic Slingshot:</strong> Asymmetric masses in a
-                  perturbed encounter — tiny changes in mass or
-                  <MathLatex formula="\varepsilon" /> yield dramatically
-                  different trajectories.
-                </li>
-                <li>
-                  <strong>Sun–Planet–Moon:</strong> A hierarchical system where
-                  the moon remains deep inside the planet's Hill sphere.
-                </li>
-              </ul>
-              <p class="mt-2 text-xs opacity-80">
-                Numerical integration runs at a fixed frame step of
-                <code>1/60 s</code> split into 8 symplectic substeps inside
-                <code>cannon-es</code> to keep energy drift tiny even during
-                close passages.
-              </p>
-            </section>
+              <section>
+                <h4 class="font-bold text-lg text-secondary">
+                  3. 軌道預設與混沌現象
+                </h4>
+                <ul class="list-disc ml-6 space-y-1.5">
+                  <li>
+                    <strong>拉格朗日三角形：</strong> 精確的等邊圓形軌道平衡，速率為
+                    <MathLatex formula="v = \sqrt{Gm / (\sqrt{3} R)}" />。
+                  </li>
+                  <li>
+                    <strong>8 字型舞步軌道：</strong> 著名的 Chenciner–Montgomery 週期解，三個等質量天體沿著同一個 8 字形軌跡相互追逐。
+                  </li>
+                  <li>
+                    <strong>混沌重力彈弓：</strong> 不對稱質量的擾動交會——質量或
+                    <MathLatex formula="\varepsilon" /> 的微小改變都會產生截然不同的軌跡。
+                  </li>
+                  <li>
+                    <strong>太陽–行星–衛星：</strong> 階層式系統，衛星穩定運行於行星的希爾球（Hill sphere）內部。
+                  </li>
+                </ul>
+                <p class="mt-2 text-xs opacity-80">
+                  數值積分以固定影格步長 <code>1/60 s</code> 並於 <code>cannon-es</code> 內拆分為 8 個辛子步（symplectic substeps），即使在近距離飛掠時也能將能量漂移降到極低。
+                </p>
+              </section>
+            </template>
+            <template v-else>
+              <section>
+                <h4 class="font-bold text-lg text-secondary">
+                  1. Softened Universal Gravitation
+                </h4>
+                <p>
+                  Every body attracts every other body according to Newton's law
+                  of universal gravitation. To prevent numerical singularities
+                  during close encounters while keeping force and potential energy
+                  consistent, we apply a small Plummer softening length
+                  <MathLatex formula="\varepsilon" />:
+                </p>
+                <div class="bg-base-200 p-3 rounded-lg text-center my-2">
+                  <MathLatex
+                    formula="\vec{F}_{ij} = G \frac{m_i m_j}{\left(r_{ij}^2 + \varepsilon^2\right)^{3/2}}\,\vec{r}_{ij}, \qquad \vec{F}_i = \sum_{j \neq i} \vec{F}_{ij}"
+                    :inline="false"
+                  />
+                </div>
+                <p class="text-xs opacity-80">
+                  Each asteroid's visual radius scales as
+                  <MathLatex formula="R_i \propto m_i^{1/3}" /> (constant bulk
+                  density) so heavier bodies look appropriately larger.
+                </p>
+              </section>
+
+              <section>
+                <h4 class="font-bold text-lg text-secondary">
+                  2. Energy, Momentum &amp; Conservation Laws
+                </h4>
+                <p>
+                  Because gravity is a conservative, internal central force, the
+                  isolated three-body system conserves total mechanical energy
+                  <MathLatex formula="E" />, linear momentum
+                  <MathLatex formula="\vec{P}" />, and angular momentum
+                  <MathLatex formula="\vec{L}" />:
+                </p>
+                <div class="bg-base-200 p-3 rounded-lg text-center my-2">
+                  <MathLatex
+                    formula="E = K + U = \sum_{i=1}^{3} \tfrac{1}{2} m_i v_i^2 - \sum_{i < j} \frac{G m_i m_j}{\sqrt{r_{ij}^2 + \varepsilon^2}}"
+                    :inline="false"
+                  />
+                </div>
+                <p>
+                  The <strong>barycenter</strong> (center of mass) moves at a
+                  constant velocity
+                  <MathLatex
+                    formula="\vec{r}_{\text{cm}} = \frac{\sum m_i \vec{r}_i}{\sum m_i}"
+                  />. Enabling <em>Lock CM Frame</em> subtracts the initial
+                  center-of-mass velocity on reset so the system stays centered.
+                </p>
+              </section>
+
+              <section>
+                <h4 class="font-bold text-lg text-secondary">
+                  3. Orbital Presets &amp; Chaos
+                </h4>
+                <ul class="list-disc ml-6 space-y-1.5">
+                  <li>
+                    <strong>Lagrange Triangle:</strong> Exact equilateral circular
+                    equilibrium with
+                    <MathLatex formula="v = \sqrt{Gm / (\sqrt{3} R)}" />.
+                  </li>
+                  <li>
+                    <strong>Figure-8 Choreography:</strong> The famous periodic
+                    Chenciner–Montgomery solution where three equal masses chase
+                    one another along the same figure-eight path.
+                  </li>
+                  <li>
+                    <strong>Chaotic Slingshot:</strong> Asymmetric masses in a
+                    perturbed encounter — tiny changes in mass or
+                    <MathLatex formula="\varepsilon" /> yield dramatically
+                    different trajectories.
+                  </li>
+                  <li>
+                    <strong>Sun–Planet–Moon:</strong> A hierarchical system where
+                    the moon remains deep inside the planet's Hill sphere.
+                  </li>
+                </ul>
+                <p class="mt-2 text-xs opacity-80">
+                  Numerical integration runs at a fixed frame step of
+                  <code>1/60 s</code> split into 8 symplectic substeps inside
+                  <code>cannon-es</code> to keep energy drift tiny even during
+                  close passages.
+                </p>
+              </section>
+            </template>
 
             <section class="pt-2 border-t border-base-300">
               <h4 class="font-bold text-base text-secondary flex items-center gap-1.5 mb-1">
                 <Icon name="lucide:box" class="h-4 w-4" />
-                3D Asset Credits (CC BY 4.0)
+                {{ ui.creditsTitle }}
               </h4>
               <p class="text-xs opacity-80 mb-2">
-                Free low-poly <code>.glb</code> models from
+                {{ ui.creditsPrefix }} <code>.glb</code> models from
                 <a
                   href="https://polyfork.dev"
                   target="_blank"
@@ -326,12 +398,12 @@
 
           <div class="modal-action mt-6">
             <button class="btn btn-primary" @click="showHelpModal = false">
-              Got it!
+              {{ ui.gotIt }}
             </button>
           </div>
         </div>
         <form method="dialog" class="modal-backdrop">
-          <button @click="showHelpModal = false">close</button>
+          <button @click="showHelpModal = false">{{ ui.close }}</button>
         </form>
       </dialog>
     </div>
@@ -339,7 +411,7 @@
     <!-- Draggable Vertical Resizer -->
     <div
       class="w-2 h-full bg-base-300 hover:bg-primary cursor-col-resize flex items-center justify-center select-none transition-colors shadow-md shrink-0 z-20"
-      title="Drag to resize sidebar"
+      :title="ui.resizeSidebar"
       @mousedown="startResize"
     >
       <div class="h-8 w-1 bg-base-content/25 rounded"></div>
@@ -356,19 +428,19 @@
       >
         <span class="flex items-center gap-2 truncate">
           <Icon name="lucide:sliders-horizontal" class="h-5 w-5 text-primary" />
-          Orbital Lab
+          {{ ui.sidebarTitle }}
         </span>
         <div class="flex items-center gap-1">
           <button
             class="btn btn-ghost btn-xs"
-            title="Reset Camera View"
+            :title="ui.resetCamera"
             @click="resetCameraView"
           >
             <Icon name="lucide:camera" class="h-4 w-4" />
           </button>
           <button
             class="btn btn-ghost btn-xs"
-            title="Physics Explanation"
+            :title="ui.physicsExplanation"
             @click="showHelpModal = true"
           >
             <Icon name="lucide:book-open" class="h-4 w-4" />
@@ -384,24 +456,24 @@
         >
           <input type="checkbox" checked />
           <div class="collapse-title text-sm font-bold uppercase tracking-wider">
-            Control Panel
+            {{ ui.controlPanel }}
           </div>
           <div class="collapse-content">
             <div class="flex flex-col gap-3 pt-1">
               <!-- Orbital Preset Selector -->
               <div class="form-control w-full">
                 <label class="label py-0.5">
-                  <span class="label-text text-sm font-medium">Orbital Preset</span>
+                  <span class="label-text text-sm font-medium">{{ ui.orbitalPreset }}</span>
                 </label>
                 <select
                   v-model="selectedPreset"
                   class="select select-bordered select-sm w-full"
                   @change="applyPreset(selectedPreset)"
                 >
-                  <option value="figure8">Figure-8 Choreography</option>
-                  <option value="lagrange">Lagrange Triangle</option>
-                  <option value="chaotic">Chaotic Slingshot</option>
-                  <option value="hierarchical">Sun–Planet–Moon</option>
+                  <option value="figure8">{{ ui.presetFigure8 }}</option>
+                  <option value="lagrange">{{ ui.presetLagrange }}</option>
+                  <option value="chaotic">{{ ui.presetChaotic }}</option>
+                  <option value="hierarchical">{{ ui.presetHierarchical }}</option>
                 </select>
               </div>
 
@@ -412,7 +484,7 @@
                   @click="restartSimulation"
                 >
                   <Icon name="lucide:rotate-ccw" class="h-4 w-4" />
-                  {{ hasStarted ? "Restart" : "Start" }}
+                  {{ hasStarted ? ui.restart : ui.start }}
                 </button>
                 <button
                   class="btn btn-sm flex-1"
@@ -423,12 +495,12 @@
                     :name="isRunning ? 'lucide:pause' : 'lucide:play'"
                     class="h-4 w-4"
                   />
-                  {{ isRunning ? "Pause" : "Resume" }}
+                  {{ isRunning ? ui.pause : ui.resume }}
                 </button>
               </div>
 
               <div class="divider my-0 text-[11px] uppercase tracking-wider opacity-60">
-                Body Masses
+                {{ ui.bodyMasses }}
               </div>
 
               <!-- Body 1 Mass -->
@@ -436,7 +508,7 @@
                 <label class="label py-0.5">
                   <span class="label-text text-xs font-bold flex items-center gap-1.5 text-rose-500">
                     <span class="inline-block w-2 h-2 rounded-full bg-rose-500"></span>
-                    Body 1 (Alpha)
+                    {{ ui.body1 }}
                   </span>
                   <span class="label-text-alt font-mono font-semibold">
                     {{ masses[0].toFixed(1) }} kg
@@ -457,7 +529,7 @@
                 <label class="label py-0.5">
                   <span class="label-text text-xs font-bold flex items-center gap-1.5 text-emerald-500">
                     <span class="inline-block w-2 h-2 rounded-full bg-emerald-500"></span>
-                    Body 2 (Beta)
+                    {{ ui.body2 }}
                   </span>
                   <span class="label-text-alt font-mono font-semibold">
                     {{ masses[1].toFixed(1) }} kg
@@ -478,7 +550,7 @@
                 <label class="label py-0.5">
                   <span class="label-text text-xs font-bold flex items-center gap-1.5 text-sky-500">
                     <span class="inline-block w-2 h-2 rounded-full bg-sky-500"></span>
-                    Body 3 (Gamma)
+                    {{ ui.body3 }}
                   </span>
                   <span class="label-text-alt font-mono font-semibold">
                     {{ masses[2].toFixed(1) }} kg
@@ -495,14 +567,14 @@
               </div>
 
               <div class="divider my-0 text-[11px] uppercase tracking-wider opacity-60">
-                Gravity &amp; Integration
+                {{ ui.gravityIntegration }}
               </div>
 
               <!-- G Constant -->
               <div class="form-control w-full">
                 <label class="label py-0.5">
                   <span class="label-text text-xs font-medium">
-                    Gravitational Constant (G)
+                    {{ ui.gConstantLabel }}
                   </span>
                   <span class="label-text-alt font-mono font-semibold">
                     {{ gConstant.toFixed(1) }}
@@ -522,7 +594,7 @@
               <div class="form-control w-full">
                 <label class="label py-0.5">
                   <span class="label-text text-xs font-medium">
-                    Softening Length (ε)
+                    {{ ui.softeningLabel }}
                   </span>
                   <span class="label-text-alt font-mono font-semibold">
                     {{ softening.toFixed(2) }} m
@@ -542,7 +614,7 @@
               <div class="form-control w-full">
                 <label class="label py-0.5">
                   <span class="label-text text-xs font-medium">
-                    Time Scale
+                    {{ ui.timeScaleLabel }}
                   </span>
                   <span class="label-text-alt font-mono font-semibold">
                     {{ simSpeed.toFixed(2) }}×
@@ -561,7 +633,7 @@
               <!-- Lock CM Frame -->
               <label class="label cursor-pointer py-1 justify-between">
                 <span class="label-text text-xs font-medium">
-                  Lock Barycenter (Zero Net P on Reset)
+                  {{ ui.lockCM }}
                 </span>
                 <input
                   v-model="lockCMFrame"
@@ -579,32 +651,32 @@
         >
           <input type="checkbox" checked />
           <div class="collapse-title text-sm font-bold uppercase tracking-wider">
-            Analysis Charts
+            {{ ui.analysisCharts }}
           </div>
           <div class="collapse-content">
             <div class="flex flex-col gap-2.5 pt-1">
               <div class="form-control w-full">
                 <label class="label py-0.5">
-                  <span class="label-text text-sm font-medium">Plot Variable</span>
+                  <span class="label-text text-sm font-medium">{{ ui.plotVariable }}</span>
                 </label>
                 <select
                   v-model="chartVariable"
                   class="select select-bordered select-sm w-full"
                 >
                   <option value="energy">
-                    Mechanical Energy K / U / E (J vs s)
+                    {{ ui.chartOptEnergy }}
                   </option>
                   <option value="speeds">
-                    Orbital Speeds |v₁|, |v₂|, |v₃| (m/s vs s)
+                    {{ ui.chartOptSpeeds }}
                   </option>
                   <option value="separations">
-                    Pairwise Separations r₁₂, r₁₃, r₂₃ (m vs s)
+                    {{ ui.chartOptSeparations }}
                   </option>
                   <option value="baryDistance">
-                    Distance from Barycenter (m vs s)
+                    {{ ui.chartOptBaryDist }}
                   </option>
                   <option value="forces">
-                    Net Gravitational Force |F| (N vs s)
+                    {{ ui.chartOptForces }}
                   </option>
                 </select>
               </div>
@@ -621,7 +693,7 @@
                 @click="exportChartCSV"
               >
                 <Icon name="lucide:download" class="h-3.5 w-3.5" />
-                Export Chart Data (CSV)
+                {{ ui.exportChartCsv }}
               </button>
             </div>
           </div>
@@ -633,7 +705,7 @@
         >
           <input type="checkbox" checked />
           <div class="collapse-title text-sm font-bold uppercase tracking-wider">
-            Live Data
+            {{ ui.liveData }}
           </div>
           <div class="collapse-content">
             <div class="space-y-2.5 pt-1">
@@ -641,55 +713,55 @@
               <table class="table table-xs table-zebra w-full font-mono">
                 <thead>
                   <tr>
-                    <th class="font-sans">System Quantity</th>
-                    <th class="text-right font-sans">Value</th>
+                    <th class="font-sans">{{ ui.tableQty }}</th>
+                    <th class="text-right font-sans">{{ ui.tableVal }}</th>
                   </tr>
                 </thead>
                 <tbody>
                   <tr>
-                    <td class="font-sans font-semibold">Time (t)</td>
+                    <td class="font-sans font-semibold">{{ ui.tableTime }}</td>
                     <td class="text-right font-bold">{{ liveData.t }} s</td>
                   </tr>
                   <tr>
-                    <td class="font-sans font-semibold">Kinetic Energy (K)</td>
+                    <td class="font-sans font-semibold">{{ ui.tableKE }}</td>
                     <td class="text-right text-emerald-600 dark:text-emerald-400">
                       {{ liveData.ke }} J
                     </td>
                   </tr>
                   <tr>
-                    <td class="font-sans font-semibold">Potential Energy (U)</td>
+                    <td class="font-sans font-semibold">{{ ui.tablePE }}</td>
                     <td class="text-right text-rose-600 dark:text-rose-400">
                       {{ liveData.pe }} J
                     </td>
                   </tr>
                   <tr class="bg-amber-500/10">
                     <td class="font-sans font-semibold text-amber-700 dark:text-amber-300">
-                      Total Energy (E)
+                      {{ ui.tableTotalE }}
                     </td>
                     <td class="text-right font-bold text-amber-700 dark:text-amber-300">
                       {{ liveData.eTotal }} J
                     </td>
                   </tr>
                   <tr>
-                    <td class="font-sans font-semibold">Energy Drift (ΔE)</td>
+                    <td class="font-sans font-semibold">{{ ui.tableDriftE }}</td>
                     <td class="text-right">{{ liveData.energyDriftPct }} %</td>
                   </tr>
                   <tr>
-                    <td class="font-sans font-semibold">Linear Mom (|P|)</td>
+                    <td class="font-sans font-semibold">{{ ui.tableLinMom }}</td>
                     <td class="text-right">{{ liveData.linMom }} kg·m/s</td>
                   </tr>
                   <tr>
-                    <td class="font-sans font-semibold">Angular Mom (|L|)</td>
+                    <td class="font-sans font-semibold">{{ ui.tableAngMom }}</td>
                     <td class="text-right">{{ liveData.angMom }} kg·m²/s</td>
                   </tr>
                   <tr>
-                    <td class="font-sans font-semibold">Barycenter (r_cm)</td>
+                    <td class="font-sans font-semibold">{{ ui.tableBarycenter }}</td>
                     <td class="text-right text-[10px]">
                       {{ liveData.cmPos }} m
                     </td>
                   </tr>
                   <tr>
-                    <td class="font-sans font-semibold">Separations (r₁₂/₁₃/₂₃)</td>
+                    <td class="font-sans font-semibold">{{ ui.tableSeparations }}</td>
                     <td class="text-right text-[10px]">
                       {{ liveData.r12 }} / {{ liveData.r13 }} / {{ liveData.r23 }}
                     </td>
@@ -745,7 +817,7 @@
                 @click="exportLogsToCSV"
               >
                 <Icon name="lucide:file-spreadsheet" class="h-3.5 w-3.5" />
-                Export Simulation Data (CSV)
+                {{ ui.exportSimCsv }}
               </button>
             </div>
           </div>
@@ -772,6 +844,179 @@ import {
   usePolyforkModel,
   type NormalizedPolyforkModel,
 } from "~/composables/usePolyforkModel";
+
+const { locale } = useI18n();
+const isZh = computed(() => locale.value === "zh-TW");
+
+const ui = computed(() =>
+  isZh.value
+    ? {
+        loadingAssets: "正在載入低多邊形 3D 資產...",
+        assetFallback: "部分 3D 模型載入失敗，已使用備用幾何體。",
+        hudTitle: "三體問題模擬",
+        hudStatus: "狀態：",
+        hudPreset: "預設：",
+        hudTime: "時間：",
+        hudTotalE: "總能量 E：",
+        hudDriftE: "漂移 ΔE：",
+        hudAngMom: "|L| 角動量：",
+        toggleVectors: "向量",
+        toggleVectorsTitle: "切換速度與引力向量",
+        toggleTrails: "軌跡",
+        toggleTrailsTitle: "切換軌道軌跡",
+        toggleCM: "質心",
+        toggleCMTitle: "切換質心 (CM) 標記",
+        helpCreditsTitle: "物理概念說明與致謝",
+        legendVel: "v（速度）",
+        legendForce: "F（淨引力）",
+        legendCM: "CM（質心）",
+        modalTitle: "物理概念：三體問題",
+        creditsTitle: "3D 資產致謝 (CC BY 4.0)",
+        creditsPrefix: "免費低多邊形",
+        gotIt: "了解！",
+        close: "關閉",
+        resizeSidebar: "拖曳以調整側邊欄寬度",
+        sidebarTitle: "軌道實驗室",
+        resetCamera: "重設相機視角",
+        physicsExplanation: "物理概念說明",
+        controlPanel: "控制面板",
+        orbitalPreset: "軌道預設",
+        presetFigure8: "8 字型舞步軌道",
+        presetLagrange: "拉格朗日三角形",
+        presetChaotic: "混沌重力彈弓",
+        presetHierarchical: "太陽–行星–衛星",
+        start: "開始",
+        restart: "重新開始",
+        pause: "暫停",
+        resume: "繼續",
+        statusEscaped: "已逃逸",
+        statusRunning: "執行中",
+        statusPaused: "已暫停",
+        statusReady: "準備就緒",
+        bodyMasses: "天體質量",
+        body1: "天體 1 (Alpha)",
+        body2: "天體 2 (Beta)",
+        body3: "天體 3 (Gamma)",
+        gravityIntegration: "重力與數值積分",
+        gConstantLabel: "萬有引力常數 (G)",
+        softeningLabel: "軟化長度 (ε)",
+        timeScaleLabel: "時間縮放",
+        lockCM: "鎖定質心（重置時淨動量歸零）",
+        analysisCharts: "分析圖表",
+        plotVariable: "繪圖變數",
+        chartOptEnergy: "力學能 K / U / E (J vs s)",
+        chartOptSpeeds: "軌道速率 |v₁|, |v₂|, |v₃| (m/s vs s)",
+        chartOptSeparations: "兩兩間距 r₁₂, r₁₃, r₂₃ (m vs s)",
+        chartOptBaryDist: "距質心距離 (m vs s)",
+        chartOptForces: "淨引力 |F| (N vs s)",
+        exportChartCsv: "匯出圖表資料 (CSV)",
+        liveData: "即時數據",
+        tableQty: "系統物理量",
+        tableVal: "數值",
+        tableTime: "時間 (t)",
+        tableKE: "動能 (K)",
+        tablePE: "位能 (U)",
+        tableTotalE: "總能量 (E)",
+        tableDriftE: "能量漂移 (ΔE)",
+        tableLinMom: "線動量 (|P|)",
+        tableAngMom: "角動量 (|L|)",
+        tableBarycenter: "質心位置 (r_cm)",
+        tableSeparations: "兩兩間距 (r₁₂/₁₃/₂₃)",
+        exportSimCsv: "匯出模擬資料 (CSV)",
+        chartTimeX: "時間 t (s)",
+        chartEnergyY: "能量 (J)",
+        chartKELabel: "動能 K (J)",
+        chartPELabel: "位能 U (J)",
+        chartTotalELabel: "總能量 E (J)",
+        chartSpeedY: "速率 |v| (m/s)",
+        chartSepY: "間距距離 (m)",
+        chartBaryDistY: "距質心距離 (m)",
+        chartForceY: "淨引力 |F| (N)",
+      }
+    : {
+        loadingAssets: "Loading low-poly 3D assets...",
+        assetFallback: "Some 3D models failed to load; using fallback geometry.",
+        hudTitle: "Three-Body Simulation",
+        hudStatus: "Status:",
+        hudPreset: "Preset:",
+        hudTime: "Time:",
+        hudTotalE: "Total E:",
+        hudDriftE: "Drift ΔE:",
+        hudAngMom: "|L| Mom:",
+        toggleVectors: "Vectors",
+        toggleVectorsTitle: "Toggle Velocity & Force Vectors",
+        toggleTrails: "Trails",
+        toggleTrailsTitle: "Toggle Orbital Trails",
+        toggleCM: "CM",
+        toggleCMTitle: "Toggle Barycenter (Center of Mass)",
+        helpCreditsTitle: "Physics Explanation & Credits",
+        legendVel: "v (Velocity)",
+        legendForce: "F (Net Gravity)",
+        legendCM: "CM (Barycenter)",
+        modalTitle: "Physics Concepts: The Three-Body Problem",
+        creditsTitle: "3D Asset Credits (CC BY 4.0)",
+        creditsPrefix: "Free low-poly",
+        gotIt: "Got it!",
+        close: "close",
+        resizeSidebar: "Drag to resize sidebar",
+        sidebarTitle: "Orbital Lab",
+        resetCamera: "Reset Camera View",
+        physicsExplanation: "Physics Explanation",
+        controlPanel: "Control Panel",
+        orbitalPreset: "Orbital Preset",
+        presetFigure8: "Figure-8 Choreography",
+        presetLagrange: "Lagrange Triangle",
+        presetChaotic: "Chaotic Slingshot",
+        presetHierarchical: "Sun–Planet–Moon",
+        start: "Start",
+        restart: "Restart",
+        pause: "Pause",
+        resume: "Resume",
+        statusEscaped: "Escaped",
+        statusRunning: "Running",
+        statusPaused: "Paused",
+        statusReady: "Ready",
+        bodyMasses: "Body Masses",
+        body1: "Body 1 (Alpha)",
+        body2: "Body 2 (Beta)",
+        body3: "Body 3 (Gamma)",
+        gravityIntegration: "Gravity & Integration",
+        gConstantLabel: "Gravitational Constant (G)",
+        softeningLabel: "Softening Length (ε)",
+        timeScaleLabel: "Time Scale",
+        lockCM: "Lock Barycenter (Zero Net P on Reset)",
+        analysisCharts: "Analysis Charts",
+        plotVariable: "Plot Variable",
+        chartOptEnergy: "Mechanical Energy K / U / E (J vs s)",
+        chartOptSpeeds: "Orbital Speeds |v₁|, |v₂|, |v₃| (m/s vs s)",
+        chartOptSeparations: "Pairwise Separations r₁₂, r₁₃, r₂₃ (m vs s)",
+        chartOptBaryDist: "Distance from Barycenter (m vs s)",
+        chartOptForces: "Net Gravitational Force |F| (N vs s)",
+        exportChartCsv: "Export Chart Data (CSV)",
+        liveData: "Live Data",
+        tableQty: "System Quantity",
+        tableVal: "Value",
+        tableTime: "Time (t)",
+        tableKE: "Kinetic Energy (K)",
+        tablePE: "Potential Energy (U)",
+        tableTotalE: "Total Energy (E)",
+        tableDriftE: "Energy Drift (ΔE)",
+        tableLinMom: "Linear Mom (|P|)",
+        tableAngMom: "Angular Mom (|L|)",
+        tableBarycenter: "Barycenter (r_cm)",
+        tableSeparations: "Separations (r₁₂/₁₃/₂₃)",
+        exportSimCsv: "Export Simulation Data (CSV)",
+        chartTimeX: "Time t (s)",
+        chartEnergyY: "Energy (J)",
+        chartKELabel: "Kinetic K (J)",
+        chartPELabel: "Potential U (J)",
+        chartTotalELabel: "Total E (J)",
+        chartSpeedY: "Speed |v| (m/s)",
+        chartSepY: "Separation Distance (m)",
+        chartBaryDistY: "Distance from CM (m)",
+        chartForceY: "Net Gravity Force |F| (N)",
+      }
+);
 
 // --- Types ---
 type PresetKey = "figure8" | "lagrange" | "chaotic" | "hierarchical";
@@ -890,12 +1135,18 @@ const liveData = reactive({
   })),
 });
 
-const currentPresetLabel = computed(() => PRESET_LABELS[selectedPreset.value]);
+const currentPresetLabel = computed(() => {
+  const key = selectedPreset.value;
+  if (key === "figure8") return ui.value.presetFigure8;
+  if (key === "lagrange") return ui.value.presetLagrange;
+  if (key === "chaotic") return ui.value.presetChaotic;
+  return ui.value.presetHierarchical;
+});
 const simulationStatus = computed(() => {
-  if (hasEscaped.value) return "Escaped";
-  if (isRunning.value) return "Running";
-  if (hasStarted.value) return "Paused";
-  return "Ready";
+  if (hasEscaped.value) return ui.value.statusEscaped;
+  if (isRunning.value) return ui.value.statusRunning;
+  if (hasStarted.value) return ui.value.statusPaused;
+  return ui.value.statusReady;
 });
 const statusColorClass = computed(() => {
   if (hasEscaped.value) return "text-rose-400";
@@ -2220,17 +2471,17 @@ function resetCameraView() {
 function getChartConfig(variable: ChartVarKey) {
   if (variable === "energy") {
     return {
-      yLabel: "Energy (J)",
+      yLabel: ui.value.chartEnergyY,
       datasets: [
-        { label: "Kinetic K (J)", color: "#10b981", extract: (e: LogEntry) => e.ke },
-        { label: "Potential U (J)", color: "#f43f5e", extract: (e: LogEntry) => e.pe },
-        { label: "Total E (J)", color: "#f59e0b", extract: (e: LogEntry) => e.eTotal },
+        { label: ui.value.chartKELabel, color: "#10b981", extract: (e: LogEntry) => e.ke },
+        { label: ui.value.chartPELabel, color: "#f43f5e", extract: (e: LogEntry) => e.pe },
+        { label: ui.value.chartTotalELabel, color: "#f59e0b", extract: (e: LogEntry) => e.eTotal },
       ],
     };
   }
   if (variable === "speeds") {
     return {
-      yLabel: "Speed |v| (m/s)",
+      yLabel: ui.value.chartSpeedY,
       datasets: BODY_LABELS.map((name, i) => ({
         label: `${name} |v| (m/s)`,
         color: BODY_CSS[i]!,
@@ -2240,7 +2491,7 @@ function getChartConfig(variable: ChartVarKey) {
   }
   if (variable === "separations") {
     return {
-      yLabel: "Separation Distance (m)",
+      yLabel: ui.value.chartSepY,
       datasets: [
         { label: "r₁₂ Alpha–Beta (m)", color: "#a855f7", extract: (e: LogEntry) => e.r12 },
         { label: "r₁₃ Alpha–Gamma (m)", color: "#f43f5e", extract: (e: LogEntry) => e.r13 },
@@ -2250,7 +2501,7 @@ function getChartConfig(variable: ChartVarKey) {
   }
   if (variable === "baryDistance") {
     return {
-      yLabel: "Distance from CM (m)",
+      yLabel: ui.value.chartBaryDistY,
       datasets: BODY_LABELS.map((name, i) => ({
         label: `${name} |r − r_cm| (m)`,
         color: BODY_CSS[i]!,
@@ -2259,7 +2510,7 @@ function getChartConfig(variable: ChartVarKey) {
     };
   }
   return {
-    yLabel: "Net Gravity Force |F| (N)",
+    yLabel: ui.value.chartForceY,
     datasets: BODY_LABELS.map((name, i) => ({
       label: `${name} |F| (N)`,
       color: BODY_CSS[i]!,
@@ -2298,7 +2549,7 @@ function initChart() {
       },
       scales: {
         x: {
-          title: { display: true, text: "Time t (s)", font: { size: 10 } },
+          title: { display: true, text: ui.value.chartTimeX, font: { size: 10 } },
           ticks: { maxTicksLimit: 6, font: { size: 9 } },
         },
         y: {
@@ -2333,6 +2584,10 @@ function updateChart() {
     tension: 0.15,
   }));
 
+  const xScale = chartInstance.options.scales?.x;
+  if (xScale && "title" in xScale && xScale.title) {
+    xScale.title.text = ui.value.chartTimeX;
+  }
   const yScale = chartInstance.options.scales?.y;
   if (yScale && "title" in yScale && yScale.title) {
     yScale.title.text = cfg.yLabel;
@@ -2511,6 +2766,10 @@ watch([gConstant, softening], () => {
   initialTotalEnergy = computeSystemEnergies().eTotal;
   captureAndLogState(false);
   syncVisualsFromPhysics(0);
+});
+
+watch(locale, () => {
+  updateChart();
 });
 
 watch(chartVariable, () => {

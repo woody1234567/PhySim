@@ -18,7 +18,7 @@
           class="flex items-center gap-3 rounded-xl bg-base-100 px-5 py-3 shadow-lg border border-base-300"
         >
           <span class="loading loading-spinner loading-md text-primary"></span>
-          <span class="font-medium text-sm">Loading low-poly 3D lab assets...</span>
+          <span class="font-medium text-sm">{{ ui.loadingAssets }}</span>
         </div>
       </div>
 
@@ -28,7 +28,7 @@
         class="absolute bottom-4 left-4 z-10 alert alert-warning py-2 px-3 text-xs max-w-sm shadow"
       >
         <Icon name="lucide:alert-triangle" class="h-4 w-4 shrink-0" />
-        <span>Some 3D models failed to load; using fallback geometry.</span>
+        <span>{{ ui.assetFallback }}</span>
       </div>
 
       <!-- Overlay HUD (Top Left) -->
@@ -37,31 +37,31 @@
       >
         <div class="font-bold text-cyan-300 tracking-wide mb-1 flex items-center gap-1.5">
           <Icon name="lucide:waves" class="h-4 w-4" />
-          Mass-Spring SHM Lab
+          {{ ui.hudTitle }}
         </div>
         <div>
-          Status:
+          {{ ui.hudStatus }}
           <span :class="statusColorClass" class="font-semibold">{{
             simulationStatus
           }}</span>
         </div>
-        <div>Regime: <span class="text-amber-300 font-semibold">{{ dampingRegime }}</span></div>
-        <div>Time t: {{ currentData.time.toFixed(2) }} s</div>
-        <div>Position x: {{ currentData.position.toFixed(3) }} m</div>
-        <div>Velocity v: {{ currentData.velocity.toFixed(3) }} m/s</div>
+        <div>{{ ui.hudRegime }} <span class="text-amber-300 font-semibold">{{ dampingRegime }}</span></div>
+        <div>{{ ui.hudTime }} {{ currentData.time.toFixed(2) }} s</div>
+        <div>{{ ui.hudPosition }} {{ currentData.position.toFixed(3) }} m</div>
+        <div>{{ ui.hudVelocity }} {{ currentData.velocity.toFixed(3) }} m/s</div>
         <div class="pt-1 mt-1 border-t border-white/15 text-[11px] space-y-0.5">
           <div class="text-sky-300">
             T<sub>0</sub> = 2π√(m/k): {{ naturalPeriod.toFixed(3) }} s
           </div>
           <div v-if="dampedPeriod !== null" class="text-violet-300">
-            T<sub>d</sub> (damped): {{ dampedPeriod.toFixed(3) }} s
+            {{ ui.hudDampedPeriod }}: {{ dampedPeriod.toFixed(3) }} s
           </div>
           <div class="text-emerald-300">
             T<sub>meas</sub>:
             {{ measuredPeriod !== null ? measuredPeriod.toFixed(3) + " s" : "—" }}
           </div>
           <div class="text-amber-200">
-            ζ (damping ratio): {{ dampingRatio.toFixed(3) }}
+            {{ ui.hudDampingRatio }}: {{ dampingRatio.toFixed(3) }}
           </div>
         </div>
       </div>
@@ -75,11 +75,11 @@
               ? 'btn-primary border-primary'
               : 'bg-base-100/80 border-base-300 hover:bg-base-200'
           "
-          title="Toggle Force & Velocity Vectors"
+          :title="ui.toggleVectorsTitle"
           @click="toggleVectors"
         >
           <Icon name="lucide:move-up-right" class="h-4 w-4" />
-          <span class="hidden sm:inline">Vectors</span>
+          <span class="hidden sm:inline">{{ ui.toggleVectors }}</span>
         </button>
         <button
           class="btn btn-sm rounded-full shadow backdrop-blur transition-all pointer-events-auto border"
@@ -88,11 +88,11 @@
               ? 'btn-secondary border-secondary'
               : 'bg-base-100/80 border-base-300 hover:bg-base-200'
           "
-          title="Toggle 3D Live Wave Ribbon"
+          :title="ui.toggleWaveTitle"
           @click="toggleWaveTrail"
         >
           <Icon name="lucide:activity" class="h-4 w-4" />
-          <span class="hidden sm:inline">Wave</span>
+          <span class="hidden sm:inline">{{ ui.toggleWave }}</span>
         </button>
         <button
           class="btn btn-sm rounded-full shadow backdrop-blur transition-all pointer-events-auto border"
@@ -101,15 +101,15 @@
               ? 'btn-accent border-accent'
               : 'bg-base-100/80 border-base-300 hover:bg-base-200'
           "
-          title="Toggle Equilibrium & Amplitude Markers"
+          :title="ui.toggleMarkersTitle"
           @click="toggleMarkers"
         >
           <Icon name="lucide:ruler" class="h-4 w-4" />
-          <span class="hidden sm:inline">Markers</span>
+          <span class="hidden sm:inline">{{ ui.toggleMarkers }}</span>
         </button>
         <button
           class="btn btn-circle btn-ghost btn-md text-primary-focus bg-base-100/80 backdrop-blur hover:bg-base-200 shadow transition-all pointer-events-auto"
-          title="Physics Explanation & Credits"
+          :title="ui.helpCreditsTitle"
           @click="showHelpModal = true"
         >
           <Icon name="lucide:help-circle" class="h-6 w-6" />
@@ -123,19 +123,19 @@
       >
         <span class="flex items-center gap-1.5">
           <span class="inline-block w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
-          v (Velocity)
+          {{ ui.legendVel }}
         </span>
         <span class="flex items-center gap-1.5">
           <span class="inline-block w-2.5 h-2.5 rounded-full bg-amber-400"></span>
-          F<sub>s</sub> (Spring −kx)
+          F<sub>s</sub> {{ ui.legendSpring }}
         </span>
         <span class="flex items-center gap-1.5">
           <span class="inline-block w-2.5 h-2.5 rounded-full bg-violet-400"></span>
-          F<sub>d</sub> (Damping −cv)
+          F<sub>d</sub> {{ ui.legendDamping }}
         </span>
         <span class="flex items-center gap-1.5">
           <span class="inline-block w-2.5 h-2.5 rounded-full bg-rose-500"></span>
-          a (Acceleration)
+          {{ ui.legendAccel }}
         </span>
       </div>
 
@@ -146,108 +146,194 @@
         >
           <h3 class="font-bold text-2xl mb-4 flex items-center gap-2">
             <Icon name="lucide:graduation-cap" class="text-primary h-7 w-7" />
-            Physics Concepts: Simple Harmonic Motion (SHM)
+            {{ ui.modalTitle }}
           </h3>
 
           <div
             class="space-y-4 text-sm leading-relaxed overflow-y-auto max-h-[70vh] pr-2"
           >
-            <section>
-              <h4 class="font-bold text-lg text-secondary">
-                1. Hooke's Law &amp; Equation of Motion
-              </h4>
-              <p>
-                A glider of mass <MathLatex formula="m" /> attached to a spring
-                of stiffness <MathLatex formula="k" /> with linear viscous
-                damping <MathLatex formula="c" /> obeys:
-              </p>
-              <div class="bg-base-200 p-3 rounded-lg text-center my-2 space-y-2">
-                <MathLatex
-                  formula="F_{\text{net}} = F_s + F_d = -k x - c v"
-                  :inline="false"
-                />
-                <MathLatex
-                  formula="m\ddot{x} + c\dot{x} + k x = 0"
-                  :inline="false"
-                />
-              </div>
-              <p class="text-xs opacity-80">
-                When <MathLatex formula="c = 0" />, the restoring force always
-                points back toward equilibrium (<MathLatex formula="x = 0" />),
-                producing pure sinusoidal motion with amplitude
-                <MathLatex formula="A = \sqrt{x_0^2 + (v_0/\omega_0)^2}" />.
-              </p>
-            </section>
+            <template v-if="isZh">
+              <section>
+                <h4 class="font-bold text-lg text-secondary">
+                  1. 虎克定律與運動方程式
+                </h4>
+                <p>
+                  質量為 <MathLatex formula="m" /> 的滑車連接至彈性係數為
+                  <MathLatex formula="k" /> 的彈簧，並受線性黏滯阻尼
+                  <MathLatex formula="c" /> 作用時，遵守：
+                </p>
+                <div class="bg-base-200 p-3 rounded-lg text-center my-2 space-y-2">
+                  <MathLatex
+                    formula="F_{\text{net}} = F_s + F_d = -k x - c v"
+                    :inline="false"
+                  />
+                  <MathLatex
+                    formula="m\ddot{x} + c\dot{x} + k x = 0"
+                    :inline="false"
+                  />
+                </div>
+                <p class="text-xs opacity-80">
+                  當 <MathLatex formula="c = 0" /> 時，回復力恆指向平衡位置（<MathLatex formula="x = 0" />），
+                  產生振幅為 <MathLatex formula="A = \sqrt{x_0^2 + (v_0/\omega_0)^2}" /> 的純簡諧運動。
+                </p>
+              </section>
 
-            <section>
-              <h4 class="font-bold text-lg text-secondary">
-                2. Natural Frequency, Period &amp; Damping Ratio
-              </h4>
-              <div class="bg-base-200 p-3 rounded-lg text-center my-2 space-y-2">
-                <MathLatex
-                  formula="\omega_0 = \sqrt{\frac{k}{m}}, \quad T_0 = 2\pi\sqrt{\frac{m}{k}}"
-                  :inline="false"
-                />
-                <MathLatex
-                  formula="\zeta = \frac{c}{2\sqrt{km}}, \quad T_d = \frac{2\pi}{\omega_0\sqrt{1-\zeta^2}} \;\;(0 < \zeta < 1)"
-                  :inline="false"
-                />
-              </div>
-              <ul class="list-disc ml-6 space-y-1 text-xs">
-                <li><strong>Undamped (<MathLatex formula="\zeta = 0" />):</strong> Constant amplitude and conserved energy.</li>
-                <li><strong>Underdamped (<MathLatex formula="0 < \zeta < 1" />):</strong> Oscillates with exponentially decaying envelope; phase portrait spirals inward.</li>
-                <li><strong>Critically damped (<MathLatex formula="\zeta = 1" />):</strong> Fastest return to equilibrium without overshooting.</li>
-                <li><strong>Overdamped (<MathLatex formula="\zeta > 1" />):</strong> Sluggish exponential decay with no oscillation.</li>
-              </ul>
-            </section>
+              <section>
+                <h4 class="font-bold text-lg text-secondary">
+                  2. 自然頻率、週期與阻尼比
+                </h4>
+                <div class="bg-base-200 p-3 rounded-lg text-center my-2 space-y-2">
+                  <MathLatex
+                    formula="\omega_0 = \sqrt{\frac{k}{m}}, \quad T_0 = 2\pi\sqrt{\frac{m}{k}}"
+                    :inline="false"
+                  />
+                  <MathLatex
+                    formula="\zeta = \frac{c}{2\sqrt{km}}, \quad T_d = \frac{2\pi}{\omega_0\sqrt{1-\zeta^2}} \;\;(0 < \zeta < 1)"
+                    :inline="false"
+                  />
+                </div>
+                <ul class="list-disc ml-6 space-y-1 text-xs">
+                  <li><strong>無阻尼 (<MathLatex formula="\zeta = 0" />)：</strong> 振幅恆定，力學能守恆。</li>
+                  <li><strong>欠阻尼 (<MathLatex formula="0 < \zeta < 1" />)：</strong> 振幅呈指數衰減並持續振盪；相空間軌跡向內螺旋收斂。</li>
+                  <li><strong>臨界阻尼 (<MathLatex formula="\zeta = 1" />)：</strong> 以最快速度回到平衡點且不產生過衝。</li>
+                  <li><strong>過阻尼 (<MathLatex formula="\zeta > 1" />)：</strong> 緩慢指數衰減，不會發生振盪。</li>
+                </ul>
+              </section>
 
-            <section>
-              <h4 class="font-bold text-lg text-secondary">
-                3. Mechanical Energy Exchange
-              </h4>
-              <div class="bg-base-200 p-3 rounded-lg text-center my-2">
-                <MathLatex
-                  formula="E = K + U = \frac{1}{2}mv^2 + \frac{1}{2}kx^2"
-                  :inline="false"
-                />
-              </div>
-              <p>
-                Energy swaps continuously between elastic potential energy
-                <MathLatex formula="U" /> (peaks at extremes) and kinetic energy
-                <MathLatex formula="K" /> (peaks at equilibrium). With damping
-                <MathLatex formula="c > 0" />, energy dissipates at rate
-                <MathLatex formula="\dot{E} = -cv^2 \le 0" />.
-              </p>
-            </section>
+              <section>
+                <h4 class="font-bold text-lg text-secondary">
+                  3. 力學能轉換
+                </h4>
+                <div class="bg-base-200 p-3 rounded-lg text-center my-2">
+                  <MathLatex
+                    formula="E = K + U = \frac{1}{2}mv^2 + \frac{1}{2}kx^2"
+                    :inline="false"
+                  />
+                </div>
+                <p>
+                  能量在彈性位能 <MathLatex formula="U" />（端點處最大）與動能
+                  <MathLatex formula="K" />（平衡點處最大）之間持續互換。當存在阻尼
+                  <MathLatex formula="c > 0" /> 時，總能量以
+                  <MathLatex formula="\dot{E} = -cv^2 \le 0" /> 的速率耗散。
+                </p>
+              </section>
 
-            <section>
-              <h4 class="font-bold text-lg text-secondary">4. Reading the 3D Lab</h4>
-              <ul class="list-disc ml-6 space-y-1.5 text-xs">
-                <li>
-                  <strong>Live 3D Wave Ribbon:</strong> Traces
-                  <MathLatex formula="x(t)" /> backward from the oscillating
-                  glider so you can directly see sine waves and damping decay.
-                </li>
-                <li>
-                  <strong>Helical Coil Spring:</strong> Thickness reflects
-                  spring constant <MathLatex formula="k" />; tint shifts from
-                  slate-blue (neutral) toward amber/red (stretched) or cyan
-                  (compressed).
-                </li>
-                <li>
-                  <strong>Air-Track Ruler:</strong> Pointer needle on the sled
-                  reads displacement <MathLatex formula="x" /> in meters relative
-                  to the emerald zero marker.
-                </li>
-              </ul>
-            </section>
+              <section>
+                <h4 class="font-bold text-lg text-secondary">4. 3D 實驗室觀察重點</h4>
+                <ul class="list-disc ml-6 space-y-1.5 text-xs">
+                  <li>
+                    <strong>即時 3D 波形帶：</strong> 從振盪滑車後方描繪
+                    <MathLatex formula="x(t)" /> 軌跡，可直觀看到正弦波與阻尼衰減。
+                  </li>
+                  <li>
+                    <strong>螺旋彈簧：</strong> 線徑粗細反映彈性係數
+                    <MathLatex formula="k" />；顏色從藍灰（中性）轉為琥珀／紅色（伸長）或青色（壓縮）。
+                  </li>
+                  <li>
+                    <strong>氣軌尺規：</strong> 滑車上的指針直接對應翡翠綠零點標記，讀取位移
+                    <MathLatex formula="x" />（公尺）。
+                  </li>
+                </ul>
+              </section>
+            </template>
+            <template v-else>
+              <section>
+                <h4 class="font-bold text-lg text-secondary">
+                  1. Hooke's Law &amp; Equation of Motion
+                </h4>
+                <p>
+                  A glider of mass <MathLatex formula="m" /> attached to a spring
+                  of stiffness <MathLatex formula="k" /> with linear viscous
+                  damping <MathLatex formula="c" /> obeys:
+                </p>
+                <div class="bg-base-200 p-3 rounded-lg text-center my-2 space-y-2">
+                  <MathLatex
+                    formula="F_{\text{net}} = F_s + F_d = -k x - c v"
+                    :inline="false"
+                  />
+                  <MathLatex
+                    formula="m\ddot{x} + c\dot{x} + k x = 0"
+                    :inline="false"
+                  />
+                </div>
+                <p class="text-xs opacity-80">
+                  When <MathLatex formula="c = 0" />, the restoring force always
+                  points back toward equilibrium (<MathLatex formula="x = 0" />),
+                  producing pure sinusoidal motion with amplitude
+                  <MathLatex formula="A = \sqrt{x_0^2 + (v_0/\omega_0)^2}" />.
+                </p>
+              </section>
+
+              <section>
+                <h4 class="font-bold text-lg text-secondary">
+                  2. Natural Frequency, Period &amp; Damping Ratio
+                </h4>
+                <div class="bg-base-200 p-3 rounded-lg text-center my-2 space-y-2">
+                  <MathLatex
+                    formula="\omega_0 = \sqrt{\frac{k}{m}}, \quad T_0 = 2\pi\sqrt{\frac{m}{k}}"
+                    :inline="false"
+                  />
+                  <MathLatex
+                    formula="\zeta = \frac{c}{2\sqrt{km}}, \quad T_d = \frac{2\pi}{\omega_0\sqrt{1-\zeta^2}} \;\;(0 < \zeta < 1)"
+                    :inline="false"
+                  />
+                </div>
+                <ul class="list-disc ml-6 space-y-1 text-xs">
+                  <li><strong>Undamped (<MathLatex formula="\zeta = 0" />):</strong> Constant amplitude and conserved energy.</li>
+                  <li><strong>Underdamped (<MathLatex formula="0 < \zeta < 1" />):</strong> Oscillates with exponentially decaying envelope; phase portrait spirals inward.</li>
+                  <li><strong>Critically damped (<MathLatex formula="\zeta = 1" />):</strong> Fastest return to equilibrium without overshooting.</li>
+                  <li><strong>Overdamped (<MathLatex formula="\zeta > 1" />):</strong> Sluggish exponential decay with no oscillation.</li>
+                </ul>
+              </section>
+
+              <section>
+                <h4 class="font-bold text-lg text-secondary">
+                  3. Mechanical Energy Exchange
+                </h4>
+                <div class="bg-base-200 p-3 rounded-lg text-center my-2">
+                  <MathLatex
+                    formula="E = K + U = \frac{1}{2}mv^2 + \frac{1}{2}kx^2"
+                    :inline="false"
+                  />
+                </div>
+                <p>
+                  Energy swaps continuously between elastic potential energy
+                  <MathLatex formula="U" /> (peaks at extremes) and kinetic energy
+                  <MathLatex formula="K" /> (peaks at equilibrium). With damping
+                  <MathLatex formula="c > 0" />, energy dissipates at rate
+                  <MathLatex formula="\dot{E} = -cv^2 \le 0" />.
+                </p>
+              </section>
+
+              <section>
+                <h4 class="font-bold text-lg text-secondary">4. Reading the 3D Lab</h4>
+                <ul class="list-disc ml-6 space-y-1.5 text-xs">
+                  <li>
+                    <strong>Live 3D Wave Ribbon:</strong> Traces
+                    <MathLatex formula="x(t)" /> backward from the oscillating
+                    glider so you can directly see sine waves and damping decay.
+                  </li>
+                  <li>
+                    <strong>Helical Coil Spring:</strong> Thickness reflects
+                    spring constant <MathLatex formula="k" />; tint shifts from
+                    slate-blue (neutral) toward amber/red (stretched) or cyan
+                    (compressed).
+                  </li>
+                  <li>
+                    <strong>Air-Track Ruler:</strong> Pointer needle on the sled
+                    reads displacement <MathLatex formula="x" /> in meters relative
+                    to the emerald zero marker.
+                  </li>
+                </ul>
+              </section>
+            </template>
 
             <section class="pt-2 border-t border-base-300">
               <h4 class="font-bold text-sm text-secondary mb-1.5">
-                5. 3D Asset Credits (CC BY 4.0)
+                {{ ui.creditsTitle }}
               </h4>
               <p class="text-xs opacity-80 mb-2">
-                Free low-poly <code>.glb</code> models from
+                {{ ui.creditsPrefix }} <code>.glb</code> models from
                 <a
                   href="https://polyfork.dev"
                   target="_blank"
@@ -299,12 +385,12 @@
 
           <div class="modal-action mt-6">
             <button class="btn btn-primary" @click="showHelpModal = false">
-              Got it!
+              {{ ui.gotIt }}
             </button>
           </div>
         </div>
         <form method="dialog" class="modal-backdrop">
-          <button @click="showHelpModal = false">close</button>
+          <button @click="showHelpModal = false">{{ ui.close }}</button>
         </form>
       </dialog>
     </div>
@@ -312,7 +398,7 @@
     <!-- Draggable Vertical Divider (col-resize) -->
     <div
       class="w-2 h-full bg-base-300 hover:bg-primary cursor-col-resize flex items-center justify-center select-none transition-colors shadow-md shrink-0 z-20"
-      title="Drag to resize sidebar"
+      :title="ui.resizeSidebar"
       @mousedown="startResize"
     >
       <div class="h-8 w-1 bg-base-content/25 rounded"></div>
@@ -329,26 +415,26 @@
       >
         <span class="flex items-center gap-2 truncate">
           <Icon name="lucide:sliders-horizontal" class="h-5 w-5 text-primary shrink-0" />
-          <span class="truncate">SHM Simulator</span>
+          <span class="truncate">{{ ui.sidebarTitle }}</span>
         </span>
         <div class="flex items-center gap-1 shrink-0">
           <button
             class="btn btn-ghost btn-xs"
-            title="Front Ruler View"
+            :title="ui.frontRulerView"
             @click="setFrontRulerView"
           >
             <Icon name="lucide:scan-line" class="h-4 w-4" />
           </button>
           <button
             class="btn btn-ghost btn-xs"
-            title="Reset 3D Camera"
+            :title="ui.resetCamera"
             @click="resetCameraView"
           >
             <Icon name="lucide:camera" class="h-4 w-4" />
           </button>
           <button
             class="btn btn-ghost btn-xs"
-            title="Physics Explanation"
+            :title="ui.physicsExplanation"
             @click="showHelpModal = true"
           >
             <Icon name="lucide:book-open" class="h-4 w-4" />
@@ -364,7 +450,7 @@
         >
           <input type="checkbox" checked />
           <div class="collapse-title text-sm font-bold uppercase tracking-wider">
-            Control Panel
+            {{ ui.controlPanel }}
           </div>
           <div class="collapse-content">
             <div class="flex flex-col gap-3 pt-1">
@@ -374,32 +460,32 @@
                   class="btn btn-xs btn-outline flex-1 min-w-[68px]"
                   @click="applyPreset('ideal')"
                 >
-                  Ideal
+                  {{ ui.presetIdeal }}
                 </button>
                 <button
                   class="btn btn-xs btn-outline flex-1 min-w-[78px]"
                   @click="applyPreset('underdamped')"
                 >
-                  Underdamp
+                  {{ ui.presetUnderdamped }}
                 </button>
                 <button
                   class="btn btn-xs btn-outline flex-1 min-w-[68px]"
                   @click="applyPreset('critical')"
                 >
-                  Critical
+                  {{ ui.presetCritical }}
                 </button>
                 <button
                   class="btn btn-xs btn-outline flex-1 min-w-[78px]"
                   @click="applyPreset('overdamped')"
                 >
-                  Overdamp
+                  {{ ui.presetOverdamped }}
                 </button>
               </div>
 
               <!-- Mass (m) -->
               <div class="form-control w-full">
                 <label class="label py-0.5">
-                  <span class="label-text text-sm font-medium">Mass (m)</span>
+                  <span class="label-text text-sm font-medium">{{ ui.massLabel }}</span>
                   <span class="label-text-alt font-mono font-bold text-primary">
                     {{ params.mass.toFixed(1) }} kg
                   </span>
@@ -418,7 +504,7 @@
               <!-- Spring Constant (k) -->
               <div class="form-control w-full">
                 <label class="label py-0.5">
-                  <span class="label-text text-sm font-medium">Spring Constant (k)</span>
+                  <span class="label-text text-sm font-medium">{{ ui.springConstantLabel }}</span>
                   <span class="label-text-alt font-mono font-bold text-secondary">
                     {{ params.k.toFixed(1) }} N/m
                   </span>
@@ -437,7 +523,7 @@
               <!-- Damping Coefficient (c) -->
               <div class="form-control w-full">
                 <label class="label py-0.5">
-                  <span class="label-text text-sm font-medium">Damping (c)</span>
+                  <span class="label-text text-sm font-medium">{{ ui.dampingLabel }}</span>
                   <span class="label-text-alt font-mono font-bold text-violet-500">
                     {{ params.damping.toFixed(2) }} N·s/m
                   </span>
@@ -456,7 +542,7 @@
               <!-- Initial Displacement (x0) -->
               <div class="form-control w-full">
                 <label class="label py-0.5">
-                  <span class="label-text text-sm font-medium">Initial Position (x₀)</span>
+                  <span class="label-text text-sm font-medium">{{ ui.initialPosLabel }}</span>
                   <span class="label-text-alt font-mono font-bold text-accent">
                     {{ params.initialX.toFixed(2) }} m
                   </span>
@@ -475,7 +561,7 @@
               <!-- Initial Velocity (v0) -->
               <div class="form-control w-full">
                 <label class="label py-0.5">
-                  <span class="label-text text-sm font-medium">Initial Velocity (v₀)</span>
+                  <span class="label-text text-sm font-medium">{{ ui.initialVelLabel }}</span>
                   <span class="label-text-alt font-mono font-bold text-info">
                     {{ params.initialV.toFixed(1) }} m/s
                   </span>
@@ -501,14 +587,14 @@
                     @click="startOrResume"
                   >
                     <Icon name="lucide:play" class="h-4 w-4" />
-                    {{ hasStarted ? (isPaused ? "Resume" : "Running") : "Start" }}
+                    {{ hasStarted ? (isPaused ? ui.resume : ui.statusRunning) : ui.start }}
                   </button>
                   <button
                     class="btn btn-sm btn-error btn-outline font-bold"
                     @click="resetSimulation"
                   >
                     <Icon name="lucide:rotate-ccw" class="h-4 w-4" />
-                    Restart
+                    {{ ui.restart }}
                   </button>
                 </div>
                 <button
@@ -520,7 +606,7 @@
                     :name="isPaused ? 'lucide:play' : 'lucide:pause'"
                     class="h-4 w-4"
                   />
-                  {{ isPaused ? "Resume Simulation" : "Pause Simulation" }}
+                  {{ isPaused ? ui.resumeSim : ui.pauseSim }}
                 </button>
               </div>
             </div>
@@ -533,24 +619,24 @@
         >
           <input type="checkbox" checked />
           <div class="collapse-title text-sm font-bold uppercase tracking-wider">
-            Analysis Charts
+            {{ ui.analysisCharts }}
           </div>
           <div class="collapse-content">
             <div class="flex flex-col gap-2.5 pt-1">
               <div class="form-control w-full">
                 <label class="label py-0.5">
-                  <span class="label-text text-sm font-medium">Plot Variable</span>
+                  <span class="label-text text-sm font-medium">{{ ui.plotVariable }}</span>
                 </label>
                 <select
                   v-model="activeChart"
                   class="select select-bordered select-sm w-full"
                 >
-                  <option value="x">Position x vs Time (m vs s)</option>
-                  <option value="v">Velocity v vs Time (m/s vs s)</option>
-                  <option value="a">Acceleration a vs Time (m/s² vs s)</option>
-                  <option value="energy">Mechanical Energy K / U / E (J vs s)</option>
-                  <option value="forces">Forces Fₛ / F_d / F_net (N vs s)</option>
-                  <option value="phaseSpace">Phase Space (v m/s vs x m)</option>
+                  <option value="x">{{ ui.chartOptX }}</option>
+                  <option value="v">{{ ui.chartOptV }}</option>
+                  <option value="a">{{ ui.chartOptA }}</option>
+                  <option value="energy">{{ ui.chartOptEnergy }}</option>
+                  <option value="forces">{{ ui.chartOptForces }}</option>
+                  <option value="phaseSpace">{{ ui.chartOptPhase }}</option>
                 </select>
               </div>
 
@@ -566,7 +652,7 @@
                 @click="exportChartCSV"
               >
                 <Icon name="lucide:download" class="h-3.5 w-3.5" />
-                Export Chart Data (CSV)
+                {{ ui.exportChartCsv }}
               </button>
             </div>
           </div>
@@ -578,7 +664,7 @@
         >
           <input type="checkbox" checked />
           <div class="collapse-title text-sm font-bold uppercase tracking-wider">
-            Live Data
+            {{ ui.liveData }}
           </div>
           <div class="collapse-content">
             <div class="space-y-2.5 pt-1">
@@ -587,61 +673,61 @@
                 <table class="table table-xs w-full">
                   <tbody>
                     <tr>
-                      <td>Time (t)</td>
+                      <td>{{ ui.tableTime }}</td>
                       <td class="font-mono font-bold text-right">
                         {{ currentData.time.toFixed(2) }} s
                       </td>
                     </tr>
                     <tr>
-                      <td>Displacement (x)</td>
+                      <td>{{ ui.tableDisplacement }}</td>
                       <td class="font-mono font-bold text-right text-primary">
                         {{ currentData.position.toFixed(3) }} m
                       </td>
                     </tr>
                     <tr>
-                      <td>Velocity (v)</td>
+                      <td>{{ ui.tableVelocity }}</td>
                       <td class="font-mono text-right text-emerald-600">
                         {{ currentData.velocity.toFixed(3) }} m/s
                       </td>
                     </tr>
                     <tr>
-                      <td>Acceleration (a)</td>
+                      <td>{{ ui.tableAcceleration }}</td>
                       <td class="font-mono text-right text-rose-600">
                         {{ currentData.acceleration.toFixed(3) }} m/s²
                       </td>
                     </tr>
                     <tr>
-                      <td>Spring Force (F<sub>s</sub> = −kx)</td>
+                      <td>{{ ui.tableSpringForce }} (F<sub>s</sub> = −kx)</td>
                       <td class="font-mono text-right text-amber-600">
                         {{ currentData.fSpring.toFixed(3) }} N
                       </td>
                     </tr>
                     <tr>
-                      <td>Damping Force (F<sub>d</sub> = −cv)</td>
+                      <td>{{ ui.tableDampingForce }} (F<sub>d</sub> = −cv)</td>
                       <td class="font-mono text-right text-violet-600">
                         {{ currentData.fDamping.toFixed(3) }} N
                       </td>
                     </tr>
                     <tr>
-                      <td>Kinetic Energy (K)</td>
+                      <td>{{ ui.tableKE }}</td>
                       <td class="font-mono text-right">
                         {{ currentData.ke.toFixed(3) }} J
                       </td>
                     </tr>
                     <tr>
-                      <td>Potential Energy (U)</td>
+                      <td>{{ ui.tablePE }}</td>
                       <td class="font-mono text-right">
                         {{ currentData.pe.toFixed(3) }} J
                       </td>
                     </tr>
                     <tr class="font-bold">
-                      <td>Total Energy (E)</td>
+                      <td>{{ ui.tableTotalE }}</td>
                       <td class="font-mono text-right text-secondary">
                         {{ currentData.energy.toFixed(3) }} J
                       </td>
                     </tr>
                     <tr>
-                      <td>Energy Change (ΔE)</td>
+                      <td>{{ ui.tableDeltaE }}</td>
                       <td
                         class="font-mono text-right"
                         :class="
@@ -685,7 +771,7 @@
                 @click="exportLogsToCSV"
               >
                 <Icon name="lucide:file-spreadsheet" class="h-3.5 w-3.5" />
-                Export Simulation Data (CSV)
+                {{ ui.exportSimCsv }}
               </button>
             </div>
           </div>
@@ -696,7 +782,7 @@
       <div
         class="p-2 text-center text-[10px] opacity-50 border-t border-base-300 bg-base-200/40"
       >
-        Physics: Cannon-es (240 Hz substeps) · Render: Three.js · Polyfork CC BY 4.0
+        {{ ui.footerText }}
       </div>
     </div>
   </div>
@@ -727,6 +813,195 @@ import {
   usePolyforkModel,
   type NormalizedPolyforkModel,
 } from "~/composables/usePolyforkModel";
+
+const { locale } = useI18n();
+const isZh = computed(() => locale.value === "zh-TW");
+
+const ui = computed(() =>
+  isZh.value
+    ? {
+        loadingAssets: "正在載入低多邊形 3D 實驗室資產...",
+        assetFallback: "部分 3D 模型載入失敗，已使用備用幾何體。",
+        hudTitle: "質量–彈簧簡諧運動實驗室",
+        hudStatus: "狀態：",
+        hudRegime: "阻尼類型：",
+        hudTime: "時間 t：",
+        hudPosition: "位置 x：",
+        hudVelocity: "速度 v：",
+        hudDampedPeriod: "T_d（阻尼）",
+        hudDampingRatio: "ζ（阻尼比）",
+        toggleVectors: "向量",
+        toggleVectorsTitle: "切換受力與速度向量",
+        toggleWave: "波形",
+        toggleWaveTitle: "切換 3D 即時波形帶",
+        toggleMarkers: "標記",
+        toggleMarkersTitle: "切換平衡點與振幅標記",
+        helpCreditsTitle: "物理概念說明與致謝",
+        legendVel: "v（速度）",
+        legendSpring: "（彈力 −kx）",
+        legendDamping: "（阻尼 −cv）",
+        legendAccel: "a（加速度）",
+        modalTitle: "物理概念：簡諧運動 (SHM)",
+        creditsTitle: "5. 3D 資產致謝 (CC BY 4.0)",
+        creditsPrefix: "免費低多邊形",
+        gotIt: "了解！",
+        close: "關閉",
+        resizeSidebar: "拖曳以調整側邊欄寬度",
+        sidebarTitle: "簡諧運動模擬器",
+        frontRulerView: "前視尺規視角",
+        resetCamera: "重設 3D 相機",
+        physicsExplanation: "物理概念說明",
+        controlPanel: "控制面板",
+        presetIdeal: "理想",
+        presetUnderdamped: "欠阻尼",
+        presetCritical: "臨界",
+        presetOverdamped: "過阻尼",
+        massLabel: "質量 (m)",
+        springConstantLabel: "彈性係數 (k)",
+        dampingLabel: "阻尼係數 (c)",
+        initialPosLabel: "初始位置 (x₀)",
+        initialVelLabel: "初始速度 (v₀)",
+        start: "開始",
+        resume: "繼續",
+        restart: "重新開始",
+        resumeSim: "繼續模擬",
+        pauseSim: "暫停模擬",
+        statusReady: "準備就緒",
+        statusPaused: "已暫停",
+        statusRunning: "執行中",
+        regimeUndamped: "無阻尼（理想）",
+        regimeUnderdamped: "欠阻尼",
+        regimeCritical: "臨界阻尼",
+        regimeOverdamped: "過阻尼",
+        analysisCharts: "分析圖表",
+        plotVariable: "繪圖變數",
+        chartOptX: "位置 x 對 時間 (m vs s)",
+        chartOptV: "速度 v 對 時間 (m/s vs s)",
+        chartOptA: "加速度 a 對 時間 (m/s² vs s)",
+        chartOptEnergy: "力學能 K / U / E (J vs s)",
+        chartOptForces: "受力 Fₛ / F_d / F_net (N vs s)",
+        chartOptPhase: "相空間 (v m/s vs x m)",
+        exportChartCsv: "匯出圖表資料 (CSV)",
+        liveData: "即時數據",
+        tableTime: "時間 (t)",
+        tableDisplacement: "位移 (x)",
+        tableVelocity: "速度 (v)",
+        tableAcceleration: "加速度 (a)",
+        tableSpringForce: "彈力",
+        tableDampingForce: "阻尼力",
+        tableKE: "動能 (K)",
+        tablePE: "位能 (U)",
+        tableTotalE: "總能量 (E)",
+        tableDeltaE: "能量變化 (ΔE)",
+        exportSimCsv: "匯出模擬資料 (CSV)",
+        footerText: "物理：Cannon-es (240 Hz 子步) · 渲染：Three.js · Polyfork CC BY 4.0",
+        chartTimeX: "時間 t (s)",
+        chartDispY: "位移 x (m)",
+        chartPosLabel: "位置 x (m)",
+        chartVelY: "速度 v (m/s)",
+        chartAccelY: "加速度 a (m/s²)",
+        chartEnergyY: "能量 (J)",
+        chartKELabel: "動能 K (J)",
+        chartPELabel: "位能 U (J)",
+        chartTotalELabel: "總能量 E (J)",
+        chartForceY: "力 (N)",
+        chartSpringLabel: "彈力 Fₛ (N)",
+        chartDampingLabel: "阻尼力 F_d (N)",
+        chartNetLabel: "合力 F_net (N)",
+        chartPhaseLabel: "相軌跡 (v 對 x)",
+      }
+    : {
+        loadingAssets: "Loading low-poly 3D lab assets...",
+        assetFallback: "Some 3D models failed to load; using fallback geometry.",
+        hudTitle: "Mass-Spring SHM Lab",
+        hudStatus: "Status:",
+        hudRegime: "Regime:",
+        hudTime: "Time t:",
+        hudPosition: "Position x:",
+        hudVelocity: "Velocity v:",
+        hudDampedPeriod: "T_d (damped)",
+        hudDampingRatio: "ζ (damping ratio)",
+        toggleVectors: "Vectors",
+        toggleVectorsTitle: "Toggle Force & Velocity Vectors",
+        toggleWave: "Wave",
+        toggleWaveTitle: "Toggle 3D Live Wave Ribbon",
+        toggleMarkers: "Markers",
+        toggleMarkersTitle: "Toggle Equilibrium & Amplitude Markers",
+        helpCreditsTitle: "Physics Explanation & Credits",
+        legendVel: "v (Velocity)",
+        legendSpring: "(Spring −kx)",
+        legendDamping: "(Damping −cv)",
+        legendAccel: "a (Acceleration)",
+        modalTitle: "Physics Concepts: Simple Harmonic Motion (SHM)",
+        creditsTitle: "5. 3D Asset Credits (CC BY 4.0)",
+        creditsPrefix: "Free low-poly",
+        gotIt: "Got it!",
+        close: "close",
+        resizeSidebar: "Drag to resize sidebar",
+        sidebarTitle: "SHM Simulator",
+        frontRulerView: "Front Ruler View",
+        resetCamera: "Reset 3D Camera",
+        physicsExplanation: "Physics Explanation",
+        controlPanel: "Control Panel",
+        presetIdeal: "Ideal",
+        presetUnderdamped: "Underdamp",
+        presetCritical: "Critical",
+        presetOverdamped: "Overdamp",
+        massLabel: "Mass (m)",
+        springConstantLabel: "Spring Constant (k)",
+        dampingLabel: "Damping (c)",
+        initialPosLabel: "Initial Position (x₀)",
+        initialVelLabel: "Initial Velocity (v₀)",
+        start: "Start",
+        resume: "Resume",
+        restart: "Restart",
+        resumeSim: "Resume Simulation",
+        pauseSim: "Pause Simulation",
+        statusReady: "Ready",
+        statusPaused: "Paused",
+        statusRunning: "Running",
+        regimeUndamped: "Undamped (Ideal)",
+        regimeUnderdamped: "Underdamped",
+        regimeCritical: "Critically Damped",
+        regimeOverdamped: "Overdamped",
+        analysisCharts: "Analysis Charts",
+        plotVariable: "Plot Variable",
+        chartOptX: "Position x vs Time (m vs s)",
+        chartOptV: "Velocity v vs Time (m/s vs s)",
+        chartOptA: "Acceleration a vs Time (m/s² vs s)",
+        chartOptEnergy: "Mechanical Energy K / U / E (J vs s)",
+        chartOptForces: "Forces Fₛ / F_d / F_net (N vs s)",
+        chartOptPhase: "Phase Space (v m/s vs x m)",
+        exportChartCsv: "Export Chart Data (CSV)",
+        liveData: "Live Data",
+        tableTime: "Time (t)",
+        tableDisplacement: "Displacement (x)",
+        tableVelocity: "Velocity (v)",
+        tableAcceleration: "Acceleration (a)",
+        tableSpringForce: "Spring Force",
+        tableDampingForce: "Damping Force",
+        tableKE: "Kinetic Energy (K)",
+        tablePE: "Potential Energy (U)",
+        tableTotalE: "Total Energy (E)",
+        tableDeltaE: "Energy Change (ΔE)",
+        exportSimCsv: "Export Simulation Data (CSV)",
+        footerText: "Physics: Cannon-es (240 Hz substeps) · Render: Three.js · Polyfork CC BY 4.0",
+        chartTimeX: "Time t (s)",
+        chartDispY: "Displacement x (m)",
+        chartPosLabel: "Position x (m)",
+        chartVelY: "Velocity v (m/s)",
+        chartAccelY: "Acceleration a (m/s²)",
+        chartEnergyY: "Energy (J)",
+        chartKELabel: "Kinetic K (J)",
+        chartPELabel: "Potential U (J)",
+        chartTotalELabel: "Total E (J)",
+        chartForceY: "Force (N)",
+        chartSpringLabel: "Spring Fₛ (N)",
+        chartDampingLabel: "Damping F_d (N)",
+        chartNetLabel: "Net F_net (N)",
+        chartPhaseLabel: "Phase Trajectory (v vs x)",
+      }
+);
 
 const { loadPolyforkModel, createFallbackModel } = usePolyforkModel();
 
@@ -842,15 +1117,15 @@ const idealAmplitude = computed(() =>
 );
 const dampingRegime = computed(() => {
   const z = dampingRatio.value;
-  if (z < 0.001) return "Undamped (Ideal)";
-  if (z < 0.98) return "Underdamped";
-  if (z <= 1.02) return "Critically Damped";
-  return "Overdamped";
+  if (z < 0.001) return ui.value.regimeUndamped;
+  if (z < 0.98) return ui.value.regimeUnderdamped;
+  if (z <= 1.02) return ui.value.regimeCritical;
+  return ui.value.regimeOverdamped;
 });
 const simulationStatus = computed(() => {
-  if (!hasStarted.value) return "Ready";
-  if (isPaused.value) return "Paused";
-  return "Running";
+  if (!hasStarted.value) return ui.value.statusReady;
+  if (isPaused.value) return ui.value.statusPaused;
+  return ui.value.statusRunning;
 });
 const statusColorClass = computed(() => {
   if (!hasStarted.value) return "text-sky-300";
@@ -985,6 +1260,10 @@ onBeforeUnmount(() => {
   renderer?.dispose();
   chartInstance?.destroy();
   chartInstance = null;
+});
+
+watch(locale, () => {
+  updateChart();
 });
 
 watch(activeChart, () => {
@@ -2292,11 +2571,11 @@ function initChart() {
       scales: {
         x: {
           type: "linear",
-          title: { display: true, text: "Time t (s)", font: { size: 11, weight: "bold" } },
+          title: { display: true, text: ui.value.chartTimeX, font: { size: 11, weight: "bold" } },
           ticks: { maxTicksLimit: 6, font: { size: 10 } },
         },
         y: {
-          title: { display: true, text: "Displacement x (m)", font: { size: 11, weight: "bold" } },
+          title: { display: true, text: ui.value.chartDispY, font: { size: 11, weight: "bold" } },
           ticks: { maxTicksLimit: 6, font: { size: 10 } },
         },
       },
@@ -2326,73 +2605,73 @@ function updateChart() {
   const yScale = chartInstance.options.scales!.y as any;
 
   if (kind === "x") {
-    xScale.title.text = "Time t (s)";
-    yScale.title.text = "Displacement x (m)";
+    xScale.title.text = ui.value.chartTimeX;
+    yScale.title.text = ui.value.chartDispY;
     chartInstance.data.datasets = [
       {
-        label: "Position x (m)",
+        label: ui.value.chartPosLabel,
         data: src.map((d) => ({ x: d.time, y: d.x })),
         borderColor: "#2563eb",
         backgroundColor: "rgba(37, 99, 235, 0.12)",
       },
     ];
   } else if (kind === "v") {
-    xScale.title.text = "Time t (s)";
-    yScale.title.text = "Velocity v (m/s)";
+    xScale.title.text = ui.value.chartTimeX;
+    yScale.title.text = ui.value.chartVelY;
     chartInstance.data.datasets = [
       {
-        label: "Velocity v (m/s)",
+        label: ui.value.chartVelY,
         data: src.map((d) => ({ x: d.time, y: d.v })),
         borderColor: "#059669",
       },
     ];
   } else if (kind === "a") {
-    xScale.title.text = "Time t (s)";
-    yScale.title.text = "Acceleration a (m/s²)";
+    xScale.title.text = ui.value.chartTimeX;
+    yScale.title.text = ui.value.chartAccelY;
     chartInstance.data.datasets = [
       {
-        label: "Acceleration a (m/s²)",
+        label: ui.value.chartAccelY,
         data: src.map((d) => ({ x: d.time, y: d.a })),
         borderColor: "#e11d48",
       },
     ];
   } else if (kind === "energy") {
-    xScale.title.text = "Time t (s)";
-    yScale.title.text = "Energy (J)";
+    xScale.title.text = ui.value.chartTimeX;
+    yScale.title.text = ui.value.chartEnergyY;
     chartInstance.data.datasets = [
       {
-        label: "Kinetic K (J)",
+        label: ui.value.chartKELabel,
         data: src.map((d) => ({ x: d.time, y: d.ke })),
         borderColor: "#059669",
       },
       {
-        label: "Potential U (J)",
+        label: ui.value.chartPELabel,
         data: src.map((d) => ({ x: d.time, y: d.pe })),
         borderColor: "#d97706",
       },
       {
-        label: "Total E (J)",
+        label: ui.value.chartTotalELabel,
         data: src.map((d) => ({ x: d.time, y: d.energy })),
         borderColor: "#1e293b",
         borderDash: [5, 4],
       },
     ];
   } else if (kind === "forces") {
-    xScale.title.text = "Time t (s)";
-    yScale.title.text = "Force (N)";
+    xScale.title.text = ui.value.chartTimeX;
+    yScale.title.text = ui.value.chartForceY;
     chartInstance.data.datasets = [
       {
-        label: "Spring Fₛ (N)",
+        label: ui.value.chartSpringLabel,
         data: src.map((d) => ({ x: d.time, y: d.fSpring })),
         borderColor: "#d97706",
       },
       {
-        label: "Damping F_d (N)",
+        label: ui.value.chartDampingLabel,
         data: src.map((d) => ({ x: d.time, y: d.fDamping })),
         borderColor: "#7c3aed",
       },
       {
-        label: "Net F_net (N)",
+        label: ui.value.chartNetLabel,
         data: src.map((d) => ({ x: d.time, y: d.fNet })),
         borderColor: "#0284c7",
         borderDash: [4, 3],
@@ -2404,11 +2683,11 @@ function updateChart() {
       dataLog.value.length > 900
         ? dataLog.value.filter((_, idx) => idx % Math.ceil(dataLog.value.length / 900) === 0)
         : dataLog.value;
-    xScale.title.text = "Displacement x (m)";
-    yScale.title.text = "Velocity v (m/s)";
+    xScale.title.text = ui.value.chartDispY;
+    yScale.title.text = ui.value.chartVelY;
     chartInstance.data.datasets = [
       {
-        label: "Phase Trajectory (v vs x)",
+        label: ui.value.chartPhaseLabel,
         data: phaseSrc.map((d) => ({ x: d.x, y: d.v })),
         borderColor: "#7c3aed",
         borderWidth: 1.8,

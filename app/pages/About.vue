@@ -5,13 +5,15 @@
       <div class="hero bg-base-100 rounded-box shadow-xl mb-8">
         <div class="hero-content text-center py-12">
           <div class="max-w-md">
-            <h1 class="text-5xl font-bold text-primary">About PhysSim</h1>
+            <h1 class="text-5xl font-bold text-primary">
+              {{ t.about.title }}
+            </h1>
             <p class="py-6 text-lg">
-              Welcome to PhysSim, an interactive physics simulation platform
-              designed to visualize and demonstrate complex physical concepts
-              with ease.
+              {{ t.about.intro }}
             </p>
-            <NuxtLink to="/" class="btn btn-primary">Start Simulation</NuxtLink>
+            <NuxtLink to="/" class="btn btn-primary">
+              {{ t.about.cta }}
+            </NuxtLink>
           </div>
         </div>
       </div>
@@ -22,12 +24,11 @@
         <div class="card bg-base-100 shadow-xl">
           <div class="card-body">
             <h2 class="card-title text-secondary">
-              <i class="fa fa-bullseye"></i> Our Purpose
+              <Icon name="lucide:target" class="h-5 w-5" />
+              {{ t.about.purposeTitle }}
             </h2>
             <p>
-              This project aims to bridge the gap between theoretical physics
-              and visual understanding. By using real-time rendering and
-              accurate physics engines, we bring equations to life.
+              {{ t.about.purposeBody }}
             </p>
           </div>
         </div>
@@ -36,17 +37,16 @@
         <div class="card bg-base-100 shadow-xl">
           <div class="card-body">
             <h2 class="card-title text-accent">
-              <i class="fa fa-code"></i> Technology
+              <Icon name="lucide:code" class="h-5 w-5" />
+              {{ t.about.techTitle }}
             </h2>
             <p>
-              Built with modern web technologies for performance and
-              scalability:
+              {{ t.about.techBody }}
             </p>
             <ul class="list-disc list-inside mt-2 opacity-80">
-              <li>Nuxt 4 & Vue 3</li>
-              <li>Three.js for 3D Rendering</li>
-              <li>Cannon-es for Physics</li>
-              <li>Daisy UI & Tailwind CSS</li>
+              <li v-for="item in t.about.techItems" :key="item">
+                {{ item }}
+              </li>
             </ul>
           </div>
         </div>
@@ -54,15 +54,22 @@
 
       <!-- Footer / Contact info -->
       <div class="mt-8 text-center opacity-50 text-sm">
-        <p>Created as a demo project. &copy; 2025</p>
+        <p>{{ t.about.footerNote }}</p>
       </div>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
+const { t } = useI18n();
+
 useHead({
-  title: "About - PhysSim",
-  meta: [{ name: "description", content: "About the PhysSim project" }],
+  title: () => t.value.about.metaTitle,
+  meta: [
+    {
+      name: "description",
+      content: () => t.value.about.metaDescription,
+    },
+  ],
 });
 </script>

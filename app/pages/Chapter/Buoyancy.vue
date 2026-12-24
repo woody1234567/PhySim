@@ -21,7 +21,7 @@
           class="flex items-center gap-3 rounded-xl bg-base-100 px-5 py-3 shadow-lg border border-base-300"
         >
           <span class="loading loading-spinner loading-md text-primary"></span>
-          <span class="font-medium text-sm">Loading low-poly 3D assets...</span>
+          <span class="font-medium text-sm">{{ ui.loadingAssets }}</span>
         </div>
       </div>
 
@@ -31,7 +31,7 @@
         class="absolute bottom-4 left-4 z-10 alert alert-warning py-2 px-3 text-xs max-w-sm shadow"
       >
         <Icon name="lucide:alert-triangle" class="h-4 w-4 shrink-0" />
-        <span>Some 3D models failed to load; using fallback geometry.</span>
+        <span>{{ ui.assetFallback }}</span>
       </div>
 
       <!-- Overlay HUD (Top Left) -->
@@ -42,20 +42,20 @@
           class="font-bold text-sky-300 tracking-wide mb-1 flex items-center gap-1.5"
         >
           <Icon name="lucide:droplets" class="h-4 w-4" />
-          Buoyancy &amp; Archimedes Lab
+          {{ ui.hudTitle }}
         </div>
         <div>
-          Status:
+          {{ ui.statusLabel }}:
           <span :class="statusColorClass" class="font-semibold">{{
             simulationStatus
           }}</span>
         </div>
-        <div>Time: {{ liveData.t }} s</div>
-        <div>Center y: {{ liveData.y }} m</div>
-        <div>Submerged: {{ liveData.submergedPct }}%</div>
+        <div>{{ ui.hudTime }}: {{ liveData.t }} s</div>
+        <div>{{ ui.hudCenterY }}: {{ liveData.y }} m</div>
+        <div>{{ ui.hudSubmerged }}: {{ liveData.submergedPct }}%</div>
         <div class="pt-1 mt-1 border-t border-white/15 text-[11px] space-y-0.5">
           <div class="text-sky-200">
-            Ratio ρ<sub>b</sub>/ρ<sub>f</sub>:
+            {{ ui.hudRatio }} ρ<sub>b</sub>/ρ<sub>f</sub>:
             {{ (params.blockDensity / params.fluidDensity).toFixed(2) }}
           </div>
           <div
@@ -81,11 +81,11 @@
               ? 'btn-primary border-primary'
               : 'bg-base-100/80 border-base-300 hover:bg-base-200'
           "
-          title="Toggle Force Vectors"
+          :title="ui.toggleForcesTitle"
           @click="showVectors = !showVectors"
         >
           <Icon name="lucide:move-up-right" class="h-4 w-4" />
-          <span class="hidden sm:inline">Forces</span>
+          <span class="hidden sm:inline">{{ ui.forces }}</span>
         </button>
         <button
           class="btn btn-sm rounded-full shadow backdrop-blur transition-all pointer-events-auto border"
@@ -94,15 +94,15 @@
               ? 'btn-secondary border-secondary'
               : 'bg-base-100/80 border-base-300 hover:bg-base-200'
           "
-          title="Toggle Equilibrium Marker"
+          :title="ui.toggleTargetTitle"
           @click="toggleEqMarker"
         >
           <Icon name="lucide:target" class="h-4 w-4" />
-          <span class="hidden sm:inline">Target</span>
+          <span class="hidden sm:inline">{{ ui.target }}</span>
         </button>
         <button
           class="btn btn-circle btn-ghost btn-md text-primary-focus bg-base-100/80 backdrop-blur hover:bg-base-200 shadow transition-all pointer-events-auto"
-          title="Physics Explanation"
+          :title="ui.helpTitle"
           @click="showHelpModal = true"
         >
           <Icon name="lucide:help-circle" class="h-6 w-6" />
@@ -116,19 +116,19 @@
       >
         <span class="flex items-center gap-1.5">
           <span class="inline-block w-2.5 h-2.5 rounded-full bg-rose-500"></span>
-          F<sub>g</sub> (Weight)
+          F<sub>g</sub> ({{ ui.legendWeight }})
         </span>
         <span class="flex items-center gap-1.5">
           <span class="inline-block w-2.5 h-2.5 rounded-full bg-sky-400"></span>
-          F<sub>b</sub> (Buoyancy)
+          F<sub>b</sub> ({{ ui.legendBuoyancy }})
         </span>
         <span class="flex items-center gap-1.5">
           <span class="inline-block w-2.5 h-2.5 rounded-full bg-amber-400"></span>
-          F<sub>d</sub> (Drag)
+          F<sub>d</sub> ({{ ui.legendDrag }})
         </span>
         <span class="flex items-center gap-1.5">
           <span class="inline-block w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
-          N (Floor Normal)
+          N ({{ ui.legendNormal }})
         </span>
       </div>
 
@@ -139,284 +139,536 @@
         >
           <h3 class="font-bold text-2xl mb-4 flex items-center gap-2">
             <Icon name="lucide:graduation-cap" class="text-primary h-7 w-7" />
-            Physics Concepts: Buoyancy &amp; Archimedes' Principle
+            {{ ui.modalTitle }}
           </h3>
 
           <div
             class="space-y-4 text-sm leading-relaxed overflow-y-auto max-h-[70vh] pr-2"
           >
-            <section>
-              <h4 class="font-bold text-lg text-secondary">
-                1. Archimedes' Principle
-              </h4>
-              <p>
-                Any object wholly or partially immersed in a fluid experiences
-                an upward buoyant force equal to the weight of the fluid it
-                displaces:
-              </p>
-              <div class="bg-base-200 p-3 rounded-lg text-center my-2">
-                <MathLatex
-                  formula="F_b = \rho_f \, g \, V_{\text{sub}}"
-                  :inline="false"
-                />
-              </div>
-              <p>
-                where <MathLatex formula="\rho_f" /> is the fluid density,
-                <MathLatex formula="g" /> is gravitational acceleration, and
-                <MathLatex formula="V_{\text{sub}}" /> is the submerged volume
-                below the waterline (<MathLatex formula="y = 0" />).
-              </p>
-              <p class="text-xs opacity-80 mt-2">
-                For uniform-height objects (crate, barrel, buoy, duck, anchor),
-                submerged volume scales linearly with submerged depth ratio
-                <MathLatex formula="u = h / H" />. For the spherical
-                <strong>Iron Cannonball</strong>, the exact spherical-cap
-                volume is used:
-                <MathLatex formula="V_{\text{sub}} = V \cdot u^2 (3 - 2u)" />.
-              </p>
-            </section>
-
-            <section>
-              <h4 class="font-bold text-lg text-secondary">
-                2. Equations of Motion &amp; Contact
-              </h4>
-              <p>
-                The vertical dynamics are simulated inside a synchronized
-                <code>cannon-es</code> rigid-body world with 4 sub-steps per
-                frame and solid tank-floor collision at
-                <MathLatex formula="y_{\text{floor}} = -3.2\text{ m}" />:
-              </p>
-              <div class="bg-base-200 p-3 rounded-lg text-center my-2">
-                <MathLatex
-                  formula="m \, a_y = F_b - F_g + F_d + N"
-                  :inline="false"
-                />
-              </div>
-              <ul class="list-disc ml-6 mt-2 space-y-1">
-                <li>
-                  <strong>Weight:</strong>
-                  <MathLatex formula="F_g = m g = \rho_b V g" />
-                </li>
-                <li>
-                  <strong>Buoyancy:</strong>
-                  <MathLatex formula="F_b = \rho_f g V_{\text{sub}}" />
-                </li>
-                <li>
-                  <strong>Submerged Drag:</strong>
+            <template v-if="!isZh">
+              <section>
+                <h4 class="font-bold text-lg text-secondary">
+                  1. Archimedes' Principle
+                </h4>
+                <p>
+                  Any object wholly or partially immersed in a fluid experiences
+                  an upward buoyant force equal to the weight of the fluid it
+                  displaces:
+                </p>
+                <div class="bg-base-200 p-3 rounded-lg text-center my-2">
                   <MathLatex
-                    formula="F_d = -\left(c \, f_{\text{sub}} + 0.5(1 - f_{\text{sub}})\right) v_y"
+                    formula="F_b = \rho_f \, g \, V_{\text{sub}}"
+                    :inline="false"
                   />
-                  (full fluid drag applies only to the submerged fraction; air
-                  drag is minimal above the surface)
-                </li>
-                <li>
-                  <strong>Floor Normal / Apparent Weight:</strong>
-                  when a sinking object rests on the tank bottom,
-                  <MathLatex formula="N = \max(0,\, F_g - F_b)" /> balances the
-                  net downward force so <MathLatex formula="F_{\text{net}} = 0" />.
-                </li>
-              </ul>
-            </section>
+                </div>
+                <p>
+                  where <MathLatex formula="\rho_f" /> is the fluid density,
+                  <MathLatex formula="g" /> is gravitational acceleration, and
+                  <MathLatex formula="V_{\text{sub}}" /> is the submerged volume
+                  below the waterline (<MathLatex formula="y = 0" />).
+                </p>
+                <p class="text-xs opacity-80 mt-2">
+                  For uniform-height objects (crate, barrel, buoy, duck, anchor),
+                  submerged volume scales linearly with submerged depth ratio
+                  <MathLatex formula="u = h / H" />. For the spherical
+                  <strong>Iron Cannonball</strong>, the exact spherical-cap
+                  volume is used:
+                  <MathLatex formula="V_{\text{sub}} = V \cdot u^2 (3 - 2u)" />.
+                </p>
+              </section>
 
-            <section>
-              <h4 class="font-bold text-lg text-secondary">
-                3. Floating, Neutral, and Sinking Regimes
-              </h4>
-              <ul class="list-disc ml-6 space-y-1.5">
-                <li>
-                  <strong>Floating</strong>
-                  (<MathLatex formula="\rho_b < \rho_f" />): oscillates and
-                  settles at equilibrium with submerged fraction
-                  <MathLatex formula="f_{\text{eq}} = \rho_b / \rho_f" />.
-                </li>
-                <li>
-                  <strong>Neutral Buoyancy</strong>
-                  (<MathLatex formula="\rho_b = \rho_f" />): when fully
-                  submerged, <MathLatex formula="F_b = F_g" /> and the object
-                  hovers at any depth once drag stops its motion.
-                </li>
-                <li>
-                  <strong>Sinking</strong>
-                  (<MathLatex formula="\rho_b > \rho_f" />): gravity exceeds
-                  maximum buoyancy <MathLatex formula="\rho_f V g" />, so the
-                  object descends until resting on the tank floor.
-                </li>
-              </ul>
-            </section>
+              <section>
+                <h4 class="font-bold text-lg text-secondary">
+                  2. Equations of Motion &amp; Contact
+                </h4>
+                <p>
+                  The vertical dynamics are simulated inside a synchronized
+                  <code>cannon-es</code> rigid-body world with 4 sub-steps per
+                  frame and solid tank-floor collision at
+                  <MathLatex formula="y_{\text{floor}} = -3.2\text{ m}" />:
+                </p>
+                <div class="bg-base-200 p-3 rounded-lg text-center my-2">
+                  <MathLatex
+                    formula="m \, a_y = F_b - F_g + F_d + N"
+                    :inline="false"
+                  />
+                </div>
+                <ul class="list-disc ml-6 mt-2 space-y-1">
+                  <li>
+                    <strong>Weight:</strong>
+                    <MathLatex formula="F_g = m g = \rho_b V g" />
+                  </li>
+                  <li>
+                    <strong>Buoyancy:</strong>
+                    <MathLatex formula="F_b = \rho_f g V_{\text{sub}}" />
+                  </li>
+                  <li>
+                    <strong>Submerged Drag:</strong>
+                    <MathLatex
+                      formula="F_d = -\left(c \, f_{\text{sub}} + 0.5(1 - f_{\text{sub}})\right) v_y"
+                    />
+                    (full fluid drag applies only to the submerged fraction; air
+                    drag is minimal above the surface)
+                  </li>
+                  <li>
+                    <strong>Floor Normal / Apparent Weight:</strong>
+                    when a sinking object rests on the tank bottom,
+                    <MathLatex formula="N = \max(0,\, F_g - F_b)" /> balances the
+                    net downward force so <MathLatex formula="F_{\text{net}} = 0" />.
+                  </li>
+                </ul>
+              </section>
 
-            <section>
-              <h4 class="font-bold text-lg text-secondary">
-                4. Mechanical Energy Note
-              </h4>
-              <p>
-                Gravitational potential energy is referenced to the tank floor
-                (<MathLatex formula="U = m g (y - y_{\text{floor}})" />) and
-                kinetic energy is
-                <MathLatex formula="K = \frac{1}{2} m v_y^2" />. Because fluid
-                buoyancy and drag do external work on the object, total
-                mechanical energy <MathLatex formula="E = K + U" /> decreases as
-                oscillations damp toward equilibrium.
-              </p>
-            </section>
+              <section>
+                <h4 class="font-bold text-lg text-secondary">
+                  3. Floating, Neutral, and Sinking Regimes
+                </h4>
+                <ul class="list-disc ml-6 space-y-1.5">
+                  <li>
+                    <strong>Floating</strong>
+                    (<MathLatex formula="\rho_b < \rho_f" />): oscillates and
+                    settles at equilibrium with submerged fraction
+                    <MathLatex formula="f_{\text{eq}} = \rho_b / \rho_f" />.
+                  </li>
+                  <li>
+                    <strong>Neutral Buoyancy</strong>
+                    (<MathLatex formula="\rho_b = \rho_f" />): when fully
+                    submerged, <MathLatex formula="F_b = F_g" /> and the object
+                    hovers at any depth once drag stops its motion.
+                  </li>
+                  <li>
+                    <strong>Sinking</strong>
+                    (<MathLatex formula="\rho_b > \rho_f" />): gravity exceeds
+                    maximum buoyancy <MathLatex formula="\rho_f V g" />, so the
+                    object descends until resting on the tank floor.
+                  </li>
+                </ul>
+              </section>
 
-            <section class="pt-2 border-t border-base-300">
-              <h4 class="font-bold text-sm text-secondary mb-1.5">
-                5. 3D Asset Credits (CC BY 4.0)
-              </h4>
-              <p class="text-xs opacity-80 mb-2">
-                Free low-poly <code>.glb</code> models from
-                <a
-                  href="https://polyfork.dev"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class="link link-primary"
-                  >Polyfork</a
-                >
-                under CC BY 4.0:
-              </p>
-              <ul class="list-disc ml-5 text-xs space-y-0.5 opacity-80">
-                <li>
+              <section>
+                <h4 class="font-bold text-lg text-secondary">
+                  4. Mechanical Energy Note
+                </h4>
+                <p>
+                  Gravitational potential energy is referenced to the tank floor
+                  (<MathLatex formula="U = m g (y - y_{\text{floor}})" />) and
+                  kinetic energy is
+                  <MathLatex formula="K = \frac{1}{2} m v_y^2" />. Because fluid
+                  buoyancy and drag do external work on the object, total
+                  mechanical energy <MathLatex formula="E = K + U" /> decreases as
+                  oscillations damp toward equilibrium.
+                </p>
+              </section>
+
+              <section class="pt-2 border-t border-base-300">
+                <h4 class="font-bold text-sm text-secondary mb-1.5">
+                  5. 3D Asset Credits (CC BY 4.0)
+                </h4>
+                <p class="text-xs opacity-80 mb-2">
+                  Free low-poly <code>.glb</code> models from
                   <a
-                    href="https://polyfork.dev/asset/timber-crate-ba0739"
+                    href="https://polyfork.dev"
                     target="_blank"
                     rel="noopener noreferrer"
-                    class="link"
-                    >Timber Crate</a
+                    class="link link-primary"
+                    >Polyfork</a
                   >
-                  by Polyfork (588 tris)
-                </li>
-                <li>
+                  under CC BY 4.0:
+                </p>
+                <ul class="list-disc ml-5 text-xs space-y-0.5 opacity-80">
+                  <li>
+                    <a
+                      href="https://polyfork.dev/asset/timber-crate-ba0739"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="link"
+                      >Timber Crate</a
+                    >
+                    by Polyfork (588 tris)
+                  </li>
+                  <li>
+                    <a
+                      href="https://polyfork.dev/asset/oak-barrel-b65311"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="link"
+                      >Oak Barrel</a
+                    >
+                    by Polyfork (666 tris)
+                  </li>
+                  <li>
+                    <a
+                      href="https://polyfork.dev/asset/mooring-buoy-41c141"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="link"
+                      >Mooring Buoy</a
+                    >
+                    by Polyfork (1,130 tris)
+                  </li>
+                  <li>
+                    <a
+                      href="https://polyfork.dev/asset/rubber-duck-e41831"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="link"
+                      >Rubber Duck</a
+                    >
+                    by Polyfork (600 tris)
+                  </li>
+                  <li>
+                    <a
+                      href="https://polyfork.dev/asset/cannonball-f87cdc"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="link"
+                      >Cannonball</a
+                    >
+                    by Polyfork (338 tris)
+                  </li>
+                  <li>
+                    <a
+                      href="https://polyfork.dev/asset/admiralty-anchor-bd6882"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="link"
+                      >Admiralty Anchor</a
+                    >
+                    by Polyfork (560 tris)
+                  </li>
+                  <li>
+                    <a
+                      href="https://polyfork.dev/asset/lifebuoy-on-a-post-57421b"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="link"
+                      >Lifebuoy on a Post</a
+                    >
+                    by Polyfork (837 tris)
+                  </li>
+                  <li>
+                    <a
+                      href="https://polyfork.dev/asset/mooring-bollard-2d4bc9"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="link"
+                      >Mooring Bollard</a
+                    >
+                    by Polyfork (770 tris)
+                  </li>
+                  <li>
+                    <a
+                      href="https://polyfork.dev/asset/pier-rope-railing-616f5d"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="link"
+                      >Pier Rope Railing</a
+                    >
+                    by Polyfork (598 tris)
+                  </li>
+                  <li>
+                    <a
+                      href="https://polyfork.dev/asset/dive-marker-buoy-21beb7"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="link"
+                      >Dive Marker Buoy</a
+                    >
+                    by Polyfork (514 tris)
+                  </li>
+                  <li>
+                    <a
+                      href="https://polyfork.dev/asset/globe-lamp-346cb6"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="link"
+                      >Globe Lamp</a
+                    >
+                    by Polyfork (486 tris)
+                  </li>
+                  <li>
+                    <a
+                      href="https://polyfork.dev/asset/teaching-board-7ba611"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="link"
+                      >Teaching Board</a
+                    >
+                    by Polyfork (382 tris)
+                  </li>
+                  <li>
+                    <a
+                      href="https://polyfork.dev/asset/pine-tree-3ea075"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="link"
+                      >Pine Tree</a
+                    >
+                    by Polyfork (70 tris)
+                  </li>
+                </ul>
+              </section>
+            </template>
+            <template v-else>
+              <section>
+                <h4 class="font-bold text-lg text-secondary">
+                  1. 阿基米德原理
+                </h4>
+                <p>
+                  任何完全或部分浸入流體中的物體，都會受到一個向上的浮力，其大小等於該物體所排開的流體重量：
+                </p>
+                <div class="bg-base-200 p-3 rounded-lg text-center my-2">
+                  <MathLatex
+                    formula="F_b = \rho_f \, g \, V_{\text{sub}}"
+                    :inline="false"
+                  />
+                </div>
+                <p>
+                  其中 <MathLatex formula="\rho_f" /> 為流體密度、
+                  <MathLatex formula="g" /> 為重力加速度、
+                  <MathLatex formula="V_{\text{sub}}" /> 為水面（<MathLatex formula="y = 0" />）以下的沒入體積。
+                </p>
+                <p class="text-xs opacity-80 mt-2">
+                  對於等截面高度的物體（木箱、橡木桶、浮標、小鴨、錨），沒入體積與沒入深度比例
+                  <MathLatex formula="u = h / H" /> 成線性關係；
+                  對於球形的<strong>鐵砲彈</strong>，則採用精確的球冠體積公式：
+                  <MathLatex formula="V_{\text{sub}} = V \cdot u^2 (3 - 2u)" />。
+                </p>
+              </section>
+
+              <section>
+                <h4 class="font-bold text-lg text-secondary">
+                  2. 運動方程式與接觸力
+                </h4>
+                <p>
+                  垂直方向的動力學在同步的 <code>cannon-es</code> 剛體物理世界中以每幀 4 個子步模擬，
+                  並在槽底 <MathLatex formula="y_{\text{floor}} = -3.2\text{ m}" /> 處理碰撞：
+                </p>
+                <div class="bg-base-200 p-3 rounded-lg text-center my-2">
+                  <MathLatex
+                    formula="m \, a_y = F_b - F_g + F_d + N"
+                    :inline="false"
+                  />
+                </div>
+                <ul class="list-disc ml-6 mt-2 space-y-1">
+                  <li>
+                    <strong>重量：</strong>
+                    <MathLatex formula="F_g = m g = \rho_b V g" />
+                  </li>
+                  <li>
+                    <strong>浮力：</strong>
+                    <MathLatex formula="F_b = \rho_f g V_{\text{sub}}" />
+                  </li>
+                  <li>
+                    <strong>水中阻力：</strong>
+                    <MathLatex
+                      formula="F_d = -\left(c \, f_{\text{sub}} + 0.5(1 - f_{\text{sub}})\right) v_y"
+                    />
+                    （完整流體阻力僅作用於沒入部分，空氣阻力在水面以上極小）
+                  </li>
+                  <li>
+                    <strong>槽底正向力 / 視重：</strong>
+                    當下沉物體靜止於槽底時，
+                    <MathLatex formula="N = \max(0,\, F_g - F_b)" /> 會平衡向下的淨力，使
+                    <MathLatex formula="F_{\text{net}} = 0" />。
+                  </li>
+                </ul>
+              </section>
+
+              <section>
+                <h4 class="font-bold text-lg text-secondary">
+                  3. 上浮、懸浮與下沉
+                </h4>
+                <ul class="list-disc ml-6 space-y-1.5">
+                  <li>
+                    <strong>上浮</strong>
+                    （<MathLatex formula="\rho_b < \rho_f" />）：物體震盪後在平衡位置穩定浮起，
+                    平衡沒入比例為 <MathLatex formula="f_{\text{eq}} = \rho_b / \rho_f" />。
+                  </li>
+                  <li>
+                    <strong>中性浮力（懸浮）</strong>
+                    （<MathLatex formula="\rho_b = \rho_f" />）：完全沒入時
+                    <MathLatex formula="F_b = F_g" />，阻力使速度歸零後可在任意深度靜止懸浮。
+                  </li>
+                  <li>
+                    <strong>下沉</strong>
+                    （<MathLatex formula="\rho_b > \rho_f" />）：重力大於最大浮力
+                    <MathLatex formula="\rho_f V g" />，物體會沉降至水槽底部。
+                  </li>
+                </ul>
+              </section>
+
+              <section>
+                <h4 class="font-bold text-lg text-secondary">
+                  4. 力學能說明
+                </h4>
+                <p>
+                  重力位能以水槽底部作為零位能面（<MathLatex formula="U = m g (y - y_{\text{floor}})" />），
+                  動能為 <MathLatex formula="K = \frac{1}{2} m v_y^2" />。
+                  由於流體浮力與阻力對物體作外功，總力學能
+                  <MathLatex formula="E = K + U" /> 會隨震盪衰減至平衡而減少。
+                </p>
+              </section>
+
+              <section class="pt-2 border-t border-base-300">
+                <h4 class="font-bold text-sm text-secondary mb-1.5">
+                  5. 3D 素材授權聲明（CC BY 4.0）
+                </h4>
+                <p class="text-xs opacity-80 mb-2">
+                  免費低多邊形 <code>.glb</code> 模型來自
                   <a
-                    href="https://polyfork.dev/asset/oak-barrel-b65311"
+                    href="https://polyfork.dev"
                     target="_blank"
                     rel="noopener noreferrer"
-                    class="link"
-                    >Oak Barrel</a
+                    class="link link-primary"
+                    >Polyfork</a
                   >
-                  by Polyfork (666 tris)
-                </li>
-                <li>
-                  <a
-                    href="https://polyfork.dev/asset/mooring-buoy-41c141"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    class="link"
-                    >Mooring Buoy</a
-                  >
-                  by Polyfork (1,130 tris)
-                </li>
-                <li>
-                  <a
-                    href="https://polyfork.dev/asset/rubber-duck-e41831"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    class="link"
-                    >Rubber Duck</a
-                  >
-                  by Polyfork (600 tris)
-                </li>
-                <li>
-                  <a
-                    href="https://polyfork.dev/asset/cannonball-f87cdc"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    class="link"
-                    >Cannonball</a
-                  >
-                  by Polyfork (338 tris)
-                </li>
-                <li>
-                  <a
-                    href="https://polyfork.dev/asset/admiralty-anchor-bd6882"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    class="link"
-                    >Admiralty Anchor</a
-                  >
-                  by Polyfork (560 tris)
-                </li>
-                <li>
-                  <a
-                    href="https://polyfork.dev/asset/lifebuoy-on-a-post-57421b"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    class="link"
-                    >Lifebuoy on a Post</a
-                  >
-                  by Polyfork (837 tris)
-                </li>
-                <li>
-                  <a
-                    href="https://polyfork.dev/asset/mooring-bollard-2d4bc9"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    class="link"
-                    >Mooring Bollard</a
-                  >
-                  by Polyfork (770 tris)
-                </li>
-                <li>
-                  <a
-                    href="https://polyfork.dev/asset/pier-rope-railing-616f5d"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    class="link"
-                    >Pier Rope Railing</a
-                  >
-                  by Polyfork (598 tris)
-                </li>
-                <li>
-                  <a
-                    href="https://polyfork.dev/asset/dive-marker-buoy-21beb7"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    class="link"
-                    >Dive Marker Buoy</a
-                  >
-                  by Polyfork (514 tris)
-                </li>
-                <li>
-                  <a
-                    href="https://polyfork.dev/asset/globe-lamp-346cb6"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    class="link"
-                    >Globe Lamp</a
-                  >
-                  by Polyfork (486 tris)
-                </li>
-                <li>
-                  <a
-                    href="https://polyfork.dev/asset/teaching-board-7ba611"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    class="link"
-                    >Teaching Board</a
-                  >
-                  by Polyfork (382 tris)
-                </li>
-                <li>
-                  <a
-                    href="https://polyfork.dev/asset/pine-tree-3ea075"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    class="link"
-                    >Pine Tree</a
-                  >
-                  by Polyfork (70 tris)
-                </li>
-              </ul>
-            </section>
+                  （CC BY 4.0）：
+                </p>
+                <ul class="list-disc ml-5 text-xs space-y-0.5 opacity-80">
+                  <li>
+                    <a
+                      href="https://polyfork.dev/asset/timber-crate-ba0739"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="link"
+                      >Timber Crate</a
+                    >
+                    by Polyfork (588 tris)
+                  </li>
+                  <li>
+                    <a
+                      href="https://polyfork.dev/asset/oak-barrel-b65311"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="link"
+                      >Oak Barrel</a
+                    >
+                    by Polyfork (666 tris)
+                  </li>
+                  <li>
+                    <a
+                      href="https://polyfork.dev/asset/mooring-buoy-41c141"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="link"
+                      >Mooring Buoy</a
+                    >
+                    by Polyfork (1,130 tris)
+                  </li>
+                  <li>
+                    <a
+                      href="https://polyfork.dev/asset/rubber-duck-e41831"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="link"
+                      >Rubber Duck</a
+                    >
+                    by Polyfork (600 tris)
+                  </li>
+                  <li>
+                    <a
+                      href="https://polyfork.dev/asset/cannonball-f87cdc"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="link"
+                      >Cannonball</a
+                    >
+                    by Polyfork (338 tris)
+                  </li>
+                  <li>
+                    <a
+                      href="https://polyfork.dev/asset/admiralty-anchor-bd6882"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="link"
+                      >Admiralty Anchor</a
+                    >
+                    by Polyfork (560 tris)
+                  </li>
+                  <li>
+                    <a
+                      href="https://polyfork.dev/asset/lifebuoy-on-a-post-57421b"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="link"
+                      >Lifebuoy on a Post</a
+                    >
+                    by Polyfork (837 tris)
+                  </li>
+                  <li>
+                    <a
+                      href="https://polyfork.dev/asset/mooring-bollard-2d4bc9"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="link"
+                      >Mooring Bollard</a
+                    >
+                    by Polyfork (770 tris)
+                  </li>
+                  <li>
+                    <a
+                      href="https://polyfork.dev/asset/pier-rope-railing-616f5d"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="link"
+                      >Pier Rope Railing</a
+                    >
+                    by Polyfork (598 tris)
+                  </li>
+                  <li>
+                    <a
+                      href="https://polyfork.dev/asset/dive-marker-buoy-21beb7"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="link"
+                      >Dive Marker Buoy</a
+                    >
+                    by Polyfork (514 tris)
+                  </li>
+                  <li>
+                    <a
+                      href="https://polyfork.dev/asset/globe-lamp-346cb6"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="link"
+                      >Globe Lamp</a
+                    >
+                    by Polyfork (486 tris)
+                  </li>
+                  <li>
+                    <a
+                      href="https://polyfork.dev/asset/teaching-board-7ba611"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="link"
+                      >Teaching Board</a
+                    >
+                    by Polyfork (382 tris)
+                  </li>
+                  <li>
+                    <a
+                      href="https://polyfork.dev/asset/pine-tree-3ea075"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="link"
+                      >Pine Tree</a
+                    >
+                    by Polyfork (70 tris)
+                  </li>
+                </ul>
+              </section>
+            </template>
           </div>
 
           <div class="modal-action mt-6">
             <button class="btn btn-primary" @click="showHelpModal = false">
-              Got it!
+              {{ ui.gotIt }}
             </button>
           </div>
         </div>
         <form method="dialog" class="modal-backdrop">
-          <button @click="showHelpModal = false">close</button>
+          <button @click="showHelpModal = false">{{ ui.close }}</button>
         </form>
       </dialog>
     </div>
@@ -424,7 +676,7 @@
     <!-- Draggable Divider -->
     <div
       class="w-2 bg-base-300 hover:bg-primary cursor-col-resize flex items-center justify-center transition-colors z-20 select-none shrink-0"
-      title="Drag to resize sidebar"
+      :title="ui.dragResizeTitle"
       @mousedown="startResize"
     >
       <div class="w-1 h-8 bg-base-content/25 rounded"></div>
@@ -440,11 +692,11 @@
       >
         <h1 class="text-lg font-bold flex items-center gap-2 truncate">
           <Icon name="lucide:sliders-horizontal" class="h-5 w-5 text-primary" />
-          Settings &amp; Data
+          {{ ui.sidebarTitle }}
         </h1>
         <button
           class="btn btn-ghost btn-xs"
-          title="Reset camera view"
+          :title="ui.resetCameraTitle"
           @click="resetCameraView"
         >
           <Icon name="lucide:camera" class="h-4 w-4" />
@@ -458,7 +710,7 @@
         >
           <input type="checkbox" checked />
           <div class="collapse-title text-base font-semibold">
-            Control Panel
+            {{ ui.controlPanel }}
           </div>
           <div class="collapse-content space-y-3">
             <!-- Action Buttons -->
@@ -470,11 +722,11 @@
                   :disabled="isRunning && !isPaused"
                 >
                   <Icon name="lucide:play" class="h-4 w-4" />
-                  Start
+                  {{ ui.start }}
                 </button>
                 <button class="btn btn-error btn-sm" @click="resetSimulation">
                   <Icon name="lucide:rotate-ccw" class="h-4 w-4" />
-                  Restart
+                  {{ ui.restart }}
                 </button>
               </div>
               <button
@@ -486,12 +738,12 @@
                   :name="isPaused ? 'lucide:play' : 'lucide:pause'"
                   class="h-4 w-4"
                 />
-                {{ isPaused ? "Resume" : "Pause" }}
+                {{ isPaused ? ui.resume : ui.pause }}
               </button>
             </div>
 
             <div class="divider my-0.5 text-xs font-semibold opacity-70">
-              Test Object
+              {{ ui.testObject }}
             </div>
 
             <!-- Object Selector -->
@@ -506,7 +758,7 @@
                   :key="opt.id"
                   :value="opt.id"
                 >
-                  {{ opt.label }} (default {{ opt.defaultDensity }} kg/m³)
+                  {{ getObjectLabel(opt.id) }} ({{ ui.defaultLabel }} {{ opt.defaultDensity }} kg/m³)
                 </option>
               </select>
             </div>
@@ -514,7 +766,7 @@
             <!-- Object Density -->
             <div class="form-control w-full">
               <label class="label py-0.5">
-                <span class="label-text text-xs">Object Density (ρ<sub>b</sub>)</span>
+                <span class="label-text text-xs">{{ ui.objectDensity }} (ρ<sub>b</sub>)</span>
                 <span class="label-text-alt font-mono font-bold text-xs"
                   >{{ params.blockDensity }} kg/m³</span
                 >
@@ -533,7 +785,7 @@
             <!-- Object Volume -->
             <div class="form-control w-full">
               <label class="label py-0.5">
-                <span class="label-text text-xs">Object Volume (V)</span>
+                <span class="label-text text-xs">{{ ui.objectVolume }} (V)</span>
                 <span class="label-text-alt font-mono font-bold text-xs"
                   >{{ params.volume.toFixed(1) }} m³ ({{
                     objectMass.toFixed(0)
@@ -555,7 +807,7 @@
             <!-- Initial Height -->
             <div class="form-control w-full">
               <label class="label py-0.5">
-                <span class="label-text text-xs">Initial Height (y<sub>0</sub>)</span>
+                <span class="label-text text-xs">{{ ui.initialHeight }} (y<sub>0</sub>)</span>
                 <span class="label-text-alt font-mono font-bold text-xs"
                   >{{ params.initialHeight.toFixed(1) }} m</span
                 >
@@ -572,13 +824,13 @@
             </div>
 
             <div class="divider my-0.5 text-xs font-semibold opacity-70">
-              Fluid &amp; Environment
+              {{ ui.fluidAndEnv }}
             </div>
 
             <!-- Fluid Density -->
             <div class="form-control w-full">
               <label class="label py-0.5">
-                <span class="label-text text-xs">Fluid Density (ρ<sub>f</sub>)</span>
+                <span class="label-text text-xs">{{ ui.fluidDensity }} (ρ<sub>f</sub>)</span>
                 <span class="label-text-alt font-mono font-bold text-xs"
                   >{{ params.fluidDensity }} kg/m³</span
                 >
@@ -604,7 +856,7 @@
                   "
                   @click="setFluidPreset(preset.density)"
                 >
-                  {{ preset.label }}
+                  {{ getFluidLabel(preset.label) }}
                 </button>
               </div>
             </div>
@@ -612,7 +864,7 @@
             <!-- Drag Coefficient -->
             <div class="form-control w-full">
               <label class="label py-0.5">
-                <span class="label-text text-xs">Fluid Drag Coeff (c)</span>
+                <span class="label-text text-xs">{{ ui.dragCoeff }} (c)</span>
                 <span class="label-text-alt font-mono font-bold text-xs"
                   >{{ params.dragCoeff }} N·s/m</span
                 >
@@ -631,7 +883,7 @@
             <!-- Gravity -->
             <div class="form-control w-full">
               <label class="label py-0.5">
-                <span class="label-text text-xs">Gravity (g)</span>
+                <span class="label-text text-xs">{{ ui.gravity }} (g)</span>
                 <span class="label-text-alt font-mono font-bold text-xs"
                   >{{ params.gravity.toFixed(2) }} m/s²</span
                 >
@@ -655,7 +907,7 @@
                   "
                   @click="setGravity(9.81)"
                 >
-                  Earth
+                  {{ ui.earth }}
                 </button>
                 <button
                   class="btn btn-xs flex-1"
@@ -666,7 +918,7 @@
                   "
                   @click="setGravity(3.72)"
                 >
-                  Mars
+                  {{ ui.mars }}
                 </button>
                 <button
                   class="btn btn-xs flex-1"
@@ -677,7 +929,7 @@
                   "
                   @click="setGravity(1.62)"
                 >
-                  Moon
+                  {{ ui.moon }}
                 </button>
               </div>
             </div>
@@ -714,33 +966,23 @@
         >
           <input type="checkbox" checked />
           <div class="collapse-title text-base font-semibold">
-            Analysis Charts
+            {{ ui.analysisCharts }}
           </div>
           <div class="collapse-content">
             <div class="form-control w-full mb-2">
               <label class="label py-0.5">
-                <span class="label-text text-xs">Plot Variable</span>
+                <span class="label-text text-xs">{{ ui.plotVariable }}</span>
               </label>
               <select
                 v-model="chartConfig.variable"
                 class="select select-bordered select-sm w-full"
                 @change="updateChart"
               >
-                <option value="position">
-                  Position y &amp; Equilibrium vs Time (m vs s)
-                </option>
-                <option value="velocity">
-                  Vertical Velocity v vs Time (m/s vs s)
-                </option>
-                <option value="forces">
-                  Forces Fg / Fb / Fd / Fnet vs Time (N vs s)
-                </option>
-                <option value="submerged">
-                  Submerged Fraction vs Time (% vs s)
-                </option>
-                <option value="energy">
-                  Energy K / U / E vs Time (J vs s)
-                </option>
+                <option value="position">{{ ui.optPosition }}</option>
+                <option value="velocity">{{ ui.optVelocity }}</option>
+                <option value="forces">{{ ui.optForces }}</option>
+                <option value="submerged">{{ ui.optSubmerged }}</option>
+                <option value="energy">{{ ui.optEnergy }}</option>
               </select>
             </div>
 
@@ -756,7 +998,7 @@
               @click="exportChartCSV"
             >
               <Icon name="lucide:download" class="h-3.5 w-3.5" />
-              Export Chart Data (CSV)
+              {{ ui.exportChartCsv }}
             </button>
           </div>
         </div>
@@ -766,63 +1008,63 @@
           class="collapse collapse-arrow bg-base-100 border border-base-300 rounded-box"
         >
           <input type="checkbox" checked />
-          <div class="collapse-title text-base font-semibold">Live Data</div>
+          <div class="collapse-title text-base font-semibold">{{ ui.liveData }}</div>
           <div class="collapse-content">
             <div class="overflow-x-auto">
               <table class="table table-xs w-full">
                 <tbody>
                   <tr>
-                    <td class="font-semibold">Time (t)</td>
+                    <td class="font-semibold">{{ ui.rowTime }}</td>
                     <td class="font-mono text-right">{{ liveData.t }} s</td>
                   </tr>
                   <tr>
-                    <td class="font-semibold">Center Position (y)</td>
+                    <td class="font-semibold">{{ ui.rowCenterY }}</td>
                     <td class="font-mono text-right">{{ liveData.y }} m</td>
                   </tr>
                   <tr>
-                    <td class="font-semibold">Velocity (v<sub>y</sub>)</td>
+                    <td class="font-semibold">{{ ui.rowVelocity }} (v<sub>y</sub>)</td>
                     <td class="font-mono text-right">{{ liveData.vy }} m/s</td>
                   </tr>
                   <tr>
-                    <td class="font-semibold">Acceleration (a<sub>y</sub>)</td>
+                    <td class="font-semibold">{{ ui.rowAccel }} (a<sub>y</sub>)</td>
                     <td class="font-mono text-right">{{ liveData.ay }} m/s²</td>
                   </tr>
                   <tr>
-                    <td class="font-semibold">Submerged Volume (V<sub>sub</sub>)</td>
+                    <td class="font-semibold">{{ ui.rowSubmergedVol }} (V<sub>sub</sub>)</td>
                     <td class="font-mono text-right">
                       {{ liveData.vSub }} m³ ({{ liveData.submergedPct }}%)
                     </td>
                   </tr>
                   <tr class="text-error">
-                    <td class="font-semibold">Weight (F<sub>g</sub>)</td>
+                    <td class="font-semibold">{{ ui.rowWeight }} (F<sub>g</sub>)</td>
                     <td class="font-mono text-right">{{ liveData.fg }} N</td>
                   </tr>
                   <tr class="text-info">
-                    <td class="font-semibold">Buoyancy (F<sub>b</sub>)</td>
+                    <td class="font-semibold">{{ ui.rowBuoyancy }} (F<sub>b</sub>)</td>
                     <td class="font-mono text-right">{{ liveData.fb }} N</td>
                   </tr>
                   <tr class="text-warning">
-                    <td class="font-semibold">Drag (F<sub>d</sub>)</td>
+                    <td class="font-semibold">{{ ui.rowDrag }} (F<sub>d</sub>)</td>
                     <td class="font-mono text-right">{{ liveData.fd }} N</td>
                   </tr>
                   <tr class="text-success">
-                    <td class="font-semibold">Floor Normal / W<sub>app</sub></td>
+                    <td class="font-semibold">{{ ui.rowNormal }} / W<sub>app</sub></td>
                     <td class="font-mono text-right">{{ liveData.normal }} N</td>
                   </tr>
                   <tr class="font-bold">
-                    <td>Net Force (F<sub>net</sub>)</td>
+                    <td>{{ ui.rowNetForce }} (F<sub>net</sub>)</td>
                     <td class="font-mono text-right">{{ liveData.fnet }} N</td>
                   </tr>
                   <tr>
-                    <td class="font-semibold">Kinetic Energy (K)</td>
+                    <td class="font-semibold">{{ ui.rowKe }}</td>
                     <td class="font-mono text-right">{{ liveData.ke }} J</td>
                   </tr>
                   <tr>
-                    <td class="font-semibold">Potential Energy (U)</td>
+                    <td class="font-semibold">{{ ui.rowPe }}</td>
                     <td class="font-mono text-right">{{ liveData.pe }} J</td>
                   </tr>
                   <tr>
-                    <td class="font-semibold">Mechanical Energy (E)</td>
+                    <td class="font-semibold">{{ ui.rowTotalE }}</td>
                     <td class="font-mono text-right">{{ liveData.eTotal }} J</td>
                   </tr>
                 </tbody>
@@ -835,7 +1077,7 @@
               @click="exportLogsToCSV"
             >
               <Icon name="lucide:download" class="h-4 w-4" />
-              Export Simulation Data (CSV)
+              {{ ui.exportSimCsv }}
             </button>
           </div>
         </div>
@@ -849,6 +1091,7 @@ import {
   ref,
   reactive,
   computed,
+  watch,
   onMounted,
   onBeforeUnmount,
   shallowRef,
@@ -984,6 +1227,194 @@ const FLUID_PRESETS = [
 ];
 
 // --- Refs & Reactive State ---
+const { locale } = useI18n();
+const isZh = computed(() => locale.value === "zh-TW");
+const ui = computed(() =>
+  isZh.value
+    ? {
+        loadingAssets: "正在載入低多邊形 3D 模型...",
+        assetFallback: "部分 3D 模型載入失敗，已改用替代幾何模型。",
+        hudTitle: "浮力與阿基米德實驗室",
+        statusLabel: "狀態",
+        statusReady: "準備中",
+        statusPaused: "已暫停",
+        statusRunning: "模擬中",
+        hudTime: "時間",
+        hudCenterY: "中心高度 y",
+        hudSubmerged: "沒入比例",
+        hudRatio: "密度比",
+        toggleForcesTitle: "切換受力向量",
+        forces: "受力",
+        toggleTargetTitle: "切換平衡位置標記",
+        target: "目標",
+        helpTitle: "物理解說",
+        legendWeight: "重量",
+        legendBuoyancy: "浮力",
+        legendDrag: "阻力",
+        legendNormal: "槽底正向力",
+        modalTitle: "物理概念：浮力與阿基米德原理",
+        gotIt: "了解！",
+        close: "關閉",
+        dragResizeTitle: "拖曳以調整側邊欄寬度",
+        sidebarTitle: "設定與數據",
+        resetCameraTitle: "重設相機視角",
+        controlPanel: "控制面板",
+        start: "開始",
+        restart: "重新開始",
+        resume: "繼續",
+        pause: "暫停",
+        testObject: "測試物體",
+        defaultLabel: "預設",
+        objectDensity: "物體密度",
+        objectVolume: "物體體積",
+        initialHeight: "初始高度",
+        fluidAndEnv: "流體與環境",
+        fluidDensity: "流體密度",
+        dragCoeff: "流體阻力係數",
+        gravity: "重力加速度",
+        earth: "地球",
+        mars: "火星",
+        moon: "月球",
+        analysisCharts: "分析圖表",
+        plotVariable: "繪圖變數",
+        optPosition: "位置 y 與平衡位置對時間 (m vs s)",
+        optVelocity: "垂直速度 v 對時間 (m/s vs s)",
+        optForces: "受力 Fg / Fb / Fd / Fnet 對時間 (N vs s)",
+        optSubmerged: "沒入比例對時間 (% vs s)",
+        optEnergy: "能量 K / U / E 對時間 (J vs s)",
+        exportChartCsv: "匯出圖表資料 (CSV)",
+        liveData: "即時數據",
+        rowTime: "時間 (t)",
+        rowCenterY: "中心位置 (y)",
+        rowVelocity: "速度",
+        rowAccel: "加速度",
+        rowSubmergedVol: "沒入體積",
+        rowWeight: "重量",
+        rowBuoyancy: "浮力",
+        rowDrag: "阻力",
+        rowNormal: "槽底正向力",
+        rowNetForce: "合力",
+        rowKe: "動能 (K)",
+        rowPe: "位能 (U)",
+        rowTotalE: "力學能 (E)",
+        exportSimCsv: "匯出模擬數據 (CSV)",
+        chartTimeAxis: "時間 t (s)",
+        chartValueAxis: "數值",
+        chartPosYAxis: "中心位置 y (m)",
+        chartWaterline: "水面 (0 m)",
+        chartEqLine: "平衡位置 y_eq (m)",
+        chartVelYAxis: "速度 v_y (m/s)",
+        chartForceAxis: "力 (N)",
+        chartSubAxis: "沒入比例 (%)",
+        chartSubLabel: "沒入比例 (%)",
+        chartEnergyAxis: "能量 (J)",
+      }
+    : {
+        loadingAssets: "Loading low-poly 3D assets...",
+        assetFallback: "Some 3D models failed to load; using fallback geometry.",
+        hudTitle: "Buoyancy & Archimedes Lab",
+        statusLabel: "Status",
+        statusReady: "READY",
+        statusPaused: "PAUSED",
+        statusRunning: "RUNNING",
+        hudTime: "Time",
+        hudCenterY: "Center y",
+        hudSubmerged: "Submerged",
+        hudRatio: "Ratio",
+        toggleForcesTitle: "Toggle Force Vectors",
+        forces: "Forces",
+        toggleTargetTitle: "Toggle Equilibrium Marker",
+        target: "Target",
+        helpTitle: "Physics Explanation",
+        legendWeight: "Weight",
+        legendBuoyancy: "Buoyancy",
+        legendDrag: "Drag",
+        legendNormal: "Floor Normal",
+        modalTitle: "Physics Concepts: Buoyancy & Archimedes' Principle",
+        gotIt: "Got it!",
+        close: "close",
+        dragResizeTitle: "Drag to resize sidebar",
+        sidebarTitle: "Settings & Data",
+        resetCameraTitle: "Reset camera view",
+        controlPanel: "Control Panel",
+        start: "Start",
+        restart: "Restart",
+        resume: "Resume",
+        pause: "Pause",
+        testObject: "Test Object",
+        defaultLabel: "default",
+        objectDensity: "Object Density",
+        objectVolume: "Object Volume",
+        initialHeight: "Initial Height",
+        fluidAndEnv: "Fluid & Environment",
+        fluidDensity: "Fluid Density",
+        dragCoeff: "Fluid Drag Coeff",
+        gravity: "Gravity",
+        earth: "Earth",
+        mars: "Mars",
+        moon: "Moon",
+        analysisCharts: "Analysis Charts",
+        plotVariable: "Plot Variable",
+        optPosition: "Position y & Equilibrium vs Time (m vs s)",
+        optVelocity: "Vertical Velocity v vs Time (m/s vs s)",
+        optForces: "Forces Fg / Fb / Fd / Fnet vs Time (N vs s)",
+        optSubmerged: "Submerged Fraction vs Time (% vs s)",
+        optEnergy: "Energy K / U / E vs Time (J vs s)",
+        exportChartCsv: "Export Chart Data (CSV)",
+        liveData: "Live Data",
+        rowTime: "Time (t)",
+        rowCenterY: "Center Position (y)",
+        rowVelocity: "Velocity",
+        rowAccel: "Acceleration",
+        rowSubmergedVol: "Submerged Volume",
+        rowWeight: "Weight",
+        rowBuoyancy: "Buoyancy",
+        rowDrag: "Drag",
+        rowNormal: "Floor Normal",
+        rowNetForce: "Net Force",
+        rowKe: "Kinetic Energy (K)",
+        rowPe: "Potential Energy (U)",
+        rowTotalE: "Mechanical Energy (E)",
+        exportSimCsv: "Export Simulation Data (CSV)",
+        chartTimeAxis: "Time t (s)",
+        chartValueAxis: "Value",
+        chartPosYAxis: "Center Position y (m)",
+        chartWaterline: "Waterline (0 m)",
+        chartEqLine: "Equilibrium y_eq (m)",
+        chartVelYAxis: "Velocity v_y (m/s)",
+        chartForceAxis: "Force (N)",
+        chartSubAxis: "Submerged Fraction (%)",
+        chartSubLabel: "Submerged (%)",
+        chartEnergyAxis: "Energy (J)",
+      }
+);
+
+function getObjectLabel(id: TestObjectId): string {
+  if (!isZh.value) {
+    return OBJECT_OPTIONS.find((o) => o.id === id)?.label ?? id;
+  }
+  const map: Record<TestObjectId, string> = {
+    crate: "木箱",
+    barrel: "橡木桶",
+    buoy: "繫泊浮標",
+    duck: "橡膠小鴨",
+    cannonball: "鐵砲彈",
+    anchor: "海軍錨",
+  };
+  return map[id];
+}
+
+function getFluidLabel(label: string): string {
+  if (!isZh.value) return label;
+  const map: Record<string, string> = {
+    Oil: "油",
+    Water: "淡水",
+    Sea: "海水",
+    Brine: "濃鹽水",
+  };
+  return map[label] ?? label;
+}
+
 const canvasContainer = ref<HTMLElement | null>(null);
 const canvasRef = ref<HTMLCanvasElement | null>(null);
 const chartCanvasRef = ref<HTMLCanvasElement | null>(null);
@@ -1087,22 +1518,28 @@ const regimeSummaryText = computed(() => {
   const ratio = params.blockDensity / params.fluidDensity;
   if (buoyancyRegime.value === "float") {
     const yEq = equilibriumCenterY.value ?? 0;
-    return `Floats: ${(ratio * 100).toFixed(1)}% submerged (eq. y = ${yEq.toFixed(2)} m)`;
+    return isZh.value
+      ? `上浮：沒入 ${(ratio * 100).toFixed(1)}%（平衡位置 y = ${yEq.toFixed(2)} m）`
+      : `Floats: ${(ratio * 100).toFixed(1)}% submerged (eq. y = ${yEq.toFixed(2)} m)`;
   }
   if (buoyancyRegime.value === "neutral") {
-    return "Neutral buoyancy: hovers submerged when velocity reaches 0.";
+    return isZh.value
+      ? "中性浮力：速度歸零後將在水中懸浮。"
+      : "Neutral buoyancy: hovers submerged when velocity reaches 0.";
   }
   const apparentWeight =
     (params.blockDensity - params.fluidDensity) *
     params.volume *
     params.gravity;
-  return `Sinks: settles on tank floor (W_app = ${apparentWeight.toFixed(0)} N)`;
+  return isZh.value
+    ? `下沉：將沉至槽底（視重 W_app = ${apparentWeight.toFixed(0)} N）`
+    : `Sinks: settles on tank floor (W_app = ${apparentWeight.toFixed(0)} N)`;
 });
 
 const simulationStatus = computed(() => {
-  if (!isRunning.value) return "READY";
-  if (isPaused.value) return "PAUSED";
-  return "RUNNING";
+  if (!isRunning.value) return ui.value.statusReady;
+  if (isPaused.value) return ui.value.statusPaused;
+  return ui.value.statusRunning;
 });
 
 const statusColorClass = computed(() => {
@@ -1177,6 +1614,10 @@ let lastWaterHitContact = false;
 const disposableTextures: THREE.Texture[] = [];
 const disposableGeometries: THREE.BufferGeometry[] = [];
 const disposableMaterials: THREE.Material[] = [];
+
+watch(locale, () => {
+  updateChart();
+});
 
 // --- Lifecycle ---
 onMounted(async () => {
@@ -2514,11 +2955,11 @@ function initChart() {
       },
       scales: {
         x: {
-          title: { display: true, text: "Time t (s)", font: { size: 10 } },
+          title: { display: true, text: ui.value.chartTimeAxis, font: { size: 10 } },
           ticks: { maxTicksLimit: 7, font: { size: 9 } },
         },
         y: {
-          title: { display: true, text: "Value", font: { size: 10 } },
+          title: { display: true, text: ui.value.chartValueAxis, font: { size: 10 } },
           ticks: { font: { size: 9 } },
         },
       },
@@ -2540,6 +2981,11 @@ function updateChart() {
   if (!chartInstance) return;
   const data = getDownsampledLogs();
   const labels = data.map((l) => l.time.toFixed(2));
+  const xScale = chartInstance.options.scales!.x as {
+    title?: { display: boolean; text: string; font: { size: number } };
+  };
+  if (xScale.title) xScale.title.text = ui.value.chartTimeAxis;
+
   const yScale = chartInstance.options.scales!.y as {
     title?: { display: boolean; text: string; font: { size: number } };
   };
@@ -2556,7 +3002,7 @@ function updateChart() {
 
   switch (chartConfig.variable) {
     case "position":
-      if (yScale.title) yScale.title.text = "Center Position y (m)";
+      if (yScale.title) yScale.title.text = ui.value.chartPosYAxis;
       datasets = [
         {
           label: "y (m)",
@@ -2567,7 +3013,7 @@ function updateChart() {
           tension: 0.1,
         },
         {
-          label: "Waterline (0 m)",
+          label: ui.value.chartWaterline,
           data: data.map(() => 0),
           borderColor: "#94a3b8",
           borderWidth: 1,
@@ -2578,7 +3024,7 @@ function updateChart() {
       ];
       if (equilibriumCenterY.value !== null) {
         datasets.push({
-          label: "Equilibrium y_eq (m)",
+          label: ui.value.chartEqLine,
           data: data.map(() => equilibriumCenterY.value),
           borderColor: "#10b981",
           borderWidth: 1.5,
@@ -2589,7 +3035,7 @@ function updateChart() {
       }
       break;
     case "velocity":
-      if (yScale.title) yScale.title.text = "Velocity v_y (m/s)";
+      if (yScale.title) yScale.title.text = ui.value.chartVelYAxis;
       datasets = [
         {
           label: "v_y (m/s)",
@@ -2602,7 +3048,7 @@ function updateChart() {
       ];
       break;
     case "forces":
-      if (yScale.title) yScale.title.text = "Force (N)";
+      if (yScale.title) yScale.title.text = ui.value.chartForceAxis;
       datasets = [
         {
           label: "Fg (N)",
@@ -2639,10 +3085,10 @@ function updateChart() {
       ];
       break;
     case "submerged":
-      if (yScale.title) yScale.title.text = "Submerged Fraction (%)";
+      if (yScale.title) yScale.title.text = ui.value.chartSubAxis;
       datasets = [
         {
-          label: "Submerged (%)",
+          label: ui.value.chartSubLabel,
           data: data.map((l) => l.submergedPct),
           borderColor: "#0891b2",
           borderWidth: 2,
@@ -2652,7 +3098,7 @@ function updateChart() {
       ];
       break;
     case "energy":
-      if (yScale.title) yScale.title.text = "Energy (J)";
+      if (yScale.title) yScale.title.text = ui.value.chartEnergyAxis;
       datasets = [
         {
           label: "K (J)",

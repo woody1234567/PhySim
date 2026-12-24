@@ -1,8 +1,8 @@
 <template>
   <div
-    class="card bg-base-100 w-96 shadow-xl hover:shadow-2xl transition-shadow duration-300"
+    class="card bg-base-100 w-full max-w-sm mx-auto shadow-xl hover:shadow-2xl transition-shadow duration-300 border border-base-200/70"
   >
-    <figure class="px-10 pt-10">
+    <figure class="px-8 pt-8">
       <img
         :src="image"
         :alt="title"
@@ -10,16 +10,20 @@
       />
     </figure>
     <div class="card-body items-center text-center">
-      <h2 class="card-title">{{ title }}</h2>
-      <p>{{ description }}</p>
+      <h3 class="card-title">{{ title }}</h3>
+      <p class="text-sm text-base-content/75">{{ description }}</p>
       <div class="card-actions mt-4">
-        <NuxtLink :to="to" class="btn btn-primary">Try Simulation</NuxtLink>
+        <NuxtLink :to="to" class="btn btn-primary">
+          {{ t.home.trySimulation }}
+        </NuxtLink>
       </div>
     </div>
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
+const { t } = useI18n();
+
 defineProps({
   title: {
     type: String,

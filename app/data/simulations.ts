@@ -1,0 +1,414 @@
+import type { LocalizedText } from "~/composables/useI18n";
+
+export type SimulationCategoryId =
+  | "mechanics"
+  | "oscillations-waves"
+  | "gravity-astronomy"
+  | "fluids-thermodynamics"
+  | "modern-physics";
+
+export interface SimulationCategory {
+  id: SimulationCategoryId;
+  title: LocalizedText;
+  description: LocalizedText;
+  icon: string;
+}
+
+export interface SimulationItem {
+  id: string;
+  title: LocalizedText;
+  description: LocalizedText;
+  image: string;
+  to: string;
+  icon: string;
+  category: SimulationCategoryId;
+  keywords: string[];
+}
+
+export const SIM_CATEGORIES: SimulationCategory[] = [
+  {
+    id: "mechanics",
+    title: {
+      en: "Classical Mechanics",
+      "zh-TW": "古典力學",
+    },
+    description: {
+      en: "Motion, forces, energy, momentum, friction, and rigid-body collisions.",
+      "zh-TW": "運動學、力、能量、動量守恆、摩擦力與碰撞模擬。",
+    },
+    icon: "lucide:move-up-right",
+  },
+  {
+    id: "oscillations-waves",
+    title: {
+      en: "Oscillations & Waves",
+      "zh-TW": "振動與波動",
+    },
+    description: {
+      en: "Periodic motion, harmonic oscillators, damping, and acoustic wave shifts.",
+      "zh-TW": "週期運動、簡諧振動、阻尼效應與聲波頻率變化。",
+    },
+    icon: "lucide:waves",
+  },
+  {
+    id: "gravity-astronomy",
+    title: {
+      en: "Gravity & Astronomy",
+      "zh-TW": "重力與天文",
+    },
+    description: {
+      en: "Planetary orbits, gravitational force vectors, and multi-body chaos.",
+      "zh-TW": "行星軌道、萬有引力向量與多體混沌系統。",
+    },
+    icon: "lucide:orbit",
+  },
+  {
+    id: "fluids-thermodynamics",
+    title: {
+      en: "Fluids & Thermodynamics",
+      "zh-TW": "流體與熱力學",
+    },
+    description: {
+      en: "Buoyancy, density balance, gas particle collisions, and state equations.",
+      "zh-TW": "浮力與密度平衡、氣體分子碰撞與熱力學狀態變化。",
+    },
+    icon: "lucide:droplets",
+  },
+  {
+    id: "modern-physics",
+    title: {
+      en: "Modern & Atomic Physics",
+      "zh-TW": "近代與原子物理",
+    },
+    description: {
+      en: "Atomic structure and charged-particle scattering under Coulomb forces.",
+      "zh-TW": "原子核結構與庫侖斥力作用下的帶電粒子散射。",
+    },
+    icon: "lucide:atom",
+  },
+];
+
+export const SIMULATIONS: SimulationItem[] = [
+  // Classical Mechanics (6)
+  {
+    id: "projectile",
+    title: {
+      en: "Projectile Motion",
+      "zh-TW": "斜拋運動",
+    },
+    description: {
+      en: "Analyze projectile motion and trajectories. Experiment with launch angle and initial velocity.",
+      "zh-TW": "分析拋體運動與軌跡，調整發射角度與初速度觀察射程與高度變化。",
+    },
+    image: "/images/sims/projectile.svg",
+    to: "/Chapter/Projectile",
+    icon: "lucide:move-up-right",
+    category: "mechanics",
+    keywords: ["projectile", "trajectory", "parabola", "拋體", "斜拋", "軌跡"],
+  },
+  {
+    id: "kinetics",
+    title: {
+      en: "Kinetics & Trajectory",
+      "zh-TW": "運動學與軌跡分析",
+    },
+    description: {
+      en: "Analyze projectile velocity decomposition, flight time, and parabolic trajectories with interactive physics controls.",
+      "zh-TW": "透過互動控制分析速度分量拆解、飛行時間與拋物線軌跡。",
+    },
+    image: "/images/sims/kinetics.svg",
+    to: "/Chapter/Kinetics",
+    icon: "lucide:trending-up",
+    category: "mechanics",
+    keywords: ["kinetics", "kinematics", "velocity", "運動學", "速度", "軌跡"],
+  },
+  {
+    id: "incline",
+    title: {
+      en: "Incline Plane",
+      "zh-TW": "斜面運動",
+    },
+    description: {
+      en: "Study forces on an inclined plane. Observe how friction and angle affect the motion of a block.",
+      "zh-TW": "研究斜面上的受力分析，觀察摩擦係數與傾角如何影響滑塊運動。",
+    },
+    image: "/images/sims/incline.svg",
+    to: "/Chapter/Incline",
+    icon: "lucide:triangle",
+    category: "mechanics",
+    keywords: ["incline", "slope", "friction", "force", "斜面", "摩擦力", "力"],
+  },
+  {
+    id: "stopping-distance",
+    title: {
+      en: "Stopping Distance",
+      "zh-TW": "煞車停止距離",
+    },
+    description: {
+      en: "Visualize and inspect raw data about the stopping distance of a vehicle.",
+      "zh-TW": "視覺化呈現車輛煞車停止距離與相關物理數據。",
+    },
+    image: "/images/sims/stopping-distance.svg",
+    to: "/Chapter/StoppingDistanceSim",
+    icon: "lucide:car",
+    category: "mechanics",
+    keywords: [
+      "stopping",
+      "braking",
+      "distance",
+      "car",
+      "vehicle",
+      "煞車",
+      "停止距離",
+      "反應時間",
+    ],
+  },
+  {
+    id: "collision",
+    title: {
+      en: "3D Collision Lab",
+      "zh-TW": "3D 碰撞實驗室",
+    },
+    description: {
+      en: "Explore elastic and inelastic 3D collisions. Track momentum conservation, restitution, impulse, and center of mass motion.",
+      "zh-TW": "探索彈性與非彈性 3D 碰撞，追蹤動量守恆、恢復係數、衝量與質心運動。",
+    },
+    image: "/images/sims/collision.svg",
+    to: "/Chapter/collision",
+    icon: "lucide:zap",
+    category: "mechanics",
+    keywords: [
+      "collision",
+      "momentum",
+      "elastic",
+      "impulse",
+      "碰撞",
+      "動量",
+      "彈性",
+      "質心",
+    ],
+  },
+  {
+    id: "bowl",
+    title: {
+      en: "Parabolic Bowl Lab",
+      "zh-TW": "拋物面碗模擬",
+    },
+    description: {
+      en: "Simulate a particle sliding inside a 3D parabolic bowl. Track normal force, orbital speed, and energy conservation.",
+      "zh-TW": "模擬質點在 3D 拋物面碗內滑動，觀察正向力、軌道速率與能量守恆。",
+    },
+    image: "/images/sims/bowl.svg",
+    to: "/Chapter/BowlSimulation",
+    icon: "lucide:circle-dashed",
+    category: "mechanics",
+    keywords: [
+      "bowl",
+      "parabolic",
+      "normal force",
+      "energy",
+      "拋物面",
+      "正向力",
+      "能量守恆",
+    ],
+  },
+
+  // Oscillations & Waves (3)
+  {
+    id: "pendulum",
+    title: {
+      en: "Pendulum",
+      "zh-TW": "單擺",
+    },
+    description: {
+      en: "Explore the physics of a simple pendulum. Adjust length and gravity to see how the period changes.",
+      "zh-TW": "探索單擺的物理特性，調整擺長與重力加速度觀察週期變化。",
+    },
+    image: "/images/sims/pendulum.svg",
+    to: "/Chapter/Pendulum",
+    icon: "lucide:timer",
+    category: "oscillations-waves",
+    keywords: ["pendulum", "period", "gravity", "單擺", "週期", "擺長"],
+  },
+  {
+    id: "shm",
+    title: {
+      en: "Simple Harmonic Motion",
+      "zh-TW": "簡諧運動",
+    },
+    description: {
+      en: "Explore mass–spring oscillations, damping regimes, mechanical energy exchange, and phase-space trajectories.",
+      "zh-TW": "探索彈簧質塊振盪、阻尼狀態、力學能轉換與相空間軌跡。",
+    },
+    image: "/images/sims/shm.svg",
+    to: "/Chapter/SimpleHarmonicMotion",
+    icon: "lucide:activity",
+    category: "oscillations-waves",
+    keywords: [
+      "shm",
+      "spring",
+      "oscillation",
+      "damping",
+      "harmonic",
+      "簡諧",
+      "彈簧",
+      "阻尼",
+      "振動",
+    ],
+  },
+  {
+    id: "doppler",
+    title: {
+      en: "Doppler Effect",
+      "zh-TW": "都卜勒效應",
+    },
+    description: {
+      en: "Explore the Doppler effect in sound waves. Adjust velocity and observe how the frequency changes.",
+      "zh-TW": "探索聲波中的都卜勒效應，調整波源速度觀察頻率變化。",
+    },
+    image: "/images/sims/doppler.svg",
+    to: "/Chapter/PhysicsDoppler",
+    icon: "lucide:waves",
+    category: "oscillations-waves",
+    keywords: ["doppler", "sound", "wave", "frequency", "都卜勒", "聲波", "頻率"],
+  },
+
+  // Gravity & Astronomy (2)
+  {
+    id: "earth-orbit",
+    title: {
+      en: "Earth Orbit Simulation",
+      "zh-TW": "地球軌道模擬",
+    },
+    description: {
+      en: "Visualize gravitational orbital motion with adjustable time and speed scales and interactive force vectors.",
+      "zh-TW": "視覺化萬有引力軌道運動，可調整時間與速度倍率並觀察受力向量。",
+    },
+    image: "/images/sims/earth-orbit.svg",
+    to: "/Chapter/EarthOrbitSimulation",
+    icon: "lucide:globe",
+    category: "gravity-astronomy",
+    keywords: [
+      "orbit",
+      "earth",
+      "gravity",
+      "satellite",
+      "planet",
+      "軌道",
+      "地球",
+      "萬有引力",
+      "衛星",
+    ],
+  },
+  {
+    id: "three-body",
+    title: {
+      en: "Three Body Simulation",
+      "zh-TW": "三體運動模擬",
+    },
+    description: {
+      en: "Observe the complex gravitational interactions between three bodies. Adjust masses and watch the chaotic orbits unfold.",
+      "zh-TW": "觀察三個天體間複雜的重力交互作用，調整質量欣賞混沌軌道。",
+    },
+    image: "/images/sims/three-body.svg",
+    to: "/Chapter/ThreeBodySimulation",
+    icon: "lucide:orbit",
+    category: "gravity-astronomy",
+    keywords: [
+      "three body",
+      "chaos",
+      "gravity",
+      "orbit",
+      "astronomy",
+      "三體",
+      "混沌",
+      "引力",
+      "天文",
+    ],
+  },
+
+  // Fluids & Thermodynamics (2)
+  {
+    id: "buoyancy",
+    title: {
+      en: "Buoyancy & Archimedes Lab",
+      "zh-TW": "浮力與阿基米德實驗室",
+    },
+    description: {
+      en: "Explore floating, neutral, and sinking regimes. Adjust object and fluid densities to observe Archimedes' principle.",
+      "zh-TW": "探索浮起、懸浮與下沉狀態，調整物體與液體密度觀察阿基米德原理。",
+    },
+    image: "/images/sims/buoyancy.svg",
+    to: "/Chapter/Buoyancy",
+    icon: "lucide:droplets",
+    category: "fluids-thermodynamics",
+    keywords: [
+      "buoyancy",
+      "archimedes",
+      "density",
+      "fluid",
+      "浮力",
+      "阿基米德",
+      "密度",
+      "流體",
+    ],
+  },
+  {
+    id: "ideal-gas",
+    title: {
+      en: "Ideal Gas Lab",
+      "zh-TW": "理想氣體實驗室",
+    },
+    description: {
+      en: "Explore microscopic gas particle collisions, pressure, temperature, RMS speed, and thermodynamic processes.",
+      "zh-TW": "探索微觀氣體分子碰撞、壓力、溫度、方均根速率與熱力學過程。",
+    },
+    image: "/images/sims/ideal-gas.svg",
+    to: "/Chapter/IdealGasSimulation",
+    icon: "lucide:wind",
+    category: "fluids-thermodynamics",
+    keywords: [
+      "ideal gas",
+      "pressure",
+      "temperature",
+      "thermo",
+      "理想氣體",
+      "壓力",
+      "溫度",
+      "熱力學",
+    ],
+  },
+
+  // Modern & Atomic Physics (1)
+  {
+    id: "rutherford",
+    title: {
+      en: "Rutherford Scattering",
+      "zh-TW": "拉塞福散射",
+    },
+    description: {
+      en: "Simulate alpha particle scattering by a nucleus. Adjust impact parameter and velocity to observe Coulomb repulsion.",
+      "zh-TW": "模擬 α 粒子受原子核散射的過程，調整撞擊參數與速度觀察庫侖斥力。",
+    },
+    image: "/images/sims/rutherford.svg",
+    to: "/Chapter/RutherfordScattering",
+    icon: "lucide:atom",
+    category: "modern-physics",
+    keywords: [
+      "rutherford",
+      "scattering",
+      "alpha",
+      "nucleus",
+      "coulomb",
+      "atom",
+      "拉塞福",
+      "散射",
+      "原子核",
+      "庫侖",
+    ],
+  },
+];
+
+export function getSimulationsByCategory(categoryId: SimulationCategoryId) {
+  return SIMULATIONS.filter((sim) => sim.category === categoryId);
+}

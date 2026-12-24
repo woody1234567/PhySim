@@ -18,7 +18,7 @@
           class="flex items-center gap-3 rounded-xl bg-base-100 px-5 py-3 shadow-lg border border-base-300"
         >
           <span class="loading loading-spinner loading-md text-primary"></span>
-          <span class="font-medium text-sm">Loading low-poly 3D assets...</span>
+          <span class="font-medium text-sm">{{ ui.loadingAssets }}</span>
         </div>
       </div>
 
@@ -28,7 +28,7 @@
         class="absolute bottom-4 left-4 z-10 alert alert-warning py-2 px-3 text-xs max-w-sm shadow"
       >
         <Icon name="lucide:alert-triangle" class="h-4 w-4 shrink-0" />
-        <span>Some 3D models failed to load; using fallback geometry.</span>
+        <span>{{ ui.assetFallback }}</span>
       </div>
 
       <!-- Overlay Info (Top Left) -->
@@ -36,19 +36,19 @@
         class="absolute top-4 left-4 pointer-events-none z-10 rounded-xl bg-slate-900/75 text-white backdrop-blur-sm px-4 py-3 font-mono text-xs sm:text-sm shadow-lg border border-white/10 space-y-0.5"
       >
         <div class="font-bold text-sky-300 tracking-wide mb-1">
-          Inclined Plane Simulation
+          {{ ui.overlayTitle }}
         </div>
         <div>
-          Status:
+          {{ ui.statusLabel }}:
           <span :class="overlayStatusColor" class="font-semibold">{{
             simulationStatus
           }}</span>
         </div>
-        <div>Time: {{ currentTime.toFixed(2) }} s</div>
-        <div>Distance: {{ currentDistance.toFixed(2) }} m</div>
-        <div>Speed: {{ liveData.v }} m/s</div>
+        <div>{{ ui.timeLabel }}: {{ currentTime.toFixed(2) }} s</div>
+        <div>{{ ui.distanceLabel }}: {{ currentDistance.toFixed(2) }} m</div>
+        <div>{{ ui.speedLabel }}: {{ liveData.v }} m/s</div>
         <div class="text-amber-300">
-          Critical Angle: {{ criticalAngleDeg.toFixed(1) }}° (arctan μ)
+          {{ ui.criticalAngle }}: {{ criticalAngleDeg.toFixed(1) }}° (arctan μ)
         </div>
       </div>
 
@@ -59,25 +59,25 @@
       >
         <span class="flex items-center gap-1">
           <span class="inline-block w-2.5 h-2.5 rounded-full bg-red-500"></span>
-          mg (Gravity)
+          {{ ui.legendGravity }}
         </span>
         <span class="flex items-center gap-1">
           <span
             class="inline-block w-2.5 h-2.5 rounded-full bg-emerald-400"
           ></span>
-          N (Normal)
+          {{ ui.legendNormal }}
         </span>
         <span class="flex items-center gap-1">
           <span
             class="inline-block w-2.5 h-2.5 rounded-full bg-sky-400"
           ></span>
-          F∥ (Parallel)
+          {{ ui.legendParallel }}
         </span>
         <span class="flex items-center gap-1">
           <span
             class="inline-block w-2.5 h-2.5 rounded-full bg-amber-400"
           ></span>
-          f (Friction)
+          {{ ui.legendFriction }}
         </span>
       </div>
 
@@ -91,15 +91,15 @@
               ? 'btn-primary border-primary'
               : 'bg-base-100/80 border-base-300 hover:bg-base-200'
           "
-          title="Toggle Force Vectors"
+          :title="ui.toggleForceVectors"
         >
           <Icon name="lucide:move-up-right" class="h-4 w-4" />
-          <span class="hidden sm:inline">Forces</span>
+          <span class="hidden sm:inline">{{ ui.forces }}</span>
         </button>
         <button
           @click="showHelpModal = true"
           class="btn btn-circle btn-ghost btn-md text-primary-focus bg-base-100/75 backdrop-blur hover:bg-base-200 shadow transition-all pointer-events-auto"
-          title="Physics Explanation"
+          :title="ui.physicsExplanation"
         >
           <Icon name="heroicons:question-mark-circle" class="text-3xl" />
         </button>
@@ -112,10 +112,192 @@
         >
           <h3 class="font-bold text-2xl mb-4 flex items-center gap-2">
             <Icon name="heroicons:academic-cap" class="text-primary text-3xl" />
-            Physics Concepts: Inclined Plane
+            {{ ui.helpTitle }}
           </h3>
 
           <div
+            v-if="isZh"
+            class="space-y-4 text-sm leading-relaxed overflow-y-auto max-h-[70vh] pr-2"
+          >
+            <section>
+              <h4 class="font-bold text-lg text-secondary">
+                1. 力的分解
+              </h4>
+              <p>
+                當木箱置於傾角為 <MathLatex formula="\theta" /> 的斜面上時，其重量
+                <MathLatex formula="W = m g" /> 可分解為兩個分量：
+              </p>
+              <ul class="list-disc ml-6 mt-2 space-y-1">
+                <li>
+                  <strong>平行分量：</strong>
+                  <MathLatex formula="F_{\parallel} = m g \sin\theta" />
+                  — 拉動木箱沿斜面下滑。
+                </li>
+                <li>
+                  <strong>垂直分量：</strong>
+                  <MathLatex formula="F_{\perp} = m g \cos\theta" />
+                  — 與斜面正向力 <MathLatex formula="N = m g \cos\theta" /> 平衡。
+                </li>
+              </ul>
+            </section>
+
+            <section>
+              <h4 class="font-bold text-lg text-secondary">
+                2. 摩擦力與加速度
+              </h4>
+              <p>
+                當靜摩擦力足以平衡 <MathLatex formula="F_{\parallel}" />，即
+                <MathLatex formula="\tan\theta \le \mu" />（小於臨界角
+                <MathLatex formula="\theta_c = \arctan(\mu)" />）時，木箱保持靜止。一旦開始滑動，動摩擦力
+                <MathLatex formula="f_k = \mu N = \mu m g \cos\theta" /> 會阻礙運動：
+              </p>
+              <div
+                class="bg-base-200 p-3 rounded-lg font-mono text-center my-2 italic"
+              >
+                <MathLatex
+                  formula="a = g(\sin\theta - \mu \cos\theta)"
+                  :inline="false"
+                />
+              </div>
+              <p class="text-xs italic opacity-75">
+                注意質量會互相消去！在相同的傾角與摩擦係數下，輕重不同的木箱會有完全相同的加速度。
+              </p>
+            </section>
+
+            <section>
+              <h4 class="font-bold text-lg text-secondary">
+                3. 力學能守恆與損耗
+              </h4>
+              <p>
+                無摩擦時（<MathLatex formula="\mu = 0" />），力學能保持不變：
+              </p>
+              <div
+                class="bg-base-200 p-3 rounded-lg font-mono text-center my-2 italic"
+              >
+                <MathLatex
+                  formula="E = K + U = \frac{1}{2}mv^2 + mgh"
+                  :inline="false"
+                />
+              </div>
+              <p>
+                有摩擦時，力學能會隨滑行距離 <MathLatex formula="d" /> 因克服摩擦力作功
+                <MathLatex formula="W_f = f_k \cdot d" /> 而減少。
+              </p>
+            </section>
+
+            <section>
+              <h4 class="font-bold text-lg text-secondary">4. 操作說明</h4>
+              <ul class="list-disc ml-6 space-y-1.5">
+                <li>
+                  <strong>斜面傾角（<MathLatex formula="\theta" />）：</strong>
+                  調整斜坡陡峭程度；支撐架與 3D 量角器弧線會同步更新。
+                </li>
+                <li>
+                  <strong>摩擦係數（<MathLatex formula="\mu" />）：</strong>
+                  控制木箱與斜坡板面之間的表面摩擦力。
+                </li>
+                <li>
+                  <strong>木箱質量 (m)：</strong> 改變受力大小（<MathLatex
+                    formula="mg, N, f"
+                  />）與能量（<MathLatex formula="K, U" />），但不影響加速度。
+                </li>
+                <li>
+                  <strong>重力加速度 (g)：</strong> 可切換地球、月球、火星或自訂重力，觀察斜面運動的變化。
+                </li>
+              </ul>
+            </section>
+
+            <section class="pt-2 border-t border-base-300">
+              <h4 class="font-bold text-sm text-secondary mb-1.5">
+                5. 3D 素材來源 (CC BY 4.0)
+              </h4>
+              <p class="text-xs opacity-80 mb-2">
+                免費低面數 <code>.glb</code> 模型由
+                <a
+                  href="https://polyfork.dev"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="link link-primary"
+                  >Polyfork</a
+                >
+                以 CC BY 4.0 授權提供：
+              </p>
+              <ul class="list-disc ml-5 text-xs space-y-0.5 opacity-80">
+                <li>
+                  <a
+                    href="https://polyfork.dev/asset/timber-crate-ba0739"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="link"
+                    >Timber Crate</a
+                  >
+                  by Polyfork (588 tris)
+                </li>
+                <li>
+                  <a
+                    href="https://polyfork.dev/asset/timber-eur-pallet-a1f655"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="link"
+                    >Timber EUR Pallet</a
+                  >
+                  by Polyfork (816 tris)
+                </li>
+                <li>
+                  <a
+                    href="https://polyfork.dev/asset/oak-barrel-b65311"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="link"
+                    >Oak Barrel</a
+                  >
+                  by Polyfork (666 tris)
+                </li>
+                <li>
+                  <a
+                    href="https://polyfork.dev/asset/traffic-cone-33e81e"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="link"
+                    >Traffic Cone</a
+                  >
+                  by Polyfork (200 tris)
+                </li>
+                <li>
+                  <a
+                    href="https://polyfork.dev/asset/guardrail-d3bd42"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="link"
+                    >Guardrail</a
+                  >
+                  by Polyfork (146 tris)
+                </li>
+                <li>
+                  <a
+                    href="https://polyfork.dev/asset/street-lamp-136745"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="link"
+                    >Street Lamp</a
+                  >
+                  by Polyfork (344 tris)
+                </li>
+                <li>
+                  <a
+                    href="https://polyfork.dev/asset/pine-tree-3ea075"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="link"
+                    >Pine Tree</a
+                  >
+                  by Polyfork (70 tris)
+                </li>
+              </ul>
+            </section>
+          </div>
+          <div
+            v-else
             class="space-y-4 text-sm leading-relaxed overflow-y-auto max-h-[70vh] pr-2"
           >
             <section>
@@ -310,12 +492,12 @@
 
           <div class="modal-action mt-6">
             <button class="btn btn-primary" @click="showHelpModal = false">
-              Got it!
+              {{ ui.gotIt }}
             </button>
           </div>
         </div>
         <form method="dialog" class="modal-backdrop">
-          <button @click="showHelpModal = false">close</button>
+          <button @click="showHelpModal = false">{{ ui.close }}</button>
         </form>
       </dialog>
     </div>
@@ -323,7 +505,7 @@
     <!-- Draggable Divider -->
     <div
       class="w-2 bg-base-300 hover:bg-primary cursor-col-resize flex items-center justify-center transition-colors z-20 select-none shrink-0"
-      title="Drag to resize sidebar"
+      :title="ui.dragToResize"
       @mousedown="startResize"
     >
       <div class="w-1 h-8 bg-base-content/25 rounded"></div>
@@ -339,11 +521,11 @@
       >
         <h1 class="text-lg font-bold flex items-center gap-2 truncate">
           <Icon name="lucide:sliders-horizontal" class="h-5 w-5 text-primary" />
-          Settings & Data
+          {{ ui.settingsAndData }}
         </h1>
         <button
           class="btn btn-ghost btn-xs"
-          title="Reset camera view"
+          :title="ui.resetCamera"
           @click="resetCameraView"
         >
           <Icon name="lucide:camera" class="h-4 w-4" />
@@ -357,13 +539,13 @@
         >
           <input type="checkbox" checked />
           <div class="collapse-title text-base font-semibold">
-            Control Panel
+            {{ ui.controlPanel }}
           </div>
           <div class="collapse-content space-y-3.5">
             <!-- Incline Angle -->
             <div class="form-control w-full">
               <label class="label py-1">
-                <span class="label-text text-sm">Incline Angle (θ)</span>
+                <span class="label-text text-sm">{{ ui.inclineAngle }}</span>
                 <span class="label-text-alt font-mono font-bold"
                   >{{ params.angle }}°</span
                 >
@@ -382,7 +564,7 @@
             <!-- Friction Coefficient -->
             <div class="form-control w-full">
               <label class="label py-1">
-                <span class="label-text text-sm">Friction Coeff (μ)</span>
+                <span class="label-text text-sm">{{ ui.frictionCoeff }}</span>
                 <span class="label-text-alt font-mono font-bold">{{
                   params.friction.toFixed(2)
                 }}</span>
@@ -401,7 +583,7 @@
             <!-- Mass -->
             <div class="form-control w-full">
               <label class="label py-1">
-                <span class="label-text text-sm">Crate Mass (m)</span>
+                <span class="label-text text-sm">{{ ui.crateMass }}</span>
                 <span class="label-text-alt font-mono font-bold"
                   >{{ params.mass.toFixed(1) }} kg</span
                 >
@@ -420,7 +602,7 @@
             <!-- Gravity -->
             <div class="form-control w-full">
               <label class="label py-1">
-                <span class="label-text text-sm">Gravity (g)</span>
+                <span class="label-text text-sm">{{ ui.gravity }}</span>
                 <span class="label-text-alt font-mono font-bold"
                   >{{ params.gravity.toFixed(2) }} m/s²</span
                 >
@@ -444,7 +626,7 @@
                   "
                   @click="setGravity(9.81)"
                 >
-                  Earth
+                  {{ ui.earth }}
                 </button>
                 <button
                   class="btn btn-xs flex-1"
@@ -455,7 +637,7 @@
                   "
                   @click="setGravity(3.72)"
                 >
-                  Mars
+                  {{ ui.mars }}
                 </button>
                 <button
                   class="btn btn-xs flex-1"
@@ -466,7 +648,7 @@
                   "
                   @click="setGravity(1.62)"
                 >
-                  Moon
+                  {{ ui.moon }}
                 </button>
               </div>
             </div>
@@ -489,10 +671,10 @@
                 class="h-4 w-4 shrink-0"
               />
               <span v-if="willSlide">
-                Will slide: a = {{ theoreticalAccel.toFixed(2) }} m/s²
+                {{ ui.willSlidePrefix }}: a = {{ theoreticalAccel.toFixed(2) }} m/s²
               </span>
               <span v-else>
-                Static hold: tan({{ params.angle }}°) ≤
+                {{ ui.staticHoldPrefix }}: tan({{ params.angle }}°) ≤
                 {{ params.friction.toFixed(2) }}
               </span>
             </div>
@@ -508,11 +690,11 @@
                   :disabled="isRunning && !needsReset"
                 >
                   <Icon name="lucide:play" class="h-4 w-4" />
-                  Start
+                  {{ ui.start }}
                 </button>
                 <button class="btn btn-error btn-sm" @click="resetSimulation">
                   <Icon name="lucide:rotate-ccw" class="h-4 w-4" />
-                  Restart
+                  {{ ui.restart }}
                 </button>
               </div>
               <button
@@ -524,7 +706,7 @@
                   :name="isPaused ? 'lucide:play' : 'lucide:pause'"
                   class="h-4 w-4"
                 />
-                {{ isPaused ? "Resume" : "Pause" }}
+                {{ isPaused ? ui.resume : ui.pause }}
               </button>
             </div>
           </div>
@@ -536,25 +718,25 @@
         >
           <input type="checkbox" checked />
           <div class="collapse-title text-base font-semibold">
-            Analysis Charts
+            {{ ui.analysisCharts }}
           </div>
           <div class="collapse-content">
             <div class="form-control w-full mb-2">
               <label class="label py-1">
-                <span class="label-text text-sm">Plot Variable</span>
+                <span class="label-text text-sm">{{ ui.plotVariable }}</span>
               </label>
               <select
                 class="select select-bordered select-sm w-full"
                 v-model="chartConfig.variable"
               >
-                <option value="distance">Distance vs Time (m vs s)</option>
-                <option value="velocity">Speed vs Time (m/s vs s)</option>
+                <option value="distance">{{ ui.optDistance }}</option>
+                <option value="velocity">{{ ui.optVelocity }}</option>
                 <option value="acceleration">
-                  Acceleration vs Time (m/s² vs s)
+                  {{ ui.optAcceleration }}
                 </option>
-                <option value="height">Height vs Time (m vs s)</option>
+                <option value="height">{{ ui.optHeight }}</option>
                 <option value="energy">
-                  Energy K / U / E vs Time (J vs s)
+                  {{ ui.optEnergy }}
                 </option>
               </select>
             </div>
@@ -569,7 +751,7 @@
               :disabled="!hasPlottedChart"
             >
               <Icon name="lucide:download" class="h-3.5 w-3.5" />
-              Export Chart Data (CSV)
+              {{ ui.exportChartCsv }}
             </button>
           </div>
         </div>
@@ -579,63 +761,63 @@
           class="collapse collapse-arrow bg-base-100 border border-base-300 rounded-box"
         >
           <input type="checkbox" checked />
-          <div class="collapse-title text-base font-semibold">Live Data</div>
+          <div class="collapse-title text-base font-semibold">{{ ui.liveData }}</div>
           <div class="collapse-content">
             <div class="overflow-x-auto">
               <table class="table table-xs w-full">
                 <tbody>
                   <tr>
-                    <td class="font-semibold">Time (t)</td>
+                    <td class="font-semibold">{{ ui.rowTime }}</td>
                     <td class="font-mono text-right">{{ liveData.t }} s</td>
                   </tr>
                   <tr>
-                    <td class="font-semibold">Distance (d)</td>
+                    <td class="font-semibold">{{ ui.rowDistance }}</td>
                     <td class="font-mono text-right">{{ liveData.d }} m</td>
                   </tr>
                   <tr>
-                    <td class="font-semibold">Height (h)</td>
+                    <td class="font-semibold">{{ ui.rowHeight }}</td>
                     <td class="font-mono text-right">{{ liveData.h }} m</td>
                   </tr>
                   <tr>
-                    <td class="font-semibold">Speed (v)</td>
+                    <td class="font-semibold">{{ ui.rowSpeed }}</td>
                     <td class="font-mono text-right">{{ liveData.v }} m/s</td>
                   </tr>
                   <tr>
-                    <td class="font-semibold">Acceleration (a)</td>
+                    <td class="font-semibold">{{ ui.rowAcceleration }}</td>
                     <td class="font-mono text-right">{{ liveData.a }} m/s²</td>
                   </tr>
                   <tr>
-                    <td class="font-semibold">Parallel Force (F∥)</td>
+                    <td class="font-semibold">{{ ui.rowParallel }}</td>
                     <td class="font-mono text-right">
                       {{ liveData.fParallel }} N
                     </td>
                   </tr>
                   <tr>
-                    <td class="font-semibold">Normal Force (N)</td>
+                    <td class="font-semibold">{{ ui.rowNormal }}</td>
                     <td class="font-mono text-right">
                       {{ liveData.fNormal }} N
                     </td>
                   </tr>
                   <tr>
-                    <td class="font-semibold">Friction Force (f)</td>
+                    <td class="font-semibold">{{ ui.rowFriction }}</td>
                     <td class="font-mono text-right">
                       {{ liveData.fFriction }} N
                     </td>
                   </tr>
                   <tr>
-                    <td class="font-semibold">Kinetic Energy (K)</td>
+                    <td class="font-semibold">{{ ui.rowKe }}</td>
                     <td class="font-mono text-right">{{ liveData.ke }} J</td>
                   </tr>
                   <tr>
-                    <td class="font-semibold">Potential Energy (U)</td>
+                    <td class="font-semibold">{{ ui.rowPe }}</td>
                     <td class="font-mono text-right">{{ liveData.pe }} J</td>
                   </tr>
                   <tr>
-                    <td class="font-semibold">Mechanical Energy (E)</td>
+                    <td class="font-semibold">{{ ui.rowEtot }}</td>
                     <td class="font-mono text-right">{{ liveData.eTot }} J</td>
                   </tr>
                   <tr>
-                    <td class="font-semibold">Friction Loss (Wf)</td>
+                    <td class="font-semibold">{{ ui.rowWloss }}</td>
                     <td class="font-mono text-right">{{ liveData.wLoss }} J</td>
                   </tr>
                 </tbody>
@@ -647,7 +829,7 @@
               :disabled="logs.length === 0"
             >
               <Icon name="lucide:download" class="h-4 w-4" />
-              Export Simulation Data (CSV)
+              {{ ui.exportSimCsv }}
             </button>
           </div>
         </div>
@@ -673,6 +855,170 @@ import {
   usePolyforkModel,
   type NormalizedPolyforkModel,
 } from "~/composables/usePolyforkModel";
+
+const { locale } = useI18n();
+const isZh = computed(() => locale.value === "zh-TW");
+const ui = computed(() =>
+  isZh.value
+    ? {
+        loadingAssets: "正在載入低面數 3D 模型素材...",
+        assetFallback: "部分 3D 模型載入失敗，已改用替代幾何體顯示。",
+        overlayTitle: "斜面運動模擬",
+        statusLabel: "狀態",
+        timeLabel: "時間",
+        distanceLabel: "距離",
+        speedLabel: "速率",
+        criticalAngle: "臨界角",
+        legendGravity: "mg (重力)",
+        legendNormal: "N (正向力)",
+        legendParallel: "F∥ (平行分力)",
+        legendFriction: "f (摩擦力)",
+        toggleForceVectors: "切換力向量顯示",
+        forces: "力向量",
+        physicsExplanation: "物理原理說明",
+        helpTitle: "物理概念：斜面運動",
+        gotIt: "了解了！",
+        close: "關閉",
+        dragToResize: "拖曳調整側邊欄寬度",
+        settingsAndData: "設定與數據",
+        resetCamera: "重設相機視角",
+        controlPanel: "控制面板",
+        inclineAngle: "斜面傾角 (θ)",
+        frictionCoeff: "摩擦係數 (μ)",
+        crateMass: "木箱質量 (m)",
+        gravity: "重力加速度 (g)",
+        earth: "地球",
+        mars: "火星",
+        moon: "月球",
+        willSlidePrefix: "會下滑",
+        staticHoldPrefix: "靜止平衡",
+        start: "開始",
+        restart: "重新開始",
+        resume: "繼續",
+        pause: "暫停",
+        analysisCharts: "分析圖表",
+        plotVariable: "繪圖變數",
+        optDistance: "距離對時間 (m vs s)",
+        optVelocity: "速率對時間 (m/s vs s)",
+        optAcceleration: "加速度對時間 (m/s² vs s)",
+        optHeight: "高度對時間 (m vs s)",
+        optEnergy: "能量 K / U / E 對時間 (J vs s)",
+        exportChartCsv: "匯出圖表數據 (CSV)",
+        liveData: "即時數據",
+        rowTime: "時間 (t)",
+        rowDistance: "距離 (d)",
+        rowHeight: "高度 (h)",
+        rowSpeed: "速率 (v)",
+        rowAcceleration: "加速度 (a)",
+        rowParallel: "平行分力 (F∥)",
+        rowNormal: "正向力 (N)",
+        rowFriction: "摩擦力 (f)",
+        rowKe: "動能 (K)",
+        rowPe: "位能 (U)",
+        rowEtot: "力學能 (E)",
+        rowWloss: "摩擦損耗 (Wf)",
+        exportSimCsv: "匯出模擬數據 (CSV)",
+        statusNeedsReset: "參數已變更（需重新開始）",
+        statusFinished: "已完成",
+        statusPaused: "已暫停",
+        statusSliding: "滑動中",
+        statusStatic: "靜止（未滑動）",
+        statusReady: "準備就緒",
+        chartTimeAxis: "時間 (s)",
+        chartValue: "數值",
+        chartEnergyY: "能量 (J)",
+        chartKe: "動能 K (J)",
+        chartPe: "位能 U (J)",
+        chartEtot: "總力學能 E (J)",
+        chartDistLabel: "距離 d (m)",
+        chartDistY: "沿斜面距離 (m)",
+        chartVelLabel: "速率 v (m/s)",
+        chartVelY: "速率 (m/s)",
+        chartAccLabel: "加速度 a (m/s²)",
+        chartAccY: "加速度 (m/s²)",
+        chartHeightLabel: "高度 h (m)",
+        chartHeightY: "垂直高度 (m)",
+      }
+    : {
+        loadingAssets: "Loading low-poly 3D assets...",
+        assetFallback: "Some 3D models failed to load; using fallback geometry.",
+        overlayTitle: "Inclined Plane Simulation",
+        statusLabel: "Status",
+        timeLabel: "Time",
+        distanceLabel: "Distance",
+        speedLabel: "Speed",
+        criticalAngle: "Critical Angle",
+        legendGravity: "mg (Gravity)",
+        legendNormal: "N (Normal)",
+        legendParallel: "F∥ (Parallel)",
+        legendFriction: "f (Friction)",
+        toggleForceVectors: "Toggle Force Vectors",
+        forces: "Forces",
+        physicsExplanation: "Physics Explanation",
+        helpTitle: "Physics Concepts: Inclined Plane",
+        gotIt: "Got it!",
+        close: "close",
+        dragToResize: "Drag to resize sidebar",
+        settingsAndData: "Settings & Data",
+        resetCamera: "Reset camera view",
+        controlPanel: "Control Panel",
+        inclineAngle: "Incline Angle (θ)",
+        frictionCoeff: "Friction Coeff (μ)",
+        crateMass: "Crate Mass (m)",
+        gravity: "Gravity (g)",
+        earth: "Earth",
+        mars: "Mars",
+        moon: "Moon",
+        willSlidePrefix: "Will slide",
+        staticHoldPrefix: "Static hold",
+        start: "Start",
+        restart: "Restart",
+        resume: "Resume",
+        pause: "Pause",
+        analysisCharts: "Analysis Charts",
+        plotVariable: "Plot Variable",
+        optDistance: "Distance vs Time (m vs s)",
+        optVelocity: "Speed vs Time (m/s vs s)",
+        optAcceleration: "Acceleration vs Time (m/s² vs s)",
+        optHeight: "Height vs Time (m vs s)",
+        optEnergy: "Energy K / U / E vs Time (J vs s)",
+        exportChartCsv: "Export Chart Data (CSV)",
+        liveData: "Live Data",
+        rowTime: "Time (t)",
+        rowDistance: "Distance (d)",
+        rowHeight: "Height (h)",
+        rowSpeed: "Speed (v)",
+        rowAcceleration: "Acceleration (a)",
+        rowParallel: "Parallel Force (F∥)",
+        rowNormal: "Normal Force (N)",
+        rowFriction: "Friction Force (f)",
+        rowKe: "Kinetic Energy (K)",
+        rowPe: "Potential Energy (U)",
+        rowEtot: "Mechanical Energy (E)",
+        rowWloss: "Friction Loss (Wf)",
+        exportSimCsv: "Export Simulation Data (CSV)",
+        statusNeedsReset: "Changed (Restart Needed)",
+        statusFinished: "Finished",
+        statusPaused: "Paused",
+        statusSliding: "Sliding",
+        statusStatic: "Static (Held)",
+        statusReady: "Ready",
+        chartTimeAxis: "Time (s)",
+        chartValue: "Value",
+        chartEnergyY: "Energy (J)",
+        chartKe: "Kinetic K (J)",
+        chartPe: "Potential U (J)",
+        chartEtot: "Total E (J)",
+        chartDistLabel: "Distance d (m)",
+        chartDistY: "Distance along Slope (m)",
+        chartVelLabel: "Speed v (m/s)",
+        chartVelY: "Speed (m/s)",
+        chartAccLabel: "Acceleration a (m/s²)",
+        chartAccY: "Acceleration (m/s²)",
+        chartHeightLabel: "Height h (m)",
+        chartHeightY: "Vertical Height (m)",
+      }
+);
 
 // --- Types ---
 type ChartVariable =
@@ -781,11 +1127,11 @@ const willSlide = computed(
 );
 
 const simulationStatus = computed(() => {
-  if (needsReset.value) return "Changed (Restart Needed)";
-  if (hasFinished.value) return "Finished";
-  if (isPaused.value) return "Paused";
-  if (isRunning.value) return willSlide.value ? "Sliding" : "Static (Held)";
-  return "Ready";
+  if (needsReset.value) return ui.value.statusNeedsReset;
+  if (hasFinished.value) return ui.value.statusFinished;
+  if (isPaused.value) return ui.value.statusPaused;
+  if (isRunning.value) return willSlide.value ? ui.value.statusSliding : ui.value.statusStatic;
+  return ui.value.statusReady;
 });
 
 const overlayStatusColor = computed(() => {
@@ -859,6 +1205,18 @@ watch(
     }
   }
 );
+
+watch(locale, () => {
+  if (!chartInstance) return;
+  const scales = chartInstance.options.scales as any;
+  if (scales?.x?.title) scales.x.title.text = ui.value.chartTimeAxis;
+  if (logs.value.length > 0) {
+    updateChart();
+  } else {
+    if (scales?.y?.title) scales.y.title.text = ui.value.chartValue;
+    chartInstance.update();
+  }
+});
 
 // --- Lifecycle ---
 onMounted(async () => {
@@ -1950,11 +2308,11 @@ function initChart() {
       animation: false,
       scales: {
         x: {
-          title: { display: true, text: "Time (s)" },
+          title: { display: true, text: ui.value.chartTimeAxis },
           ticks: { maxTicksLimit: 8 },
         },
         y: {
-          title: { display: true, text: "Value" },
+          title: { display: true, text: ui.value.chartValue },
         },
       },
       plugins: {
@@ -1988,12 +2346,12 @@ function updateChart() {
   const labels = sampled.map((l) => l.t.toFixed(2));
   plottedVariable = chartConfig.variable;
 
-  let yTitle = "Value";
+  let yTitle = ui.value.chartValue;
   if (plottedVariable === "energy") {
-    yTitle = "Energy (J)";
+    yTitle = ui.value.chartEnergyY;
     chartInstance.data.datasets = [
       {
-        label: "Kinetic K (J)",
+        label: ui.value.chartKe,
         data: sampled.map((l) => l.ke),
         borderColor: "#10b981",
         backgroundColor: "rgba(16,185,129,0.12)",
@@ -2002,7 +2360,7 @@ function updateChart() {
         tension: 0.15,
       },
       {
-        label: "Potential U (J)",
+        label: ui.value.chartPe,
         data: sampled.map((l) => l.pe),
         borderColor: "#3b82f6",
         backgroundColor: "rgba(59,130,246,0.12)",
@@ -2011,7 +2369,7 @@ function updateChart() {
         tension: 0.15,
       },
       {
-        label: "Total E (J)",
+        label: ui.value.chartEtot,
         data: sampled.map((l) => l.eTotal),
         borderColor: "#f59e0b",
         backgroundColor: "rgba(245,158,11,0.1)",
@@ -2028,26 +2386,26 @@ function updateChart() {
 
     switch (plottedVariable) {
       case "distance":
-        label = "Distance d (m)";
-        yTitle = "Distance along Slope (m)";
+        label = ui.value.chartDistLabel;
+        yTitle = ui.value.chartDistY;
         color = "#3b82f6";
         values = sampled.map((l) => l.distance);
         break;
       case "velocity":
-        label = "Speed v (m/s)";
-        yTitle = "Speed (m/s)";
+        label = ui.value.chartVelLabel;
+        yTitle = ui.value.chartVelY;
         color = "#10b981";
         values = sampled.map((l) => l.speed);
         break;
       case "acceleration":
-        label = "Acceleration a (m/s²)";
-        yTitle = "Acceleration (m/s²)";
+        label = ui.value.chartAccLabel;
+        yTitle = ui.value.chartAccY;
         color = "#f97316";
         values = sampled.map((l) => l.acceleration);
         break;
       case "height":
-        label = "Height h (m)";
-        yTitle = "Vertical Height (m)";
+        label = ui.value.chartHeightLabel;
+        yTitle = ui.value.chartHeightY;
         color = "#8b5cf6";
         values = sampled.map((l) => l.height);
         break;

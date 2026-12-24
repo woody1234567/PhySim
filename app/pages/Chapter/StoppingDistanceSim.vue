@@ -16,7 +16,7 @@
       >
         <div class="flex items-center gap-3 rounded-xl bg-base-100 px-5 py-3 shadow-lg border border-base-300">
           <span class="loading loading-spinner loading-md text-primary"></span>
-          <span class="font-medium text-sm">Loading low-poly 3D assets...</span>
+          <span class="font-medium text-sm">{{ ui.loadingAssets }}</span>
         </div>
       </div>
 
@@ -26,7 +26,7 @@
         class="absolute bottom-4 left-4 z-10 alert alert-warning py-2 px-3 text-xs max-w-sm shadow"
       >
         <Icon name="lucide:alert-triangle" class="h-4 w-4 shrink-0" />
-        <span>Some 3D models failed to load; using fallback geometry.</span>
+        <span>{{ ui.assetFallback }}</span>
       </div>
 
       <!-- Overlay Info -->
@@ -34,13 +34,13 @@
         class="absolute top-4 left-4 pointer-events-none rounded-xl bg-slate-900/75 text-white backdrop-blur-sm px-4 py-3 font-mono text-xs sm:text-sm shadow-lg border border-white/10 space-y-0.5"
       >
         <div class="font-bold text-sky-300 tracking-wide mb-1">
-          Stopping Distance Simulation
+          {{ ui.overlayTitle }}
         </div>
-        <div>Time: {{ simulationTime.toFixed(2) }} s</div>
-        <div>Velocity: {{ currentVelocity.toFixed(2) }} m/s</div>
-        <div>Distance: {{ distanceTraveled.toFixed(2) }} m</div>
+        <div>{{ ui.timeLabel }}: {{ simulationTime.toFixed(2) }} s</div>
+        <div>{{ ui.velocityLabel }}: {{ currentVelocity.toFixed(2) }} m/s</div>
+        <div>{{ ui.distanceLabel }}: {{ distanceTraveled.toFixed(2) }} m</div>
         <div class="text-amber-300">
-          Predicted d: {{ theoreticalDistance.toFixed(2) }} m
+          {{ ui.predictedD }}: {{ theoreticalDistance.toFixed(2) }} m
         </div>
       </div>
 
@@ -54,15 +54,15 @@
               ? 'btn-primary border-primary'
               : 'bg-base-100/80 border-base-300 hover:bg-base-200'
           "
-          title="Toggle Follow Camera"
+          :title="ui.toggleFollowCamera"
         >
           <Icon name="lucide:video" class="h-4 w-4" />
-          <span class="hidden sm:inline">Follow Car</span>
+          <span class="hidden sm:inline">{{ ui.followCar }}</span>
         </button>
         <button
           @click="showHelpModal = true"
           class="btn btn-circle btn-ghost btn-md text-primary-focus bg-base-100/75 backdrop-blur hover:bg-base-200 shadow transition-all pointer-events-auto"
-          title="Physics Explanation"
+          :title="ui.physicsExplanation"
         >
           <Icon name="heroicons:question-mark-circle" class="text-3xl" />
         </button>
@@ -75,10 +75,113 @@
         >
           <h3 class="font-bold text-2xl mb-4 flex items-center gap-2">
             <Icon name="heroicons:academic-cap" class="text-primary text-3xl" />
-            Physics Concepts: Stopping Distance
+            {{ ui.helpTitle }}
           </h3>
 
           <div
+            v-if="isZh"
+            class="space-y-4 text-sm leading-relaxed overflow-y-auto max-h-[70vh] pr-2"
+          >
+            <section>
+              <h4 class="font-bold text-lg text-secondary">
+                1. 牛頓第二運動定律
+              </h4>
+              <p>
+                煞車時，與運動方向相反的固定煞車力（<MathLatex formula="F" />）會產生減速度（<MathLatex formula="a" />）：
+              </p>
+              <div
+                class="bg-base-200 p-3 rounded-lg font-mono text-center my-2 italic"
+              >
+                <MathLatex formula="a = \frac{F}{m}" :inline="false" />
+              </div>
+            </section>
+
+            <section>
+              <h4 class="font-bold text-lg text-secondary">
+                2. 功能定理
+              </h4>
+              <p>
+                將煞車力所作的功與動能變化量相等，即可推導出煞車距離（<MathLatex formula="d" />）：
+              </p>
+              <div
+                class="bg-base-200 p-3 rounded-lg font-mono text-center my-2 italic"
+              >
+                <MathLatex
+                  formula="F \cdot d = \frac{1}{2} m v_0^2"
+                  :inline="false"
+                />
+              </div>
+              <p>解出 <MathLatex formula="d" />：</p>
+              <div
+                class="bg-base-200 p-3 rounded-lg font-mono text-center my-2 italic"
+              >
+                <MathLatex formula="d = \frac{m v_0^2}{2 F}" :inline="false" />
+              </div>
+              <p class="text-xs italic opacity-70">
+                注意：煞車距離與初速度的平方成正比！
+              </p>
+            </section>
+
+            <section>
+              <h4 class="font-bold text-lg text-secondary">
+                3. 運動學方程式
+              </h4>
+              <p>也可以利用等加速度運動公式推導：</p>
+              <div
+                class="bg-base-200 p-3 rounded-lg font-mono text-center my-2 italic"
+              >
+                <MathLatex
+                  formula="v_f^2 = v_0^2 + 2 a d"
+                  :inline="false"
+                />
+              </div>
+              <p>
+                代入末速度 <MathLatex formula="v_f = 0" /> 與減速度 <MathLatex formula="a = -F/m" />，可得到相同的距離公式。
+              </p>
+            </section>
+
+            <section>
+              <h4 class="font-bold text-lg text-secondary">4. 操作說明</h4>
+              <ul class="list-disc ml-6 space-y-2">
+                <li>
+                  <strong>質量 (m)：</strong> 增加質量會增大慣性，在相同煞車力下需要更長的距離才能停下。
+                </li>
+                <li>
+                  <strong>初速度 (v₀)：</strong> 速度加倍時，煞車距離會變為原本的四倍。
+                </li>
+                <li>
+                  <strong>煞車力 (F)：</strong> 煞車力越大，煞車距離與時間越短。
+                </li>
+                <li>
+                  <strong>琥珀色目標標記：</strong> 跑道上的標記顯示由公式計算出的理論煞車距離位置。
+                </li>
+              </ul>
+            </section>
+
+            <section class="pt-3 border-t border-base-300">
+              <h4 class="font-bold text-sm text-base-content/80 mb-1 flex items-center gap-1.5">
+                <Icon name="lucide:box" class="h-4 w-4 text-primary" />
+                3D 素材來源 (CC BY 4.0)
+              </h4>
+              <p class="text-xs opacity-75">
+                低面數模型由
+                <a
+                  href="https://polyfork.dev"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="link link-primary"
+                >Polyfork</a>
+                以 CC BY 4.0 授權提供：
+                <a href="https://polyfork.dev/asset/boxy-sedan-70s-7d55f7" target="_blank" rel="noopener noreferrer" class="link">Boxy-sedan-70s</a>、
+                <a href="https://polyfork.dev/asset/traffic-cone-33e81e" target="_blank" rel="noopener noreferrer" class="link">Traffic Cone</a>、
+                <a href="https://polyfork.dev/asset/guardrail-d3bd42" target="_blank" rel="noopener noreferrer" class="link">Guardrail</a>、
+                <a href="https://polyfork.dev/asset/street-lamp-136745" target="_blank" rel="noopener noreferrer" class="link">Street Lamp</a>、
+                <a href="https://polyfork.dev/asset/pine-tree-3ea075" target="_blank" rel="noopener noreferrer" class="link">Pine Tree</a>。
+              </p>
+            </section>
+          </div>
+          <div
+            v-else
             class="space-y-4 text-sm leading-relaxed overflow-y-auto max-h-[70vh] pr-2"
           >
             <section>
@@ -194,12 +297,12 @@
 
           <div class="modal-action mt-6">
             <button class="btn btn-primary" @click="showHelpModal = false">
-              Got it!
+              {{ ui.gotIt }}
             </button>
           </div>
         </div>
         <form method="dialog" class="modal-backdrop">
-          <button @click="showHelpModal = false">close</button>
+          <button @click="showHelpModal = false">{{ ui.close }}</button>
         </form>
       </dialog>
     </div>
@@ -220,10 +323,10 @@
       <div
         class="p-4 border-b border-base-300 font-bold text-lg bg-base-100 flex justify-between items-center"
       >
-        <span>Simulation Controls</span>
+        <span>{{ ui.simulationControls }}</span>
         <button
           class="btn btn-ghost btn-xs btn-circle"
-          title="Physics Explanation"
+          :title="ui.physicsExplanation"
           @click.stop="showHelpModal = true"
         >
           <Icon name="lucide:book-open" class="h-4 w-4" />
@@ -236,13 +339,13 @@
           <input type="checkbox" checked />
           <div class="collapse-title text-md font-medium flex items-center gap-2">
             <Icon name="lucide:sliders-horizontal" class="h-4 w-4 text-primary" />
-            Parameters
+            {{ ui.parameters }}
           </div>
           <div class="collapse-content space-y-4">
             <!-- Mass -->
             <div class="form-control w-full">
               <label class="label">
-                <span class="label-text">Mass (kg)</span>
+                <span class="label-text">{{ ui.mass }}</span>
                 <span class="label-text-alt font-mono">{{ params.mass }}</span>
               </label>
               <input
@@ -259,7 +362,7 @@
             <!-- Initial Velocity -->
             <div class="form-control w-full">
               <label class="label">
-                <span class="label-text">Initial Velocity (m/s)</span>
+                <span class="label-text">{{ ui.initialVelocity }}</span>
                 <span class="label-text-alt font-mono">{{
                   params.initialVelocity
                 }}</span>
@@ -278,7 +381,7 @@
             <!-- Braking Force -->
             <div class="form-control w-full">
               <label class="label">
-                <span class="label-text">Braking Force (N)</span>
+                <span class="label-text">{{ ui.brakingForce }}</span>
                 <span class="label-text-alt font-mono">{{
                   params.brakingForce
                 }}</span>
@@ -297,7 +400,7 @@
             <!-- Time Step -->
             <div class="form-control w-full">
               <label class="label">
-                <span class="label-text">Time Step (s)</span>
+                <span class="label-text">{{ ui.timeStep }}</span>
                 <span class="label-text-alt font-mono">{{
                   params.timeStep
                 }}</span>
@@ -317,7 +420,7 @@
             <div
               class="rounded-lg bg-base-200 p-2.5 text-xs flex justify-between items-center"
             >
-              <span class="opacity-75">Theoretical Stopping d</span>
+              <span class="opacity-75">{{ ui.theoreticalStoppingD }}</span>
               <span class="font-mono font-bold text-amber-600 dark:text-amber-400">
                 {{ theoreticalDistance.toFixed(2) }} m
               </span>
@@ -336,13 +439,13 @@
                   "
                   class="h-4 w-4"
                 />
-                {{ isPlaying ? "Pause" : isFinished ? "Restart" : "Start" }}
+                {{ isPlaying ? ui.pause : isFinished ? ui.restart : ui.start }}
               </button>
               <button
                 class="btn btn-outline btn-error"
                 @click="resetSimulation"
               >
-                Reset
+                {{ ui.reset }}
               </button>
             </div>
           </div>
@@ -353,36 +456,36 @@
           <input type="checkbox" checked />
           <div class="collapse-title text-md font-medium flex items-center gap-2">
             <Icon name="lucide:table" class="h-4 w-4 text-secondary" />
-            Live Data
+            {{ ui.liveData }}
           </div>
           <div class="collapse-content">
             <div class="overflow-x-auto">
               <table class="table table-xs w-full">
                 <tbody>
                   <tr>
-                    <th>Time</th>
+                    <th>{{ ui.timeLabel }}</th>
                     <td class="font-mono">{{ simulationTime.toFixed(3) }} s</td>
                   </tr>
                   <tr>
-                    <th>Position X</th>
+                    <th>{{ ui.positionX }}</th>
                     <td class="font-mono">
                       {{ currentPosition.toFixed(3) }} m
                     </td>
                   </tr>
                   <tr>
-                    <th>Distance Traveled</th>
+                    <th>{{ ui.distanceTraveled }}</th>
                     <td class="font-mono">
                       {{ distanceTraveled.toFixed(3) }} m
                     </td>
                   </tr>
                   <tr>
-                    <th>Velocity X</th>
+                    <th>{{ ui.velocityX }}</th>
                     <td class="font-mono">
                       {{ currentVelocity.toFixed(3) }} m/s
                     </td>
                   </tr>
                   <tr>
-                    <th>Accel X</th>
+                    <th>{{ ui.accelX }}</th>
                     <td class="font-mono">
                       {{ currentAcceleration.toFixed(3) }} m/s²
                     </td>
@@ -396,7 +499,7 @@
                 @click="exportLogsToCSV"
               >
                 <Icon name="lucide:download" class="h-4 w-4" />
-                Export CSV
+                {{ ui.exportCsv }}
               </button>
             </div>
           </div>
@@ -407,7 +510,7 @@
           <input type="checkbox" />
           <div class="collapse-title text-md font-medium flex items-center gap-2">
             <Icon name="lucide:line-chart" class="h-4 w-4 text-accent" />
-            Charts
+            {{ ui.charts }}
           </div>
           <div class="collapse-content">
             <div
@@ -420,13 +523,13 @@
                 class="btn btn-xs btn-secondary flex-1"
                 @click="updateChart"
               >
-                Plot Chart
+                {{ ui.plotChart }}
               </button>
               <button
                 class="btn btn-xs btn-ghost border-base-300 flex-1"
                 @click="exportChartCSV"
               >
-                Export Data
+                {{ ui.exportData }}
               </button>
             </div>
           </div>
@@ -453,6 +556,88 @@ import {
   usePolyforkModel,
   type NormalizedPolyforkModel,
 } from "~/composables/usePolyforkModel";
+
+const { locale } = useI18n();
+const isZh = computed(() => locale.value === "zh-TW");
+const ui = computed(() =>
+  isZh.value
+    ? {
+        loadingAssets: "正在載入低面數 3D 模型素材...",
+        assetFallback: "部分 3D 模型載入失敗，已改用替代幾何體顯示。",
+        overlayTitle: "煞車距離模擬",
+        timeLabel: "時間",
+        velocityLabel: "速度",
+        distanceLabel: "距離",
+        predictedD: "理論預測 d",
+        toggleFollowCamera: "切換跟隨視角",
+        followCar: "跟隨車輛",
+        physicsExplanation: "物理原理說明",
+        helpTitle: "物理概念：煞車距離",
+        gotIt: "了解了！",
+        close: "關閉",
+        simulationControls: "模擬控制",
+        parameters: "參數設定",
+        mass: "質量 (kg)",
+        initialVelocity: "初速度 (m/s)",
+        brakingForce: "煞車力 (N)",
+        timeStep: "時間步長 (s)",
+        theoreticalStoppingD: "理論煞車距離 d",
+        pause: "暫停",
+        restart: "重新開始",
+        start: "開始",
+        reset: "重設",
+        liveData: "即時數據",
+        positionX: "位置 X",
+        distanceTraveled: "行駛距離",
+        velocityX: "速度 X",
+        accelX: "加速度 X",
+        exportCsv: "匯出 CSV",
+        charts: "圖表",
+        plotChart: "繪製圖表",
+        exportData: "匯出數據",
+        chartVelocity: "速度 (m/s)",
+        chartDistance: "距離 (m)",
+        chartTimeAxis: "時間 (s)",
+      }
+    : {
+        loadingAssets: "Loading low-poly 3D assets...",
+        assetFallback: "Some 3D models failed to load; using fallback geometry.",
+        overlayTitle: "Stopping Distance Simulation",
+        timeLabel: "Time",
+        velocityLabel: "Velocity",
+        distanceLabel: "Distance",
+        predictedD: "Predicted d",
+        toggleFollowCamera: "Toggle Follow Camera",
+        followCar: "Follow Car",
+        physicsExplanation: "Physics Explanation",
+        helpTitle: "Physics Concepts: Stopping Distance",
+        gotIt: "Got it!",
+        close: "close",
+        simulationControls: "Simulation Controls",
+        parameters: "Parameters",
+        mass: "Mass (kg)",
+        initialVelocity: "Initial Velocity (m/s)",
+        brakingForce: "Braking Force (N)",
+        timeStep: "Time Step (s)",
+        theoreticalStoppingD: "Theoretical Stopping d",
+        pause: "Pause",
+        restart: "Restart",
+        start: "Start",
+        reset: "Reset",
+        liveData: "Live Data",
+        positionX: "Position X",
+        distanceTraveled: "Distance Traveled",
+        velocityX: "Velocity X",
+        accelX: "Accel X",
+        exportCsv: "Export CSV",
+        charts: "Charts",
+        plotChart: "Plot Chart",
+        exportData: "Export Data",
+        chartVelocity: "Velocity (m/s)",
+        chartDistance: "Distance (m)",
+        chartTimeAxis: "Time (s)",
+      }
+);
 
 // --- Constants ---
 const START_X = -50;
@@ -562,6 +747,17 @@ watch(
     updateTargetMarker();
   }
 );
+
+watch(locale, () => {
+  if (!chartInstance) return;
+  if (chartInstance.data.datasets[0]) chartInstance.data.datasets[0].label = ui.value.chartVelocity;
+  if (chartInstance.data.datasets[1]) chartInstance.data.datasets[1].label = ui.value.chartDistance;
+  const scales = chartInstance.options.scales as any;
+  if (scales?.x?.title) scales.x.title.text = ui.value.chartTimeAxis;
+  if (scales?.y?.title) scales.y.title.text = ui.value.chartVelocity;
+  if (scales?.y1?.title) scales.y1.title.text = ui.value.chartDistance;
+  chartInstance.update();
+});
 
 // --- Three.js Setup ---
 function initThree() {
@@ -979,14 +1175,14 @@ function initChart() {
       labels: [],
       datasets: [
         {
-          label: "Velocity (m/s)",
+          label: ui.value.chartVelocity,
           data: [],
           borderColor: "rgb(56, 189, 248)",
           tension: 0.1,
           pointRadius: 0,
         },
         {
-          label: "Distance (m)",
+          label: ui.value.chartDistance,
           data: [],
           borderColor: "rgb(245, 158, 11)",
           tension: 0.1,
@@ -1001,18 +1197,18 @@ function initChart() {
       animation: false,
       interaction: { mode: "index", intersect: false },
       scales: {
-        x: { title: { display: true, text: "Time (s)" } },
+        x: { title: { display: true, text: ui.value.chartTimeAxis } },
         y: {
           type: "linear",
           display: true,
           position: "left",
-          title: { display: true, text: "Velocity (m/s)" },
+          title: { display: true, text: ui.value.chartVelocity },
         },
         y1: {
           type: "linear",
           display: true,
           position: "right",
-          title: { display: true, text: "Distance (m)" },
+          title: { display: true, text: ui.value.chartDistance },
           grid: { drawOnChartArea: false },
         },
       },

@@ -19,7 +19,7 @@
           class="flex items-center gap-3 rounded-xl bg-base-100 px-5 py-3 shadow-lg border border-base-300"
         >
           <span class="loading loading-spinner loading-md text-primary"></span>
-          <span class="font-medium text-sm">Loading low-poly 3D assets...</span>
+          <span class="font-medium text-sm">{{ ui.loadingAssets }}</span>
         </div>
       </div>
 
@@ -29,7 +29,7 @@
         class="absolute bottom-4 left-4 z-10 alert alert-warning py-2 px-3 text-xs max-w-sm shadow"
       >
         <Icon name="lucide:alert-triangle" class="h-4 w-4 shrink-0" />
-        <span>Some 3D models failed to load; using fallback geometry.</span>
+        <span>{{ ui.assetFallback }}</span>
       </div>
 
       <!-- Top-Left Live HUD -->
@@ -37,7 +37,7 @@
         class="absolute top-4 left-4 pointer-events-none rounded-xl bg-slate-900/75 text-white backdrop-blur-sm px-4 py-3 font-mono text-xs sm:text-sm shadow-lg border border-white/10 space-y-0.5 min-w-[215px]"
       >
         <div class="flex items-center justify-between gap-3 mb-1">
-          <span class="font-bold text-sky-300 tracking-wide">Doppler Effect</span>
+          <span class="font-bold text-sky-300 tracking-wide">{{ ui.hudTitle }}</span>
           <span
             class="badge badge-xs border-0 font-sans font-semibold"
             :class="regimeBadgeClass"
@@ -46,25 +46,25 @@
           </span>
         </div>
         <div class="flex justify-between gap-4">
-          <span class="text-slate-300">Time:</span>
+          <span class="text-slate-300">{{ ui.hudTime }}</span>
           <span>{{ simulationTime.toFixed(2) }} s</span>
         </div>
         <div class="flex justify-between gap-4">
-          <span class="text-slate-300">Source x:</span>
+          <span class="text-slate-300">{{ ui.hudSourceX }}</span>
           <span>{{ sourcePos.x.toFixed(1) }} m</span>
         </div>
         <div class="flex justify-between gap-4">
-          <span class="text-slate-300">Mach M:</span>
+          <span class="text-slate-300">{{ ui.hudMach }}</span>
           <span :class="machNumber >= 1 ? 'text-rose-300 font-bold' : ''">
             {{ machNumber.toFixed(2) }}
           </span>
         </div>
         <div class="flex justify-between gap-4 pt-0.5 border-t border-white/10">
-          <span class="text-slate-300">f₀ (obs):</span>
+          <span class="text-slate-300">{{ ui.hudObsFreq }}</span>
           <span class="text-amber-300 font-bold">
             {{
               isShockAtObserver
-                ? "SHOCK"
+                ? ui.shockBadge
                 : observedFreq !== null
                   ? observedFreq.toFixed(2) + " Hz"
                   : "---"
@@ -79,19 +79,19 @@
       >
         <span class="flex items-center gap-1.5">
           <span class="w-2.5 h-2.5 rounded-full bg-amber-400 inline-block"></span>
-          Wavefronts
+          {{ ui.legendWavefronts }}
         </span>
         <span class="flex items-center gap-1.5">
           <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 inline-block"></span>
-          Receiver Hit
+          {{ ui.legendReceiverHit }}
         </span>
         <span class="flex items-center gap-1.5">
           <span class="w-2.5 h-2.5 rounded-full bg-sky-400 inline-block"></span>
-          Velocity Vector
+          {{ ui.legendVelocity }}
         </span>
         <span v-if="machNumber >= 1" class="flex items-center gap-1.5 text-rose-300 font-semibold">
           <span class="w-2.5 h-2.5 rounded-full bg-rose-400 inline-block"></span>
-          Mach Cone
+          {{ ui.legendMachCone }}
         </span>
       </div>
 
@@ -105,10 +105,10 @@
               ? 'btn-primary border-primary'
               : 'bg-base-100/80 border-base-300 hover:bg-base-200'
           "
-          title="3D Perspective View"
+          :title="ui.view3dTitle"
         >
           <Icon name="lucide:box" class="h-4 w-4" />
-          <span class="hidden sm:inline">3D</span>
+          <span class="hidden sm:inline">{{ ui.view3d }}</span>
         </button>
         <button
           @click="setCameraView('top')"
@@ -118,10 +118,10 @@
               ? 'btn-primary border-primary'
               : 'bg-base-100/80 border-base-300 hover:bg-base-200'
           "
-          title="Top-Down Wavefront View"
+          :title="ui.viewTopTitle"
         >
           <Icon name="lucide:scan" class="h-4 w-4" />
-          <span class="hidden sm:inline">Top</span>
+          <span class="hidden sm:inline">{{ ui.viewTop }}</span>
         </button>
         <button
           @click="setCameraView('follow')"
@@ -131,10 +131,10 @@
               ? 'btn-primary border-primary'
               : 'bg-base-100/80 border-base-300 hover:bg-base-200'
           "
-          title="Follow Moving Source"
+          :title="ui.viewFollowTitle"
         >
           <Icon name="lucide:video" class="h-4 w-4" />
-          <span class="hidden sm:inline">Follow</span>
+          <span class="hidden sm:inline">{{ ui.viewFollow }}</span>
         </button>
         <button
           @click="toggleAudio"
@@ -144,7 +144,7 @@
               ? 'btn-accent border-accent'
               : 'bg-base-100/80 border-base-300 hover:bg-base-200'
           "
-          :title="audioEnabled ? 'Mute Synthesized Siren' : 'Enable Synthesized Siren'"
+          :title="audioEnabled ? ui.muteSiren : ui.enableSiren"
         >
           <Icon
             :name="audioEnabled ? 'lucide:volume-2' : 'lucide:volume-x'"
@@ -154,7 +154,7 @@
         <button
           @click="showHelpModal = true"
           class="btn btn-circle btn-sm shadow backdrop-blur bg-base-100/80 border border-base-300 hover:bg-base-200 text-primary"
-          title="Physics Explanation"
+          :title="ui.physicsExplanation"
         >
           <Icon name="lucide:help-circle" class="h-4 w-4" />
         </button>
@@ -167,125 +167,220 @@
         >
           <h3 class="font-bold text-2xl mb-4 flex items-center gap-2">
             <Icon name="lucide:graduation-cap" class="text-primary h-7 w-7" />
-            Physics Concepts: Doppler Effect
+            {{ ui.modalTitle }}
           </h3>
 
           <div
             class="space-y-4 text-sm leading-relaxed overflow-y-auto max-h-[70vh] pr-2"
           >
-            <section>
-              <h4 class="font-bold text-lg text-secondary">
-                1. Wavefront Compression &amp; Stretching
-              </h4>
-              <p>
-                An ambulance moving along a straight highway emits acoustic
-                wavefronts periodically at source frequency
-                <MathLatex formula="f_s" />. Each circular wavefront expands
-                outward at the speed of sound <MathLatex formula="c" /> from the
-                point where it was emitted:
-              </p>
-              <ul class="list-disc ml-6 mt-2 space-y-1">
-                <li>
-                  <strong>Ahead of the source:</strong> Wavefronts crowd together
-                  (<MathLatex formula="\lambda_- = \frac{c - v_s}{f_s}" />),
-                  raising the detected pitch.
-                </li>
-                <li>
-                  <strong>Behind the source:</strong> Wavefronts spread apart
-                  (<MathLatex formula="\lambda_+ = \frac{c + v_s}{f_s}" />),
-                  lowering the detected pitch.
-                </li>
-              </ul>
-            </section>
+            <template v-if="isZh">
+              <section>
+                <h4 class="font-bold text-lg text-secondary">
+                  1. 波前壓縮與拉伸
+                </h4>
+                <p>
+                  沿筆直公路行駛的救護車以波源頻率
+                  <MathLatex formula="f_s" /> 週期性地發出聲波波前。每個圓形波前都從發射位置以聲速
+                  <MathLatex formula="c" /> 向外擴散：
+                </p>
+                <ul class="list-disc ml-6 mt-2 space-y-1">
+                  <li>
+                    <strong>波源前方：</strong> 波前彼此擠密
+                    （<MathLatex formula="\lambda_- = \frac{c - v_s}{f_s}" />），
+                    使偵測到的音調變高。
+                  </li>
+                  <li>
+                    <strong>波源後方：</strong> 波前彼此拉開
+                    （<MathLatex formula="\lambda_+ = \frac{c + v_s}{f_s}" />），
+                    使偵測到的音調變低。
+                  </li>
+                </ul>
+              </section>
 
-            <section>
-              <h4 class="font-bold text-lg text-secondary">
-                2. Off-Axis (2D Roadside) Doppler Formula
-              </h4>
-              <p>
-                Because the listener and microphone stand at a perpendicular
-                distance <MathLatex formula="d_\perp" /> beside the road, only
-                the <strong>radial velocity component</strong>
-                <MathLatex formula="v_r = \vec{v}_s \cdot \hat{u}_{s \to o}" />
-                toward the receiver determines the frequency shift:
-              </p>
-              <div
-                class="bg-base-200 p-3 rounded-lg font-mono text-center my-2"
-              >
-                <MathLatex
-                  formula="f_o = f_s \left( \frac{c}{c - v_r} \right), \quad v_r = v_s \cos\theta = \frac{v_s (x_o - x_s)}{\sqrt{(x_o - x_s)^2 + d_\perp^2}}"
-                  :inline="false"
-                />
-              </div>
-              <p>
-                Notice how <MathLatex formula="f_o" /> transitions smoothly
-                through <MathLatex formula="f_s" /> when the source passes
-                directly opposite the observer (<MathLatex formula="x_s = x_o" />),
-                delayed by the sound travel time
-                <MathLatex formula="\Delta t = d / c" />.
-              </p>
-            </section>
+              <section>
+                <h4 class="font-bold text-lg text-secondary">
+                  2. 偏軸（二維路邊）都卜勒公式
+                </h4>
+                <p>
+                  由於觀察者與麥克風位在距離公路垂直距離
+                  <MathLatex formula="d_\perp" /> 處，只有朝向接收器的
+                  <strong>徑向速度分量</strong>
+                  <MathLatex formula="v_r = \vec{v}_s \cdot \hat{u}_{s \to o}" />
+                  會決定頻率偏移：
+                </p>
+                <div
+                  class="bg-base-200 p-3 rounded-lg font-mono text-center my-2"
+                >
+                  <MathLatex
+                    formula="f_o = f_s \left( \frac{c}{c - v_r} \right), \quad v_r = v_s \cos\theta = \frac{v_s (x_o - x_s)}{\sqrt{(x_o - x_s)^2 + d_\perp^2}}"
+                    :inline="false"
+                  />
+                </div>
+                <p>
+                  當波源正對觀察者經過時（<MathLatex formula="x_s = x_o" />），
+                  <MathLatex formula="f_o" /> 會平滑地通過 <MathLatex formula="f_s" />，
+                  並帶有聲波傳播延遲
+                  <MathLatex formula="\Delta t = d / c" />。
+                </p>
+              </section>
 
-            <section>
-              <h4 class="font-bold text-lg text-secondary">
-                3. Mach Number &amp; Sonic Boom
-              </h4>
-              <p>
-                The Mach number is the ratio of source speed to the speed of
-                sound, <MathLatex formula="M = |v_s| / c" />. When
-                <MathLatex formula="M \ge 1" />, the vehicle outruns its own
-                wavefronts, piling them into a conical shock wave whose half-angle
-                satisfies:
-              </p>
-              <div
-                class="bg-base-200 p-3 rounded-lg font-mono text-center my-2"
-              >
-                <MathLatex
-                  formula="\sin\alpha = \frac{c}{|v_s|} = \frac{1}{M}"
-                  :inline="false"
-                />
-              </div>
-            </section>
+              <section>
+                <h4 class="font-bold text-lg text-secondary">
+                  3. 馬赫數與音爆
+                </h4>
+                <p>
+                  馬赫數為波源速率與聲速的比值，
+                  <MathLatex formula="M = |v_s| / c" />。當
+                  <MathLatex formula="M \ge 1" /> 時，車輛超越自身發出的波前，
+                  波前疊加形成圓錐形震波，其半頂角滿足：
+                </p>
+                <div
+                  class="bg-base-200 p-3 rounded-lg font-mono text-center my-2"
+                >
+                  <MathLatex
+                    formula="\sin\alpha = \frac{c}{|v_s|} = \frac{1}{M}"
+                    :inline="false"
+                  />
+                </div>
+              </section>
 
-            <section>
-              <h4 class="font-bold text-lg text-secondary">4. Controls Guide</h4>
-              <ul class="list-disc ml-6 space-y-1.5">
-                <li>
-                  <strong>Source Velocity (v<sub>s</sub>):</strong> Positive
-                  moves left-to-right (+X); negative moves right-to-left (-X).
-                  Values beyond <MathLatex formula="\pm c" /> trigger a live
-                  Mach cone.
-                </li>
-                <li>
-                  <strong>Source Frequency (f<sub>s</sub>):</strong> Controls
-                  the emission rate of new wavefront rings.
-                </li>
-                <li>
-                  <strong>Speed of Sound (c):</strong> Adjust the propagation
-                  speed in the medium (default 343 m/s for dry air at 20 °C).
-                </li>
-                <li>
-                  <strong>Observer Offset (d<sub>⊥</sub>):</strong> Moves the
-                  bus shelter, listener, and microphone perpendicular to the
-                  highway.
-                </li>
-                <li>
-                  <strong>Top View &amp; Audio:</strong> Switch to Top view to
-                  inspect wavefront spacing cleanly, or unmute the audio toggle
-                  to hear a pitch-mapped siren.
-                </li>
-              </ul>
-            </section>
+              <section>
+                <h4 class="font-bold text-lg text-secondary">4. 控制說明</h4>
+                <ul class="list-disc ml-6 space-y-1.5">
+                  <li>
+                    <strong>波源速度 (v<sub>s</sub>)：</strong> 正值由左向右 (+X) 移動，負值由右向左 (-X) 移動。超過
+                    <MathLatex formula="\pm c" /> 時將即時顯示馬赫錐。
+                  </li>
+                  <li>
+                    <strong>波源頻率 (f<sub>s</sub>)：</strong> 控制新波前圓環的發射頻率。
+                  </li>
+                  <li>
+                    <strong>聲速 (c)：</strong> 調整介質中的聲波傳播速率（預設為 20 °C 乾燥空氣 343 m/s）。
+                  </li>
+                  <li>
+                    <strong>觀察者偏移距離 (d<sub>⊥</sub>)：</strong> 沿垂直於公路方向移動候車亭、觀察者與麥克風。
+                  </li>
+                  <li>
+                    <strong>俯視圖與音效：</strong> 切換至俯視視角可清晰觀察波前間距，或開啟音效切換以聆聽音調變化的警笛聲。
+                  </li>
+                </ul>
+              </section>
+            </template>
+            <template v-else>
+              <section>
+                <h4 class="font-bold text-lg text-secondary">
+                  1. Wavefront Compression &amp; Stretching
+                </h4>
+                <p>
+                  An ambulance moving along a straight highway emits acoustic
+                  wavefronts periodically at source frequency
+                  <MathLatex formula="f_s" />. Each circular wavefront expands
+                  outward at the speed of sound <MathLatex formula="c" /> from the
+                  point where it was emitted:
+                </p>
+                <ul class="list-disc ml-6 mt-2 space-y-1">
+                  <li>
+                    <strong>Ahead of the source:</strong> Wavefronts crowd together
+                    (<MathLatex formula="\lambda_- = \frac{c - v_s}{f_s}" />),
+                    raising the detected pitch.
+                  </li>
+                  <li>
+                    <strong>Behind the source:</strong> Wavefronts spread apart
+                    (<MathLatex formula="\lambda_+ = \frac{c + v_s}{f_s}" />),
+                    lowering the detected pitch.
+                  </li>
+                </ul>
+              </section>
+
+              <section>
+                <h4 class="font-bold text-lg text-secondary">
+                  2. Off-Axis (2D Roadside) Doppler Formula
+                </h4>
+                <p>
+                  Because the listener and microphone stand at a perpendicular
+                  distance <MathLatex formula="d_\perp" /> beside the road, only
+                  the <strong>radial velocity component</strong>
+                  <MathLatex formula="v_r = \vec{v}_s \cdot \hat{u}_{s \to o}" />
+                  toward the receiver determines the frequency shift:
+                </p>
+                <div
+                  class="bg-base-200 p-3 rounded-lg font-mono text-center my-2"
+                >
+                  <MathLatex
+                    formula="f_o = f_s \left( \frac{c}{c - v_r} \right), \quad v_r = v_s \cos\theta = \frac{v_s (x_o - x_s)}{\sqrt{(x_o - x_s)^2 + d_\perp^2}}"
+                    :inline="false"
+                  />
+                </div>
+                <p>
+                  Notice how <MathLatex formula="f_o" /> transitions smoothly
+                  through <MathLatex formula="f_s" /> when the source passes
+                  directly opposite the observer (<MathLatex formula="x_s = x_o" />),
+                  delayed by the sound travel time
+                  <MathLatex formula="\Delta t = d / c" />.
+                </p>
+              </section>
+
+              <section>
+                <h4 class="font-bold text-lg text-secondary">
+                  3. Mach Number &amp; Sonic Boom
+                </h4>
+                <p>
+                  The Mach number is the ratio of source speed to the speed of
+                  sound, <MathLatex formula="M = |v_s| / c" />. When
+                  <MathLatex formula="M \ge 1" />, the vehicle outruns its own
+                  wavefronts, piling them into a conical shock wave whose half-angle
+                  satisfies:
+                </p>
+                <div
+                  class="bg-base-200 p-3 rounded-lg font-mono text-center my-2"
+                >
+                  <MathLatex
+                    formula="\sin\alpha = \frac{c}{|v_s|} = \frac{1}{M}"
+                    :inline="false"
+                  />
+                </div>
+              </section>
+
+              <section>
+                <h4 class="font-bold text-lg text-secondary">4. Controls Guide</h4>
+                <ul class="list-disc ml-6 space-y-1.5">
+                  <li>
+                    <strong>Source Velocity (v<sub>s</sub>):</strong> Positive
+                    moves left-to-right (+X); negative moves right-to-left (-X).
+                    Values beyond <MathLatex formula="\pm c" /> trigger a live
+                    Mach cone.
+                  </li>
+                  <li>
+                    <strong>Source Frequency (f<sub>s</sub>):</strong> Controls
+                    the emission rate of new wavefront rings.
+                  </li>
+                  <li>
+                    <strong>Speed of Sound (c):</strong> Adjust the propagation
+                    speed in the medium (default 343 m/s for dry air at 20 °C).
+                  </li>
+                  <li>
+                    <strong>Observer Offset (d<sub>⊥</sub>):</strong> Moves the
+                    bus shelter, listener, and microphone perpendicular to the
+                    highway.
+                  </li>
+                  <li>
+                    <strong>Top View &amp; Audio:</strong> Switch to Top view to
+                    inspect wavefront spacing cleanly, or unmute the audio toggle
+                    to hear a pitch-mapped siren.
+                  </li>
+                </ul>
+              </section>
+            </template>
 
             <section class="pt-3 border-t border-base-300">
               <h4
                 class="font-bold text-sm text-base-content/80 mb-1 flex items-center gap-1.5"
               >
                 <Icon name="lucide:box" class="h-4 w-4 text-primary" />
-                3D Asset Credits (CC BY 4.0)
+                {{ ui.creditsTitle }}
               </h4>
               <p class="text-xs opacity-75">
-                Low-poly models provided by
+                {{ ui.creditsPrefix }}
                 <a
                   href="https://polyfork.dev"
                   target="_blank"
@@ -363,12 +458,12 @@
 
           <div class="modal-action mt-6">
             <button class="btn btn-primary" @click="showHelpModal = false">
-              Got it!
+              {{ ui.gotIt }}
             </button>
           </div>
         </div>
         <form method="dialog" class="modal-backdrop">
-          <button @click="showHelpModal = false">close</button>
+          <button @click="showHelpModal = false">{{ ui.close }}</button>
         </form>
       </dialog>
     </div>
@@ -391,11 +486,11 @@
       >
         <div class="flex items-center gap-2">
           <Icon name="lucide:waves" class="h-5 w-5 text-primary" />
-          <span>Doppler Lab</span>
+          <span>{{ ui.sidebarTitle }}</span>
         </div>
         <button
           class="btn btn-ghost btn-xs btn-circle"
-          title="Physics Explanation"
+          :title="ui.physicsExplanation"
           @click.stop="showHelpModal = true"
         >
           <Icon name="lucide:book-open" class="h-4 w-4" />
@@ -408,7 +503,7 @@
           <input type="checkbox" checked />
           <div class="collapse-title text-md font-medium flex items-center gap-2">
             <Icon name="lucide:sliders-horizontal" class="h-4 w-4 text-primary" />
-            Control Panel
+            {{ ui.controlPanel }}
           </div>
           <div class="collapse-content space-y-3 pt-1">
             <!-- Quick Scenario Presets -->
@@ -417,26 +512,26 @@
                 class="btn btn-xs btn-outline"
                 @click="applyPreset('subsonic')"
               >
-                Subsonic
+                {{ ui.presetSubsonic }}
               </button>
               <button
                 class="btn btn-xs btn-outline btn-warning"
                 @click="applyPreset('mach1')"
               >
-                Mach 1.0
+                {{ ui.presetMach1 }}
               </button>
               <button
                 class="btn btn-xs btn-outline btn-error"
                 @click="applyPreset('supersonic')"
               >
-                Mach 1.25
+                {{ ui.presetSupersonic }}
               </button>
             </div>
 
             <!-- Source Velocity -->
             <div class="form-control w-full">
               <label class="label py-1">
-                <span class="label-text text-xs">Source Velocity (v<sub>s</sub>)</span>
+                <span class="label-text text-xs">{{ ui.sourceVelocity }} (v<sub>s</sub>)</span>
                 <span class="label-text-alt font-mono text-xs">
                   {{ params.velocity }} m/s
                 </span>
@@ -460,7 +555,7 @@
             <!-- Source Frequency -->
             <div class="form-control w-full">
               <label class="label py-1">
-                <span class="label-text text-xs">Source Frequency (f<sub>s</sub>)</span>
+                <span class="label-text text-xs">{{ ui.sourceFrequency }} (f<sub>s</sub>)</span>
                 <span class="label-text-alt font-mono text-xs">
                   {{ params.frequency }} Hz
                 </span>
@@ -478,7 +573,7 @@
             <!-- Speed of Sound -->
             <div class="form-control w-full">
               <label class="label py-1">
-                <span class="label-text text-xs">Speed of Sound (c)</span>
+                <span class="label-text text-xs">{{ ui.speedOfSound }} (c)</span>
                 <span class="label-text-alt font-mono text-xs">
                   {{ params.speedOfSound }} m/s
                 </span>
@@ -496,7 +591,7 @@
             <!-- Observer Perpendicular Offset -->
             <div class="form-control w-full">
               <label class="label py-1">
-                <span class="label-text text-xs">Observer Offset (d<sub>⊥</sub>)</span>
+                <span class="label-text text-xs">{{ ui.observerOffset }} (d<sub>⊥</sub>)</span>
                 <span class="label-text-alt font-mono text-xs">
                   {{ params.observerOffset }} m
                 </span>
@@ -515,7 +610,7 @@
             <!-- Playback Time Scale -->
             <div class="form-control w-full">
               <label class="label py-1">
-                <span class="label-text text-xs">Playback Speed</span>
+                <span class="label-text text-xs">{{ ui.playbackSpeed }}</span>
                 <span class="label-text-alt font-mono text-xs">
                   {{ params.timeScale }}×
                 </span>
@@ -524,10 +619,10 @@
                 v-model.number="params.timeScale"
                 class="select select-bordered select-xs w-full"
               >
-                <option :value="0.1">0.1× (Ultra Slow)</option>
-                <option :value="0.25">0.25× (Recommended)</option>
-                <option :value="0.5">0.5× (Slow)</option>
-                <option :value="1">1.0× (Real Time)</option>
+                <option :value="0.1">{{ ui.speedUltraSlow }}</option>
+                <option :value="0.25">{{ ui.speedRecommended }}</option>
+                <option :value="0.5">{{ ui.speedSlow }}</option>
+                <option :value="1">{{ ui.speedRealTime }}</option>
               </select>
             </div>
 
@@ -539,7 +634,7 @@
                   v-model="showVectors"
                   class="checkbox checkbox-xs checkbox-primary"
                 />
-                <span>Vectors</span>
+                <span>{{ ui.toggleVectors }}</span>
               </label>
               <label class="label cursor-pointer gap-1.5 py-0">
                 <input
@@ -547,7 +642,7 @@
                   v-model="showMachCone"
                   class="checkbox checkbox-xs checkbox-error"
                 />
-                <span>Mach Cone</span>
+                <span>{{ ui.toggleMachCone }}</span>
               </label>
               <label class="label cursor-pointer gap-1.5 py-0">
                 <input
@@ -555,7 +650,7 @@
                   v-model="autoLoop"
                   class="checkbox checkbox-xs checkbox-accent"
                 />
-                <span>Loop</span>
+                <span>{{ ui.toggleLoop }}</span>
               </label>
             </div>
 
@@ -564,23 +659,23 @@
               class="rounded-lg bg-base-200 p-2.5 text-[11px] space-y-1 font-mono"
             >
               <div class="flex justify-between">
-                <span class="opacity-70 font-sans">Max approach f₀</span>
+                <span class="opacity-70 font-sans">{{ ui.maxApproach }}</span>
                 <span class="text-success font-bold">
                   {{
                     Math.abs(params.velocity) >= params.speedOfSound
-                      ? "Shock (∞)"
+                      ? ui.shockInfinity
                       : theoreticalMaxFreq.toFixed(1) + " Hz"
                   }}
                 </span>
               </div>
               <div class="flex justify-between">
-                <span class="opacity-70 font-sans">Min recede f₀</span>
+                <span class="opacity-70 font-sans">{{ ui.minRecede }}</span>
                 <span class="text-info font-bold">
                   {{ theoreticalMinFreq.toFixed(1) }} Hz
                 </span>
               </div>
               <div v-if="machNumber >= 1" class="flex justify-between">
-                <span class="opacity-70 font-sans">Mach angle α</span>
+                <span class="opacity-70 font-sans">{{ ui.machAngle }}</span>
                 <span class="text-error font-bold">
                   {{ machAngleDeg.toFixed(1) }}°
                 </span>
@@ -600,14 +695,14 @@
                   "
                   class="h-4 w-4"
                 />
-                {{ isPlaying ? "Pause" : isFinished ? "Restart" : "Start" }}
+                {{ isPlaying ? ui.pause : isFinished ? ui.restart : ui.start }}
               </button>
               <button
                 class="btn btn-outline btn-error btn-sm"
                 @click="resetSimulation"
               >
                 <Icon name="lucide:rotate-ccw" class="h-4 w-4" />
-                Restart
+                {{ ui.restart }}
               </button>
             </div>
           </div>
@@ -618,21 +713,21 @@
           <input type="checkbox" checked />
           <div class="collapse-title text-md font-medium flex items-center gap-2">
             <Icon name="lucide:line-chart" class="h-4 w-4 text-secondary" />
-            Analysis Charts
+            {{ ui.analysisCharts }}
           </div>
           <div class="collapse-content space-y-2 pt-1">
             <div class="form-control w-full">
               <label class="label py-0.5">
-                <span class="label-text text-xs opacity-75">Plot Variable</span>
+                <span class="label-text text-xs opacity-75">{{ ui.plotVariable }}</span>
               </label>
               <select
                 v-model="selectedChart"
                 class="select select-bordered select-xs w-full"
               >
-                <option value="freq_time">Observed Frequency f₀ vs Time t</option>
-                <option value="radial_vel">Radial Velocity vᵣ vs Time t</option>
-                <option value="wavelength">Apparent Wavelength λ vs Time t</option>
-                <option value="freq_pos">Freq Ratio f₀/fₛ vs Source xₛ</option>
+                <option value="freq_time">{{ ui.chartOptFreqTime }}</option>
+                <option value="radial_vel">{{ ui.chartOptRadialVel }}</option>
+                <option value="wavelength">{{ ui.chartOptWavelength }}</option>
+                <option value="freq_pos">{{ ui.chartOptFreqPos }}</option>
               </select>
             </div>
 
@@ -643,8 +738,8 @@
             </div>
 
             <div class="flex items-center justify-between gap-2 text-[10px] opacity-65">
-              <span>Live update ({{ chartPointCount }} pts)</span>
-              <span v-if="isPlaying" class="text-success font-medium">● Streaming</span>
+              <span>{{ ui.liveUpdate }} ({{ chartPointCount }} {{ ui.pts }})</span>
+              <span v-if="isPlaying" class="text-success font-medium">● {{ ui.streaming }}</span>
             </div>
 
             <button
@@ -653,7 +748,7 @@
               @click="exportChartCSV"
             >
               <Icon name="lucide:download" class="h-3.5 w-3.5" />
-              Export Chart Data (CSV)
+              {{ ui.exportChartCsv }}
             </button>
           </div>
         </div>
@@ -663,38 +758,38 @@
           <input type="checkbox" checked />
           <div class="collapse-title text-md font-medium flex items-center gap-2">
             <Icon name="lucide:activity" class="h-4 w-4 text-accent" />
-            Live Data
+            {{ ui.liveData }}
           </div>
           <div class="collapse-content space-y-2 pt-1">
             <div class="overflow-x-auto">
               <table class="table table-xs w-full">
                 <tbody>
                   <tr>
-                    <th class="font-medium opacity-75">Time (t)</th>
+                    <th class="font-medium opacity-75">{{ ui.tableTime }}</th>
                     <td class="font-mono text-right">
                       {{ simulationTime.toFixed(3) }} s
                     </td>
                   </tr>
                   <tr>
-                    <th class="font-medium opacity-75">Source Position (x<sub>s</sub>)</th>
+                    <th class="font-medium opacity-75">{{ ui.tableSourcePos }} (x<sub>s</sub>)</th>
                     <td class="font-mono text-right">
                       {{ sourcePos.x.toFixed(2) }} m
                     </td>
                   </tr>
                   <tr>
-                    <th class="font-medium opacity-75">Distance to Mic (d)</th>
+                    <th class="font-medium opacity-75">{{ ui.tableDistance }}</th>
                     <td class="font-mono text-right">
                       {{ currentDistance.toFixed(2) }} m
                     </td>
                   </tr>
                   <tr>
-                    <th class="font-medium opacity-75">Radial Velocity (v<sub>r</sub>)</th>
+                    <th class="font-medium opacity-75">{{ ui.tableRadialVel }} (v<sub>r</sub>)</th>
                     <td class="font-mono text-right">
                       {{ radialVelocity.toFixed(2) }} m/s
                     </td>
                   </tr>
                   <tr>
-                    <th class="font-medium opacity-75">Mach Number (M)</th>
+                    <th class="font-medium opacity-75">{{ ui.tableMach }}</th>
                     <td
                       class="font-mono text-right"
                       :class="machNumber >= 1 ? 'text-error font-bold' : ''"
@@ -703,11 +798,11 @@
                     </td>
                   </tr>
                   <tr>
-                    <th class="font-medium opacity-75">Observed Freq (f<sub>o</sub>)</th>
+                    <th class="font-medium opacity-75">{{ ui.tableObsFreq }} (f<sub>o</sub>)</th>
                     <td class="font-mono text-right text-primary font-bold">
                       {{
                         isShockAtObserver
-                          ? "SHOCK"
+                          ? ui.shockBadge
                           : observedFreq !== null
                             ? observedFreq.toFixed(2) + " Hz"
                             : "---"
@@ -715,7 +810,7 @@
                     </td>
                   </tr>
                   <tr>
-                    <th class="font-medium opacity-75">Frequency Shift (Δf)</th>
+                    <th class="font-medium opacity-75">{{ ui.tableFreqShift }}</th>
                     <td
                       class="font-mono text-right font-semibold"
                       :class="
@@ -736,7 +831,7 @@
                     </td>
                   </tr>
                   <tr>
-                    <th class="font-medium opacity-75">Apparent λ (c/f<sub>o</sub>)</th>
+                    <th class="font-medium opacity-75">{{ ui.tableApparentLambda }} (c/f<sub>o</sub>)</th>
                     <td class="font-mono text-right">
                       {{
                         observedWavelength !== null
@@ -746,7 +841,7 @@
                     </td>
                   </tr>
                   <tr>
-                    <th class="font-medium opacity-75">Active Wavefronts</th>
+                    <th class="font-medium opacity-75">{{ ui.tableActiveWaves }}</th>
                     <td class="font-mono text-right">{{ activeWaveCount }}</td>
                   </tr>
                 </tbody>
@@ -759,7 +854,7 @@
               @click="exportLogsToCSV"
             >
               <Icon name="lucide:download" class="h-4 w-4" />
-              Export Simulation Data (CSV)
+              {{ ui.exportSimCsv }}
             </button>
           </div>
         </div>
@@ -785,6 +880,195 @@ import {
   usePolyforkModel,
   type NormalizedPolyforkModel,
 } from "~/composables/usePolyforkModel";
+
+const { locale } = useI18n();
+const isZh = computed(() => locale.value === "zh-TW");
+
+const ui = computed(() =>
+  isZh.value
+    ? {
+        loadingAssets: "正在載入低多邊形 3D 資產...",
+        assetFallback: "部分 3D 模型載入失敗，已使用備用幾何體。",
+        hudTitle: "都卜勒效應",
+        hudTime: "時間：",
+        hudSourceX: "波源位置 x：",
+        hudMach: "馬赫數 M：",
+        hudObsFreq: "f₀（觀察）：",
+        shockBadge: "震波",
+        legendWavefronts: "波前",
+        legendReceiverHit: "到達接收器",
+        legendVelocity: "速度向量",
+        legendMachCone: "馬赫錐",
+        view3d: "3D",
+        view3dTitle: "3D 透視視角",
+        viewTop: "俯視",
+        viewTopTitle: "俯視波前視角",
+        viewFollow: "跟隨",
+        viewFollowTitle: "跟隨移動波源",
+        muteSiren: "靜音合成警笛",
+        enableSiren: "開啟合成警笛",
+        physicsExplanation: "物理概念說明",
+        modalTitle: "物理概念：都卜勒效應",
+        creditsTitle: "3D 資產致謝 (CC BY 4.0)",
+        creditsPrefix: "低多邊形模型由",
+        gotIt: "了解！",
+        close: "關閉",
+        sidebarTitle: "都卜勒實驗室",
+        controlPanel: "控制面板",
+        presetSubsonic: "次音速",
+        presetMach1: "馬赫 1.0",
+        presetSupersonic: "馬赫 1.25",
+        sourceVelocity: "波源速度",
+        sourceFrequency: "波源頻率",
+        speedOfSound: "聲速",
+        observerOffset: "觀察者偏移距離",
+        playbackSpeed: "播放速度",
+        speedUltraSlow: "0.1×（極慢）",
+        speedRecommended: "0.25×（建議）",
+        speedSlow: "0.5×（慢速）",
+        speedRealTime: "1.0×（即時）",
+        toggleVectors: "向量",
+        toggleMachCone: "馬赫錐",
+        toggleLoop: "循環",
+        maxApproach: "最大接近 f₀",
+        minRecede: "最小遠離 f₀",
+        machAngle: "馬赫角 α",
+        shockInfinity: "震波 (∞)",
+        start: "開始",
+        pause: "暫停",
+        restart: "重新開始",
+        analysisCharts: "分析圖表",
+        plotVariable: "繪圖變數",
+        chartOptFreqTime: "觀察頻率 f₀ 對 時間 t",
+        chartOptRadialVel: "徑向速度 vᵣ 對 時間 t",
+        chartOptWavelength: "視波長 λ 對 時間 t",
+        chartOptFreqPos: "頻率比 f₀/fₛ 對 波源位置 xₛ",
+        liveUpdate: "即時更新",
+        pts: "點",
+        streaming: "即時串流中",
+        exportChartCsv: "匯出圖表資料 (CSV)",
+        liveData: "即時數據",
+        tableTime: "時間 (t)",
+        tableSourcePos: "波源位置",
+        tableDistance: "距麥克風距離 (d)",
+        tableRadialVel: "徑向速度",
+        tableMach: "馬赫數 (M)",
+        tableObsFreq: "觀察頻率",
+        tableFreqShift: "頻率偏移 (Δf)",
+        tableApparentLambda: "視波長 λ",
+        tableActiveWaves: "活躍波前數",
+        exportSimCsv: "匯出模擬資料 (CSV)",
+        regimeSupersonic: "超音速",
+        regimeSonic: "音速 (M≈1)",
+        regimePassing: "通過中",
+        regimeApproaching: "接近中",
+        regimeReceding: "遠離中",
+        chartTimeX: "時間 t (s)",
+        chartFreqY: "頻率 (Hz)",
+        chartObsFreqFull: "觀察頻率 f₀ (Hz)",
+        chartSrcFreqFull: "波源頻率 fₛ (Hz)",
+        chartRadialVelY: "徑向速度 vᵣ (m/s)",
+        chartRadialVelRef: "vᵣ = 0（最近點）",
+        chartWavelengthY: "波長 λ (m)",
+        chartApparentWavelength: "視波長 λ (m)",
+        chartSourceWavelength: "波源波長 λ₀ = c/fₛ (m)",
+        chartSourcePosX: "波源位置 xₛ (m)",
+        chartFreqRatioY: "頻率比 f₀ / fₛ",
+        chartFreqRatioLabel: "頻率比 f₀ / fₛ",
+        chartUnshifted: "無偏移 (1.0)",
+      }
+    : {
+        loadingAssets: "Loading low-poly 3D assets...",
+        assetFallback: "Some 3D models failed to load; using fallback geometry.",
+        hudTitle: "Doppler Effect",
+        hudTime: "Time:",
+        hudSourceX: "Source x:",
+        hudMach: "Mach M:",
+        hudObsFreq: "f₀ (obs):",
+        shockBadge: "SHOCK",
+        legendWavefronts: "Wavefronts",
+        legendReceiverHit: "Receiver Hit",
+        legendVelocity: "Velocity Vector",
+        legendMachCone: "Mach Cone",
+        view3d: "3D",
+        view3dTitle: "3D Perspective View",
+        viewTop: "Top",
+        viewTopTitle: "Top-Down Wavefront View",
+        viewFollow: "Follow",
+        viewFollowTitle: "Follow Moving Source",
+        muteSiren: "Mute Synthesized Siren",
+        enableSiren: "Enable Synthesized Siren",
+        physicsExplanation: "Physics Explanation",
+        modalTitle: "Physics Concepts: Doppler Effect",
+        creditsTitle: "3D Asset Credits (CC BY 4.0)",
+        creditsPrefix: "Low-poly models provided by",
+        gotIt: "Got it!",
+        close: "close",
+        sidebarTitle: "Doppler Lab",
+        controlPanel: "Control Panel",
+        presetSubsonic: "Subsonic",
+        presetMach1: "Mach 1.0",
+        presetSupersonic: "Mach 1.25",
+        sourceVelocity: "Source Velocity",
+        sourceFrequency: "Source Frequency",
+        speedOfSound: "Speed of Sound",
+        observerOffset: "Observer Offset",
+        playbackSpeed: "Playback Speed",
+        speedUltraSlow: "0.1× (Ultra Slow)",
+        speedRecommended: "0.25× (Recommended)",
+        speedSlow: "0.5× (Slow)",
+        speedRealTime: "1.0× (Real Time)",
+        toggleVectors: "Vectors",
+        toggleMachCone: "Mach Cone",
+        toggleLoop: "Loop",
+        maxApproach: "Max approach f₀",
+        minRecede: "Min recede f₀",
+        machAngle: "Mach angle α",
+        shockInfinity: "Shock (∞)",
+        start: "Start",
+        pause: "Pause",
+        restart: "Restart",
+        analysisCharts: "Analysis Charts",
+        plotVariable: "Plot Variable",
+        chartOptFreqTime: "Observed Frequency f₀ vs Time t",
+        chartOptRadialVel: "Radial Velocity vᵣ vs Time t",
+        chartOptWavelength: "Apparent Wavelength λ vs Time t",
+        chartOptFreqPos: "Freq Ratio f₀/fₛ vs Source xₛ",
+        liveUpdate: "Live update",
+        pts: "pts",
+        streaming: "Streaming",
+        exportChartCsv: "Export Chart Data (CSV)",
+        liveData: "Live Data",
+        tableTime: "Time (t)",
+        tableSourcePos: "Source Position",
+        tableDistance: "Distance to Mic (d)",
+        tableRadialVel: "Radial Velocity",
+        tableMach: "Mach Number (M)",
+        tableObsFreq: "Observed Freq",
+        tableFreqShift: "Frequency Shift (Δf)",
+        tableApparentLambda: "Apparent λ",
+        tableActiveWaves: "Active Wavefronts",
+        exportSimCsv: "Export Simulation Data (CSV)",
+        regimeSupersonic: "Supersonic",
+        regimeSonic: "Sonic (M≈1)",
+        regimePassing: "Passing",
+        regimeApproaching: "Approaching",
+        regimeReceding: "Receding",
+        chartTimeX: "Time t (s)",
+        chartFreqY: "Frequency (Hz)",
+        chartObsFreqFull: "Observed f₀ (Hz)",
+        chartSrcFreqFull: "Source fₛ (Hz)",
+        chartRadialVelY: "Radial Velocity vᵣ (m/s)",
+        chartRadialVelRef: "vᵣ = 0 (Closest Approach)",
+        chartWavelengthY: "Wavelength λ (m)",
+        chartApparentWavelength: "Apparent λ (m)",
+        chartSourceWavelength: "Source λ₀ = c/fₛ (m)",
+        chartSourcePosX: "Source Position xₛ (m)",
+        chartFreqRatioY: "Ratio f₀ / fₛ",
+        chartFreqRatioLabel: "Frequency Ratio f₀ / fₛ",
+        chartUnshifted: "Unshifted (1.0)",
+      }
+);
 
 // --- Constants ---
 const ROAD_LENGTH = 360;
@@ -901,10 +1185,12 @@ const theoreticalMinFreq = computed(() => {
 });
 
 const regimeLabel = computed(() => {
-  if (machNumber.value >= 1.02) return "Supersonic";
-  if (machNumber.value >= 0.98) return "Sonic (M≈1)";
-  if (Math.abs(radialVelocity.value) < 6) return "Passing";
-  return radialVelocity.value > 0 ? "Approaching" : "Receding";
+  if (machNumber.value >= 1.02) return ui.value.regimeSupersonic;
+  if (machNumber.value >= 0.98) return ui.value.regimeSonic;
+  if (Math.abs(radialVelocity.value) < 6) return ui.value.regimePassing;
+  return radialVelocity.value > 0
+    ? ui.value.regimeApproaching
+    : ui.value.regimeReceding;
 });
 
 const regimeBadgeClass = computed(() => {
@@ -1024,6 +1310,10 @@ onBeforeUnmount(() => {
 });
 
 // Watchers
+watch(locale, () => {
+  updateChartData(true);
+});
+
 watch(selectedChart, () => {
   updateChartData(true);
 });
@@ -2119,7 +2409,7 @@ function initChart() {
       labels: [],
       datasets: [
         {
-          label: "Observed Frequency f₀ (Hz)",
+          label: ui.value.chartObsFreqFull,
           data: [],
           borderColor: "#0284c7",
           backgroundColor: "rgba(2, 132, 199, 0.12)",
@@ -2129,7 +2419,7 @@ function initChart() {
           fill: true,
         },
         {
-          label: "Source Frequency fₛ (Hz)",
+          label: ui.value.chartSrcFreqFull,
           data: [],
           borderColor: "#f59e0b",
           borderWidth: 1.5,
@@ -2152,13 +2442,13 @@ function initChart() {
       },
       scales: {
         x: {
-          title: { display: true, text: "Time t (s)", font: { size: 10 } },
+          title: { display: true, text: ui.value.chartTimeX, font: { size: 10 } },
           ticks: { maxTicksLimit: 6, font: { size: 9 } },
         },
         y: {
           title: {
             display: true,
-            text: "Frequency (Hz)",
+            text: ui.value.chartFreqY,
             font: { size: 10 },
           },
           ticks: { maxTicksLimit: 6, font: { size: 9 } },
@@ -2186,30 +2476,30 @@ function getPlottedSeries(): {
 
   if (selectedChart.value === "radial_vel") {
     return {
-      xLabel: "Time t (s)",
-      yLabel: "Radial Velocity vᵣ (m/s)",
+      xLabel: ui.value.chartTimeX,
+      yLabel: ui.value.chartRadialVelY,
       labels: sampled.map((s) => s.t.toFixed(2)),
-      primaryLabel: "Radial Velocity vᵣ (m/s)",
+      primaryLabel: ui.value.chartRadialVelY,
       primaryColor: "#10b981",
       primaryData: sampled.map((s) => Number(s.radialVel.toFixed(2))),
-      refLabel: "vᵣ = 0 (Closest Approach)",
+      refLabel: ui.value.chartRadialVelRef,
       refData: sampled.map(() => 0),
     };
   }
 
   if (selectedChart.value === "wavelength") {
     return {
-      xLabel: "Time t (s)",
-      yLabel: "Wavelength λ (m)",
+      xLabel: ui.value.chartTimeX,
+      yLabel: ui.value.chartWavelengthY,
       labels: sampled.map((s) => s.t.toFixed(2)),
-      primaryLabel: "Apparent λ (m)",
+      primaryLabel: ui.value.chartApparentWavelength,
       primaryColor: "#8b5cf6",
       primaryData: sampled.map((s) =>
         s.observedWavelength !== null
           ? Number(s.observedWavelength.toFixed(2))
           : null
       ),
-      refLabel: "Source λ₀ = c/fₛ (m)",
+      refLabel: ui.value.chartSourceWavelength,
       refData: sampled.map((s) =>
         Number((s.soundSpeed / s.sourceFreq).toFixed(2))
       ),
@@ -2218,29 +2508,29 @@ function getPlottedSeries(): {
 
   if (selectedChart.value === "freq_pos") {
     return {
-      xLabel: "Source Position xₛ (m)",
-      yLabel: "Ratio f₀ / fₛ",
+      xLabel: ui.value.chartSourcePosX,
+      yLabel: ui.value.chartFreqRatioY,
       labels: sampled.map((s) => s.sourceX.toFixed(1)),
-      primaryLabel: "Frequency Ratio f₀ / fₛ",
+      primaryLabel: ui.value.chartFreqRatioLabel,
       primaryColor: "#f97316",
       primaryData: sampled.map((s) =>
         s.freqRatio !== null ? Number(s.freqRatio.toFixed(3)) : null
       ),
-      refLabel: "Unshifted (1.0)",
+      refLabel: ui.value.chartUnshifted,
       refData: sampled.map(() => 1.0),
     };
   }
 
   return {
-    xLabel: "Time t (s)",
-    yLabel: "Frequency (Hz)",
+    xLabel: ui.value.chartTimeX,
+    yLabel: ui.value.chartFreqY,
     labels: sampled.map((s) => s.t.toFixed(2)),
-    primaryLabel: "Observed f₀ (Hz)",
+    primaryLabel: ui.value.chartObsFreqFull,
     primaryColor: "#0284c7",
     primaryData: sampled.map((s) =>
       s.observedFreq !== null ? Number(s.observedFreq.toFixed(2)) : null
     ),
-    refLabel: "Source fₛ (Hz)",
+    refLabel: ui.value.chartSrcFreqFull,
     refData: sampled.map((s) => s.sourceFreq),
   };
 }
