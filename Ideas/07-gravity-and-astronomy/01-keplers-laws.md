@@ -1,5 +1,7 @@
 # 克卜勒三大定律（橢圓軌道與等面積速率）
 
+> **狀態：已實作** — [`app/pages/Chapter/KeplersLaws.vue`](../../app/pages/Chapter/KeplersLaws.vue)
+
 - **適用階段**：國中地球科學、高中物理（萬有引力與天文）、大學普通物理
 - **核心概念**：
   $$\frac{dA}{dt} = \frac{L}{2m} = \text{const}, \qquad \frac{T^2}{a^3} = \frac{4\pi^2}{GM}$$

@@ -624,7 +624,45 @@ export const SIMULATIONS: SimulationItem[] = [
     ],
   },
 
-  // Gravity & Astronomy (2)
+  // Gravity & Astronomy (3)
+  {
+    id: "keplers-laws",
+    title: {
+      en: "Kepler's Laws (Elliptical Orbits)",
+      "zh-TW": "克卜勒三大定律（橢圓軌道與等面積速率）",
+    },
+    description: {
+      en: "Adjust eccentricity e and semi-major axis a, visualize equal-time swept sectors near perihelion and aphelion, and verify T²/a³ = const across solar system presets.",
+      "zh-TW": "調整軌道離心率 e 與半長軸 a，一鍵開啟等時間間隔掃掠扇形比較近日點與遠日點速率，並透過 log T–log a 圖驗證太陽系行星 T²/a³ = const。",
+    },
+    image: "/images/sims/keplers-laws.svg",
+    to: "/Chapter/KeplersLaws",
+    icon: "lucide:orbit",
+    category: "gravity-astronomy",
+    keywords: [
+      "kepler",
+      "keplers laws",
+      "elliptical orbit",
+      "eccentricity",
+      "perihelion",
+      "aphelion",
+      "equal areas",
+      "areal velocity",
+      "semi-major axis",
+      "halley comet",
+      "solar system",
+      "克卜勒",
+      "克卜勒三大定律",
+      "橢圓軌道",
+      "等面積速率",
+      "離心率",
+      "半長軸",
+      "近日點",
+      "遠日點",
+      "哈雷彗星",
+      "太陽系",
+    ],
+  },
   {
     id: "earth-orbit",
     title: {
@@ -678,7 +716,43 @@ export const SIMULATIONS: SimulationItem[] = [
     ],
   },
 
-  // Fluids & Thermodynamics (2)
+  // Fluids & Thermodynamics (3)
+  {
+    id: "heat-equilibrium-specific-heat",
+    title: {
+      en: "Heat Equilibrium, Specific Heat & Phase Change",
+      "zh-TW": "熱平衡、比熱與相變化（加熱曲線）",
+    },
+    description: {
+      en: "Watch 3D ice melt and water boil on a heating curve T(Q) with 0°C and 100°C latent heat plateaus, or drop hot metal into a calorimeter to track ΣQ_abs = ΣQ_rel.",
+      "zh-TW": "觀察 3D 燒杯中的浮冰融化與沸騰氣泡，即時繪製五段式加熱曲線 T(Q) 潛熱平台，或切換雙物體混合熱平衡驗證 ΣQ吸 = ΣQ放。",
+    },
+    image: "/images/sims/heat-equilibrium-specific-heat.svg",
+    to: "/Chapter/HeatEquilibriumSpecificHeat",
+    icon: "lucide:flame",
+    category: "fluids-thermodynamics",
+    keywords: [
+      "heat",
+      "specific heat",
+      "thermal equilibrium",
+      "phase change",
+      "latent heat",
+      "heating curve",
+      "calorimetry",
+      "melting",
+      "boiling",
+      "熱平衡",
+      "比熱",
+      "相變化",
+      "潛熱",
+      "熔化熱",
+      "汽化熱",
+      "加熱曲線",
+      "卡計",
+      "冰水共存",
+      "沸騰",
+    ],
+  },
   {
     id: "buoyancy",
     title: {
@@ -730,7 +804,7 @@ export const SIMULATIONS: SimulationItem[] = [
     ],
   },
 
-  // Electromagnetism (3)
+  // Electromagnetism (5)
   {
     id: "lorentz-force",
     title: {
@@ -891,6 +965,49 @@ export const SIMULATIONS: SimulationItem[] = [
       "探測計",
       "同向相吸",
       "反向相斥",
+      "電磁學",
+    ],
+  },
+  {
+    id: "ohms-law-circuits",
+    title: {
+      en: "DC Circuits & Series/Parallel",
+      "zh-TW": "直流電路與串並聯（歐姆定律／電功率）",
+    },
+    description: {
+      en: "Build and toggle series, parallel, mixed, internal-resistance, Wheatstone bridge, and short-circuit labs in 3D with live bulb brightness, carrier flow, node potential bars, and V-I curves.",
+      "zh-TW": "切換純串聯、純並聯、混聯、含內電阻電池、惠斯同電橋與短路演示，即時觀察燈泡亮度、電流流動、節點電位高低條與 V-I 特性曲線。",
+    },
+    image: "/images/sims/ohms-law-circuits.svg",
+    to: "/Chapter/OhmsLawCircuits",
+    icon: "lucide:zap",
+    category: "electromagnetism",
+    keywords: [
+      "dc circuit",
+      "ohms law",
+      "series",
+      "parallel",
+      "mixed circuit",
+      "internal resistance",
+      "terminal voltage",
+      "electric power",
+      "wheatstone bridge",
+      "short circuit",
+      "ammeter",
+      "voltmeter",
+      "electromagnetism",
+      "直流電路",
+      "歐姆定律",
+      "串聯",
+      "並聯",
+      "混聯",
+      "內電阻",
+      "端電壓",
+      "電功率",
+      "惠斯同電橋",
+      "短路",
+      "安培計",
+      "伏特計",
       "電磁學",
     ],
   },

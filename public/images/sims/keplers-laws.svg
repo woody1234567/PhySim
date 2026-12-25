@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+  <defs>
+    <linearGradient id="kepler-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#050816" />
+      <stop offset="55%" stop-color="#0b122b" />
+      <stop offset="100%" stop-color="#050814" />
+    </linearGradient>
+    <pattern id="kepler-grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#94a3b8" stroke-width="1" stroke-opacity="0.05" />
+    </pattern>
+    <radialGradient id="kepler-sun-halo" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#fbbf24" stop-opacity="0.7" />
+      <stop offset="50%" stop-color="#f59e0b" stop-opacity="0.22" />
+      <stop offset="100%" stop-color="#f59e0b" stop-opacity="0" />
+    </radialGradient>
+    <radialGradient id="kepler-sun" cx="35%" cy="30%" r="70%">
+      <stop offset="0%" stop-color="#fef08a" />
+      <stop offset="55%" stop-color="#f59e0b" />
+      <stop offset="100%" stop-color="#b45309" />
+    </radialGradient>
+    <radialGradient id="kepler-planet" cx="35%" cy="30%" r="70%">
+      <stop offset="0%" stop-color="#bae6fd" />
+      <stop offset="50%" stop-color="#38bdf8" />
+      <stop offset="100%" stop-color="#0369a1" />
+    </radialGradient>
+    <filter id="kepler-glow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="4" result="blur" />
+      <feMerge>
+        <feMergeNode in="blur" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+    <marker id="kepler-arrow-v" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#34d399" />
+    </marker>
+    <marker id="kepler-arrow-f" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#fb923c" />
+    </marker>
+  </defs>
+
+  <rect width="800" height="500" fill="url(#kepler-bg)" />
+  <rect width="800" height="500" fill="url(#kepler-grid)" />
+
+  <!-- Starfield -->
+  <circle cx="72" cy="70" r="1.8" fill="#e2e8f0" opacity="0.55" />
+  <circle cx="194" cy="52" r="1.4" fill="#e2e8f0" opacity="0.45" />
+  <circle cx="634" cy="64" r="2.0" fill="#bae6fd" opacity="0.6" />
+  <circle cx="742" cy="112" r="1.5" fill="#e2e8f0" opacity="0.45" />
+  <circle cx="96" cy="418" r="1.7" fill="#fde68a" opacity="0.5" />
+  <circle cx="688" cy="436" r="1.9" fill="#e2e8f0" opacity="0.55" />
+  <circle cx="486" cy="456" r="1.3" fill="#e2e8f0" opacity="0.4" />
+
+  <!-- Equal-area swept sectors (same delta t -> same area) -->
+  <path d="M 569 265 L 142.99 235.13 L 142.58 237.26 L 142.19 239.38 L 141.84 241.51 L 141.52 243.64 L 141.23 245.77 L 140.97 247.91 L 140.75 250.04 L 140.55 252.18 L 140.38 254.31 L 140.24 256.45 L 140.14 258.59 L 140.06 260.72 L 140.02 262.86 L 140 265 L 140.02 267.14 L 140.06 269.28 L 140.14 271.41 L 140.24 273.55 L 140.38 275.69 L 140.55 277.82 L 140.75 279.96 L 140.97 282.09 L 141.23 284.23 L 141.52 286.36 L 141.84 288.49 L 142.19 290.62 L 142.58 292.74 L 142.99 294.87 Z" fill="#f59e0b" fill-opacity="0.24" stroke="#fbbf24" stroke-width="2" stroke-opacity="0.8" />
+  <path d="M 569 265 L 609.14 382.39 L 614.85 376.27 L 620.42 369.79 L 625.81 362.94 L 630.98 355.71 L 635.88 348.1 L 640.48 340.11 L 644.72 331.74 L 648.54 323.01 L 651.9 313.93 L 654.74 304.55 L 657 294.91 L 658.66 285.06 L 659.66 275.07 L 660 265 L 659.66 254.93 L 658.66 244.94 L 657 235.09 L 654.74 225.45 L 651.9 216.07 L 648.54 206.99 L 644.72 198.26 L 640.48 189.89 L 635.88 181.9 L 630.98 174.29 L 625.81 167.06 L 620.42 160.21 L 614.85 153.73 L 609.14 147.61 Z" fill="#38bdf8" fill-opacity="0.28" stroke="#38bdf8" stroke-width="2" stroke-opacity="0.85" />
+
+  <!-- Major and Minor Axes -->
+  <line x1="140" y1="265" x2="660" y2="265" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="6 6" stroke-opacity="0.45" />
+  <line x1="400" y1="67.41710600358138" x2="400" y2="462.58289399641865" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="6 6" stroke-opacity="0.32" />
+
+  <!-- Elliptical Orbit -->
+  <ellipse cx="400" cy="265" rx="260" ry="197.58" fill="none" stroke="#60a5fa" stroke-width="3.5" filter="url(#kepler-glow)" />
+
+  <!-- Empty Focus F2 -->
+  <circle cx="231" cy="265" r="6" fill="none" stroke="#c084fc" stroke-width="2.5" />
+  <circle cx="231" cy="265" r="2.5" fill="#c084fc" />
+  <text x="231" y="247" text-anchor="middle" fill="#d8b4fe" font-size="22" font-weight="700">F₂</text>
+
+  <!-- Sun at Focus F1 -->
+  <circle cx="569" cy="265" r="62" fill="url(#kepler-sun-halo)" />
+  <circle cx="569" cy="265" r="26" fill="url(#kepler-sun)" stroke="#fef08a" stroke-width="2" />
+  <text x="569" y="313" text-anchor="middle" fill="#fde047" font-size="22" font-weight="700">F₁</text>
+
+  <!-- Radius Vector and Force/Velocity Vectors -->
+  <line x1="569" y1="265" x2="621.66" y2="161.73" stroke="#7dd3fc" stroke-width="2" stroke-dasharray="5 4" stroke-opacity="0.8" />
+  <line x1="621.66" y1="161.73" x2="562.01" y2="87.79" stroke="#34d399" stroke-width="3.5" marker-end="url(#kepler-arrow-v)" />
+  <line x1="621.66" y1="161.73" x2="588.95" y2="225.87" stroke="#fb923c" stroke-width="3.5" marker-end="url(#kepler-arrow-f)" />
+
+  <!-- Orbiting Planet -->
+  <circle cx="621.66" cy="161.73" r="14" fill="url(#kepler-planet)" stroke="#e0f2fe" stroke-width="2" />
+  <text x="546.01" y="77.79" text-anchor="end" fill="#34d399" font-size="22" font-weight="700" font-style="italic">v</text>
+
+  <!-- Sector Area Callouts -->
+  <text x="330" y="245" text-anchor="middle" fill="#fcd34d" font-size="22" font-weight="700">ΔA₁ = ΔA₂</text>
+  <text x="642" y="245" text-anchor="middle" fill="#7dd3fc" font-size="21" font-weight="700">ΔA₂</text>
+
+  <!-- Formula Pill -->
+  <g transform="translate(36, 34)">
+    <rect width="318" height="44" rx="12" fill="#0f172a" fill-opacity="0.85" stroke="#38bdf8" stroke-opacity="0.35" stroke-width="1.5" />
+    <text x="159" y="29" text-anchor="middle" fill="#e2e8f0" font-size="21" font-weight="700">dA/dt = const · T² ∝ a³</text>
+  </g>
+</svg>

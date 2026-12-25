@@ -15,7 +15,7 @@
    - [x] [電磁感應（法拉第定律／冷次定律）](./01-electromagnetism/02-electromagnetic-induction.md) — 已實作：[`ElectromagneticInduction.vue`](../app/pages/Chapter/ElectromagneticInduction.vue)
    - [x] [點電荷電場線與等位線](./01-electromagnetism/03-point-charge-electric-field.md) — 已實作：[`ElectricField.vue`](../app/pages/Chapter/ElectricField.vue)
    - [x] [載流導線與螺線管磁場（安培右手定則）](./01-electromagnetism/04-magnetic-field-of-currents.md) — 已實作：[`MagneticFieldOfCurrents.vue`](../app/pages/Chapter/MagneticFieldOfCurrents.vue)
-   - [ ] [直流電路與串並聯（歐姆定律／電功率）](./01-electromagnetism/05-ohms-law-circuits.md)
+   - [x] [直流電路與串並聯（歐姆定律／電功率）](./01-electromagnetism/05-ohms-law-circuits.md) — 已實作：[`OhmsLawCircuits.vue`](../app/pages/Chapter/OhmsLawCircuits.vue)
 2. [02 - 光學（Optics）](./02-optics/README.md)
    - [x] [折射定律與全反射（斯乃爾定律）](./02-optics/01-snells-law.md) — 已實作：[`SnellsLaw.vue`](../app/pages/Chapter/SnellsLaw.vue)
    - [x] [薄透鏡與面鏡成像](./02-optics/02-thin-lens.md) — 已實作：[`ThinLens.vue`](../app/pages/Chapter/ThinLens.vue)
@@ -25,8 +25,8 @@
 3. [03 - 波動與聲學（Waves & Sound）](./03-waves-and-sound/README.md)
    - [x] [波的疊加與駐波（弦振動／氣柱共鳴）](./03-waves-and-sound/01-standing-waves.md) — 已實作：[`StandingWaves.vue`](../app/pages/Chapter/StandingWaves.vue)
    - [x] [雙波源干涉（水波槽）](./03-waves-and-sound/02-two-source-interference.md) — 已實作：[`TwoSourceInterference.vue`](../app/pages/Chapter/TwoSourceInterference.vue)
-   - [ ] [受迫振動與共振](./03-waves-and-sound/03-forced-oscillation-resonance.md)
-   - [ ] [繩波的反射與透射（固定端／自由端／疏密介質）](./03-waves-and-sound/04-wave-reflection-transmission.md)
+   - [x] [受迫振動與共振](./03-waves-and-sound/03-forced-oscillation-resonance.md) — 已實作：[`ForcedOscillationResonance.vue`](../app/pages/Chapter/ForcedOscillationResonance.vue)
+   - [x] [繩波的反射與透射（固定端／自由端／疏密介質）](./03-waves-and-sound/04-wave-reflection-transmission.md) — 已實作：[`WaveReflectionTransmission.vue`](../app/pages/Chapter/WaveReflectionTransmission.vue)
 4. [04 - 近代物理（Modern Physics）](./04-modern-physics/README.md)
    - [x] [光電效應](./04-modern-physics/01-photoelectric-effect.md) — 已實作：[`PhotoelectricEffect.vue`](../app/pages/Chapter/PhotoelectricEffect.vue)
    - [x] [波耳氫原子能階躍遷](./04-modern-physics/02-bohr-hydrogen-atom.md) — 已實作：[`BohrHydrogenAtom.vue`](../app/pages/Chapter/BohrHydrogenAtom.vue)
@@ -39,10 +39,10 @@
    - [x] [角動量守恆（旋轉圓盤與滑冰者效應）](./05-mechanics/04-angular-momentum-conservation.md) — 已實作：[`AngularMomentumConservation.vue`](../app/pages/Chapter/AngularMomentumConservation.vue)
    - [x] [滑輪系統與阿特伍德機（張力與加速度）](./05-mechanics/05-atwood-machine-pulleys.md) — 已實作：[`AtwoodMachinePulleys.vue`](../app/pages/Chapter/AtwoodMachinePulleys.vue)
 6. [06 - 流體與熱力學（Fluids & Thermodynamics）](./06-fluids-and-thermodynamics/README.md)
-   - [ ] [熱平衡、比熱與相變化（加熱曲線）](./06-fluids-and-thermodynamics/01-heat-equilibrium-specific-heat.md)
+   - [x] [熱平衡、比熱與相變化（加熱曲線）](./06-fluids-and-thermodynamics/01-heat-equilibrium-specific-heat.md) — 已實作：[`HeatEquilibriumSpecificHeat.vue`](../app/pages/Chapter/HeatEquilibriumSpecificHeat.vue)
    - [ ] [卡諾熱機與 PV 循環圖](./06-fluids-and-thermodynamics/02-carnot-heat-engine.md)
 7. [07 - 重力與天文（Gravity & Astronomy）](./07-gravity-and-astronomy/README.md)
-   - [ ] [克卜勒三大定律（橢圓軌道與等面積速率）](./07-gravity-and-astronomy/01-keplers-laws.md)
+   - [x] [克卜勒三大定律（橢圓軌道與等面積速率）](./07-gravity-and-astronomy/01-keplers-laws.md) — 已實作：[`KeplersLaws.vue`](../app/pages/Chapter/KeplersLaws.vue)
    - [ ] [雙星系統與共同質心軌道](./07-gravity-and-astronomy/02-binary-stars-barycenter.md)
 8. [08 - 進階與延伸主題（Advanced Topics）](./08-advanced-topics/README.md)
    - [ ] [RC 電路充放電與時間常數](./08-advanced-topics/05-rc-circuit.md)
@@ -56,6 +56,6 @@
 
 目前 8 大分類、共 **33 項企劃**：
 
-- 已實作：**20** 項
-- 待實作（高中核心）：**9** 項（`01`–`07`）
+- 已實作：**25** 項
+- 待實作（高中核心）：**4** 項（`01`–`07`）
 - 待實作（進階延伸）：**4** 項（`08-advanced-topics`）
