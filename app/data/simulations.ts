@@ -319,7 +319,45 @@ export const SIMULATIONS: SimulationItem[] = [
     ],
   },
 
-  // Oscillations & Waves (6)
+  // Oscillations & Waves (7)
+  {
+    id: "wave-reflection-transmission",
+    title: {
+      en: "Wave Reflection & Transmission",
+      "zh-TW": "繩波的反射與透射",
+    },
+    description: {
+      en: "Compare fixed-end, free-end, light-to-heavy, and heavy-to-light string boundaries with slow-motion d'Alembert superposition and v, λ, f, A charts.",
+      "zh-TW": "切換固定端、自由端、輕繩轉重繩與重繩轉輕繩，透過慢動作 3D 珠鍊繩與分量虛線驗證反射反相／同相、透射恆同相與頻率 f 不變。",
+    },
+    image: "/images/sims/wave-reflection-transmission.svg",
+    to: "/Chapter/WaveReflectionTransmission",
+    icon: "lucide:waves",
+    category: "oscillations-waves",
+    keywords: [
+      "wave reflection",
+      "wave transmission",
+      "fixed end",
+      "free end",
+      "light to heavy",
+      "heavy to light",
+      "string wave",
+      "phase inversion",
+      "superposition",
+      "pulse",
+      "繩波",
+      "反射",
+      "透射",
+      "固定端",
+      "自由端",
+      "輕繩",
+      "重繩",
+      "反相",
+      "同相",
+      "脈波",
+      "波動",
+    ],
+  },
   {
     id: "forced-oscillation-resonance",
     title: {
