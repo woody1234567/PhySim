@@ -1,5 +1,7 @@
 # 薄膜干涉（肥皂膜與牛頓環）
 
+> **狀態：已實作** — [`app/pages/Chapter/ThinFilmInterference.vue`](../../app/pages/Chapter/ThinFilmInterference.vue)
+
 - **適用階段**：高中物理（波動光學）、大學普通物理
 - **核心概念**：
   $$2 n d \cos\theta_t = \begin{cases} m\lambda & \text{(無半波損失 / 兩次半波損失，亮紋)} \\ \left(m + \frac{1}{2}\right)\lambda & \text{(一次半波損失，亮紋)} \end{cases}$$

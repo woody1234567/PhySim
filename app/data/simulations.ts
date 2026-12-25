@@ -729,7 +729,52 @@ export const SIMULATIONS: SimulationItem[] = [
     ],
   },
 
-  // Optics (4)
+  // Optics (5)
+  {
+    id: "thin-film-interference",
+    title: {
+      en: "Thin-Film Interference",
+      "zh-TW": "薄膜干涉（肥皂膜與牛頓環）",
+    },
+    description: {
+      en: "Explore soap films, air wedges, and Newton's rings with real Airy spectral iridescence, automatic π phase-shift detection, and a 3D wave cross-section.",
+      "zh-TW": "切換垂直肥皂膜、空氣劈尖與牛頓環，結合艾里光譜虹彩計算、自動半波損失判斷與 3D 剖面反射波前圖。",
+    },
+    image: "/images/sims/thin-film-interference.svg",
+    to: "/Chapter/ThinFilmInterference",
+    icon: "lucide:layers",
+    category: "optics",
+    keywords: [
+      "thin film",
+      "interference",
+      "soap film",
+      "soap bubble",
+      "newtons rings",
+      "air wedge",
+      "anti reflection",
+      "ar coating",
+      "half wave loss",
+      "phase shift",
+      "iridescence",
+      "airy",
+      "fresnel",
+      "optics",
+      "wave optics",
+      "薄膜干涉",
+      "肥皂膜",
+      "肥皂泡",
+      "牛頓環",
+      "空氣劈尖",
+      "抗反射鍍膜",
+      "增透膜",
+      "半波損失",
+      "相位反轉",
+      "虹彩",
+      "油膜",
+      "波動光學",
+      "光學",
+    ],
+  },
   {
     id: "polarization-malus",
     title: {

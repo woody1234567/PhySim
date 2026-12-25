@@ -47,7 +47,7 @@
 8. [08 - 進階與延伸主題（Advanced Topics）](./08-advanced-topics/README.md)
    - [ ] [RC 電路充放電與時間常數](./08-advanced-topics/05-rc-circuit.md)
    - [x] [偏振與馬呂斯定律（三偏振片悖論）](./08-advanced-topics/04-polarization-malus.md) — 已實作：[`PolarizationMalus.vue`](../app/pages/Chapter/PolarizationMalus.vue)
-   - [ ] [薄膜干涉（肥皂膜與牛頓環）](./08-advanced-topics/05-thin-film-interference.md)
+   - [x] [薄膜干涉（肥皂膜與牛頓環）](./08-advanced-topics/05-thin-film-interference.md) — 已實作：[`ThinFilmInterference.vue`](../app/pages/Chapter/ThinFilmInterference.vue)
    - [ ] [拍頻與聲波差頻干涉](./08-advanced-topics/04-beats-superposition.md)
    - [ ] [放射性衰變與半衰期（蒙地卡羅模擬）](./08-advanced-topics/04-radioactive-decay.md)
    - [ ] [伯努利定律與文氏管（流線與壓差）](./08-advanced-topics/01-bernoulli-venturi.md)
@@ -56,6 +56,6 @@
 
 目前 8 大分類、共 **33 項企劃**：
 
-- 已實作：**14** 項
+- 已實作：**15** 項
 - 待實作（高中核心）：**14** 項（`01`–`07`）
-- 待實作（進階延伸）：**5** 項（`08-advanced-topics`）
+- 待實作（進階延伸）：**4** 項（`08-advanced-topics`）

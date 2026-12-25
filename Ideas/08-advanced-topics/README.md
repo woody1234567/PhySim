@@ -8,7 +8,7 @@
   - [ ] [RC 電路充放電與時間常數](./05-rc-circuit.md)
 - **光學延伸**
   - [x] [偏振與馬呂斯定律（三偏振片悖論）](./04-polarization-malus.md) — 已實作：[`PolarizationMalus.vue`](../../app/pages/Chapter/PolarizationMalus.vue)
-  - [ ] [薄膜干涉（肥皂膜與牛頓環）](./05-thin-film-interference.md)
+  - [x] [薄膜干涉（肥皂膜與牛頓環）](./05-thin-film-interference.md) — 已實作：[`ThinFilmInterference.vue`](../../app/pages/Chapter/ThinFilmInterference.vue)
 - **波動與聲學延伸**
   - [ ] [拍頻與聲波差頻干涉](./04-beats-superposition.md)
 - **近代物理延伸**

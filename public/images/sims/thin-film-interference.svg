@@ -1,0 +1,141 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+  <defs>
+    <linearGradient id="thin-film-interference-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#07101f" />
+      <stop offset="55%" stop-color="#0b1830" />
+      <stop offset="100%" stop-color="#060c18" />
+    </linearGradient>
+    <pattern id="thin-film-interference-grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#94a3b8" stroke-width="1" stroke-opacity="0.07" />
+    </pattern>
+    <filter id="thin-film-interference-glow" x="-25%" y="-25%" width="150%" height="150%">
+      <feGaussianBlur stdDeviation="3" result="blur" />
+      <feMerge>
+        <feMergeNode in="blur" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+    <radialGradient id="thin-film-interference-rings" cx="50%" cy="50%" r="50%">
+      <stop offset="0.0%" stop-color="rgb(0,0,0)" />
+      <stop offset="4.2%" stop-color="rgb(1,1,1)" />
+      <stop offset="8.3%" stop-color="rgb(5,6,8)" />
+      <stop offset="12.5%" stop-color="rgb(17,20,25)" />
+      <stop offset="16.7%" stop-color="rgb(38,43,55)" />
+      <stop offset="20.8%" stop-color="rgb(68,77,94)" />
+      <stop offset="25.0%" stop-color="rgb(104,115,134)" />
+      <stop offset="29.2%" stop-color="rgb(136,146,158)" />
+      <stop offset="33.3%" stop-color="rgb(154,158,147)" />
+      <stop offset="37.5%" stop-color="rgb(148,137,92)" />
+      <stop offset="41.7%" stop-color="rgb(115,82,23)" />
+      <stop offset="45.8%" stop-color="rgb(67,27,58)" />
+      <stop offset="50.0%" stop-color="rgb(38,59,135)" />
+      <stop offset="54.2%" stop-color="rgb(70,126,140)" />
+      <stop offset="58.3%" stop-color="rgb(123,141,65)" />
+      <stop offset="62.5%" stop-color="rgb(143,91,65)" />
+      <stop offset="66.7%" stop-color="rgb(99,60,132)" />
+      <stop offset="70.8%" stop-color="rgb(48,103,102)" />
+      <stop offset="75.0%" stop-color="rgb(96,119,73)" />
+      <stop offset="79.2%" stop-color="rgb(127,92,113)" />
+      <stop offset="83.3%" stop-color="rgb(99,90,100)" />
+      <stop offset="87.5%" stop-color="rgb(83,101,92)" />
+      <stop offset="91.7%" stop-color="rgb(96,105,101)" />
+      <stop offset="95.8%" stop-color="rgb(113,95,104)" />
+      <stop offset="100.0%" stop-color="rgb(93,94,88)" />
+    </radialGradient>
+    <clipPath id="thin-film-interference-soap-clip">
+      <rect x="444" y="118" width="110" height="254" rx="6" />
+    </clipPath>
+  </defs>
+
+  <!-- Background -->
+  <rect width="800" height="500" fill="url(#thin-film-interference-bg)" />
+  <rect width="800" height="500" fill="url(#thin-film-interference-grid)" />
+  <rect x="36" y="36" width="728" height="428" rx="12" fill="none" stroke="#475569" stroke-width="2" stroke-opacity="0.45" />
+
+  <!-- Left: Magnified Cross-Section Slab -->
+  <rect x="64" y="232" width="330" height="104" fill="#38bdf8" fill-opacity="0.24" stroke="#38bdf8" stroke-width="2.5" />
+  <rect x="64" y="336" width="330" height="48" fill="#1e293b" fill-opacity="0.82" stroke="#475569" stroke-width="2" />
+
+  <!-- Dashed Normal -->
+  <line x1="168" y1="138" x2="168" y2="352" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="6 5" stroke-opacity="0.65" />
+
+  <!-- Rays: Incident, R1, internal, R2 -->
+  <g stroke-linecap="round" filter="url(#thin-film-interference-glow)">
+    <line x1="94" y1="142" x2="168" y2="232" stroke="#f8fafc" stroke-width="3.2" />
+    <line x1="168" y1="232" x2="246" y2="138" stroke="#fcd34d" stroke-width="3.2" />
+    <line x1="168" y1="232" x2="216" y2="336" stroke="#67e8f9" stroke-width="2.8" />
+    <line x1="216" y1="336" x2="264" y2="232" stroke="#67e8f9" stroke-width="2.8" />
+    <line x1="264" y1="232" x2="342" y2="138" stroke="#22d3ee" stroke-width="3.2" />
+  </g>
+
+  <!-- Phase Flip Badges -->
+  <circle cx="168" cy="232" r="8" fill="#fb7185" stroke="#ffffff" stroke-width="2" />
+  <circle cx="216" cy="336" r="8" fill="#fb7185" stroke="#ffffff" stroke-width="2" />
+
+  <!-- Thickness Dimension d -->
+  <g stroke="#34d399" stroke-width="2">
+    <line x1="364" y1="234" x2="364" y2="334" />
+    <line x1="354" y1="234" x2="374" y2="234" />
+    <line x1="354" y1="334" x2="374" y2="334" />
+  </g>
+
+  <!-- Middle: Vertical Soap Film Iridescence -->
+  <g clip-path="url(#thin-film-interference-soap-clip)">
+    <rect x="444" y="118.0" width="110" height="8.9" fill="rgb(0,0,0)" />
+    <rect x="444" y="126.1" width="110" height="8.9" fill="rgb(12,13,17)" />
+    <rect x="444" y="134.3" width="110" height="8.9" fill="rgb(41,46,59)" />
+    <rect x="444" y="142.4" width="110" height="8.9" fill="rgb(80,90,109)" />
+    <rect x="444" y="150.5" width="110" height="8.9" fill="rgb(119,130,148)" />
+    <rect x="444" y="158.6" width="110" height="8.9" fill="rgb(146,155,158)" />
+    <rect x="444" y="166.8" width="110" height="8.9" fill="rgb(155,154,131)" />
+    <rect x="444" y="174.9" width="110" height="8.9" fill="rgb(141,125,72)" />
+    <rect x="444" y="183.0" width="110" height="8.9" fill="rgb(110,75,19)" />
+    <rect x="444" y="191.2" width="110" height="8.9" fill="rgb(71,29,51)" />
+    <rect x="444" y="199.3" width="110" height="8.9" fill="rgb(41,40,116)" />
+    <rect x="444" y="207.4" width="110" height="8.9" fill="rgb(45,90,150)" />
+    <rect x="444" y="215.5" width="110" height="8.9" fill="rgb(79,133,131)" />
+    <rect x="444" y="223.7" width="110" height="8.9" fill="rgb(117,143,76)" />
+    <rect x="444" y="231.8" width="110" height="8.9" fill="rgb(141,119,44)" />
+    <rect x="444" y="239.9" width="110" height="8.9" fill="rgb(139,78,82)" />
+    <rect x="444" y="248.1" width="110" height="8.9" fill="rgb(108,58,127)" />
+    <rect x="444" y="256.2" width="110" height="8.9" fill="rgb(65,78,129)" />
+    <rect x="444" y="264.3" width="110" height="8.9" fill="rgb(49,109,94)" />
+    <rect x="444" y="272.5" width="110" height="8.9" fill="rgb(79,122,70)" />
+    <rect x="444" y="280.6" width="110" height="8.9" fill="rgb(115,111,87)" />
+    <rect x="444" y="288.7" width="110" height="8.9" fill="rgb(128,94,112)" />
+    <rect x="444" y="296.8" width="110" height="8.9" fill="rgb(115,86,112)" />
+    <rect x="444" y="305.0" width="110" height="8.9" fill="rgb(96,91,98)" />
+    <rect x="444" y="313.1" width="110" height="8.9" fill="rgb(85,98,90)" />
+    <rect x="444" y="321.2" width="110" height="8.9" fill="rgb(83,103,93)" />
+    <rect x="444" y="329.4" width="110" height="8.9" fill="rgb(90,105,98)" />
+    <rect x="444" y="337.5" width="110" height="8.9" fill="rgb(104,104,104)" />
+    <rect x="444" y="345.6" width="110" height="8.9" fill="rgb(113,98,106)" />
+    <rect x="444" y="353.7" width="110" height="8.9" fill="rgb(108,90,96)" />
+    <rect x="444" y="361.9" width="110" height="8.9" fill="rgb(96,92,87)" />
+    <rect x="444" y="370.0" width="110" height="8.9" fill="rgb(90,102,97)" />
+  </g>
+  <rect x="444" y="118" width="110" height="254" rx="6" fill="none" stroke="#94a3b8" stroke-width="3" />
+
+  <!-- Right: Newton's Rings Disc -->
+  <circle cx="656" cy="245" r="86" fill="url(#thin-film-interference-rings)" stroke="#64748b" stroke-width="3" />
+  <circle cx="656" cy="245" r="86" fill="none" stroke="#bae6fd" stroke-width="1.5" stroke-opacity="0.45" />
+
+  <!-- Formula Pill (Top-left) -->
+  <g transform="translate(56, 54)">
+    <rect width="380" height="48" rx="12" fill="#0f172a" fill-opacity="0.92" stroke="#38bdf8" stroke-width="2" />
+    <text x="190" y="32" text-anchor="middle" fill="#f8fafc" font-size="22" font-weight="700">2n₂d cosθₜ = (m + ½)λ</text>
+  </g>
+
+  <!-- Clean Labels -->
+  <text x="76" y="216" fill="#cbd5e1" font-size="20" font-weight="700">n₁</text>
+  <text x="76" y="292" fill="#7dd3fc" font-size="20" font-weight="700">n₂</text>
+  <text x="76" y="368" fill="#cbd5e1" font-size="20" font-weight="700">n₃</text>
+  <text x="234" y="128" text-anchor="middle" fill="#fcd34d" font-size="21" font-weight="700">R₁</text>
+  <text x="342" y="128" text-anchor="middle" fill="#22d3ee" font-size="21" font-weight="700">R₂</text>
+  <text x="344" y="292" text-anchor="end" fill="#6ee7b7" font-size="22" font-weight="700">d</text>
+  <text x="150" y="256" text-anchor="end" fill="#fda4af" font-size="20" font-weight="700">π</text>
+  <text x="198" y="328" text-anchor="end" fill="#fda4af" font-size="20" font-weight="700">π</text>
+  <text x="499" y="406" text-anchor="middle" fill="#e2e8f0" font-size="20" font-weight="700">Soap Film</text>
+  <text x="656" y="406" text-anchor="middle" fill="#e2e8f0" font-size="20" font-weight="700">Newton Rings</text>
+  <text x="400" y="444" text-anchor="middle" fill="#94a3b8" font-size="19" font-weight="600">Thin-Film Interference · AR Coating · Iridescence</text>
+</svg>
