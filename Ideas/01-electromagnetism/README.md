@@ -7,5 +7,5 @@
 - [x] [帶電粒子在磁場／電場中的運動（勞倫茲力）](./01-lorentz-force.md) — 已實作：[`LorentzForce.vue`](../../app/pages/Chapter/LorentzForce.vue)
 - [x] [電磁感應（法拉第定律／冷次定律）](./02-electromagnetic-induction.md) — 已實作：[`ElectromagneticInduction.vue`](../../app/pages/Chapter/ElectromagneticInduction.vue)
 - [x] [點電荷電場線與等位線](./03-point-charge-electric-field.md) — 已實作：[`ElectricField.vue`](../../app/pages/Chapter/ElectricField.vue)
-- [ ] [載流導線與螺線管磁場（安培右手定則）](./04-magnetic-field-of-currents.md)
+- [x] [載流導線與螺線管磁場（安培右手定則）](./04-magnetic-field-of-currents.md) — 已實作：[`MagneticFieldOfCurrents.vue`](../../app/pages/Chapter/MagneticFieldOfCurrents.vue)
 - [ ] [直流電路與串並聯（歐姆定律／電功率）](./05-ohms-law-circuits.md)

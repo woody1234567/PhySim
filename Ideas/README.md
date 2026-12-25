@@ -14,7 +14,7 @@
    - [x] [帶電粒子在磁場／電場中的運動（勞倫茲力）](./01-electromagnetism/01-lorentz-force.md) — 已實作：[`LorentzForce.vue`](../app/pages/Chapter/LorentzForce.vue)
    - [x] [電磁感應（法拉第定律／冷次定律）](./01-electromagnetism/02-electromagnetic-induction.md) — 已實作：[`ElectromagneticInduction.vue`](../app/pages/Chapter/ElectromagneticInduction.vue)
    - [x] [點電荷電場線與等位線](./01-electromagnetism/03-point-charge-electric-field.md) — 已實作：[`ElectricField.vue`](../app/pages/Chapter/ElectricField.vue)
-   - [ ] [載流導線與螺線管磁場（安培右手定則）](./01-electromagnetism/04-magnetic-field-of-currents.md)
+   - [x] [載流導線與螺線管磁場（安培右手定則）](./01-electromagnetism/04-magnetic-field-of-currents.md) — 已實作：[`MagneticFieldOfCurrents.vue`](../app/pages/Chapter/MagneticFieldOfCurrents.vue)
    - [ ] [直流電路與串並聯（歐姆定律／電功率）](./01-electromagnetism/05-ohms-law-circuits.md)
 2. [02 - 光學（Optics）](./02-optics/README.md)
    - [x] [折射定律與全反射（斯乃爾定律）](./02-optics/01-snells-law.md) — 已實作：[`SnellsLaw.vue`](../app/pages/Chapter/SnellsLaw.vue)
@@ -56,6 +56,6 @@
 
 目前 8 大分類、共 **33 項企劃**：
 
-- 已實作：**13** 項（第一階段全數完成 + 進階延伸 1 項）
-- 待實作（高中核心）：**15** 項（`01`–`07`）
+- 已實作：**14** 項
+- 待實作（高中核心）：**14** 項（`01`–`07`）
 - 待實作（進階延伸）：**5** 項（`08-advanced-topics`）

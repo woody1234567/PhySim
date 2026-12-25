@@ -1,0 +1,162 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+  <defs>
+    <linearGradient id="magnetic-field-of-currents-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#07101f" />
+      <stop offset="55%" stop-color="#0b172e" />
+      <stop offset="100%" stop-color="#060c18" />
+    </linearGradient>
+    <pattern id="magnetic-field-of-currents-grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#94a3b8" stroke-width="1" stroke-opacity="0.07" />
+    </pattern>
+    <radialGradient id="magnetic-field-of-currents-wire-glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#f59e0b" stop-opacity="0.42" />
+      <stop offset="55%" stop-color="#6366f1" stop-opacity="0.16" />
+      <stop offset="100%" stop-color="#0ea5e9" stop-opacity="0" />
+    </radialGradient>
+    <radialGradient id="magnetic-field-of-currents-sol-glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.28" />
+      <stop offset="70%" stop-color="#6366f1" stop-opacity="0.1" />
+      <stop offset="100%" stop-color="#07101f" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="magnetic-field-of-currents-copper" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#92400e" />
+      <stop offset="40%" stop-color="#f59e0b" />
+      <stop offset="70%" stop-color="#d97706" />
+      <stop offset="100%" stop-color="#78350f" />
+    </linearGradient>
+    <filter id="magnetic-field-of-currents-glow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="3.5" result="blur" />
+      <feMerge>
+        <feMergeNode in="blur" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+    <marker id="magnetic-field-of-currents-arrow-amber" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#fbbf24" />
+    </marker>
+    <marker id="magnetic-field-of-currents-arrow-cyan" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8" />
+    </marker>
+    <marker id="magnetic-field-of-currents-arrow-magenta" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#d946ef" />
+    </marker>
+  </defs>
+
+  <!-- Background -->
+  <rect width="800" height="500" fill="url(#magnetic-field-of-currents-bg)" />
+  <rect width="800" height="500" fill="url(#magnetic-field-of-currents-grid)" />
+
+  <!-- Ambient halos -->
+  <circle cx="220" cy="275" r="190" fill="url(#magnetic-field-of-currents-wire-glow)" />
+  <ellipse cx="575" cy="270" rx="195" ry="155" fill="url(#magnetic-field-of-currents-sol-glow)" />
+
+  <!-- Divider subtle vertical line -->
+  <line x1="398" y1="95" x2="398" y2="445" stroke="#475569" stroke-width="1.2" stroke-dasharray="5 6" stroke-opacity="0.45" />
+
+  <!-- Formula pill (top-left) -->
+  <rect x="36" y="30" width="320" height="48" rx="12" fill="#0f172a" fill-opacity="0.86" stroke="#38bdf8" stroke-opacity="0.42" stroke-width="1.5" />
+  <text x="196" y="61" text-anchor="middle" fill="#e0f2fe" font-size="22" font-weight="700">B = μ₀I / 2πr  ·  B = μ₀nI</text>
+
+  <!-- Right-hand rule badge (top-right) -->
+  <rect x="500" y="30" width="264" height="48" rx="12" fill="#0f172a" fill-opacity="0.86" stroke="#f59e0b" stroke-opacity="0.45" stroke-width="1.5" />
+  <text x="632" y="61" text-anchor="middle" fill="#fde68a" font-size="21" font-weight="700">Right-Hand Rule</text>
+
+  <!-- LEFT: Straight Current-Carrying Wire + Concentric B Rings -->
+  <g filter="url(#magnetic-field-of-currents-glow)">
+    <!-- Back half of concentric ellipses -->
+    <path d="M 80 285 A 140 52 0 0 1 360 285" fill="none" stroke="#0ea5e9" stroke-width="2.5" stroke-opacity="0.62" />
+    <path d="M 122 285 A 98 36 0 0 1 318 285" fill="none" stroke="#6366f1" stroke-width="3" stroke-opacity="0.72" />
+    <path d="M 162 285 A 58 21 0 0 1 278 285" fill="none" stroke="#d946ef" stroke-width="3.2" stroke-opacity="0.78" />
+    <!-- Upper ring back half -->
+    <path d="M 128 205 A 92 33 0 0 1 312 205" fill="none" stroke="#38bdf8" stroke-width="2.4" stroke-opacity="0.58" />
+  </g>
+
+  <!-- Vertical copper wire -->
+  <rect x="208" y="108" width="24" height="315" rx="6" fill="url(#magnetic-field-of-currents-copper)" stroke="#fef3c7" stroke-opacity="0.22" stroke-width="1" />
+  <!-- Current direction arrow I (upward) -->
+  <line x1="220" y1="365" x2="220" y2="140" stroke="#fde68a" stroke-width="4" stroke-linecap="round" marker-end="url(#magnetic-field-of-currents-arrow-amber)" />
+  <circle cx="220" cy="318" r="5.5" fill="#fbbf24" />
+  <circle cx="220" cy="242" r="5.5" fill="#fbbf24" />
+  <circle cx="220" cy="176" r="5.5" fill="#fbbf24" />
+
+  <!-- Front half of concentric ellipses with CCW arrows -->
+  <g filter="url(#magnetic-field-of-currents-glow)">
+    <path d="M 360 285 A 140 52 0 0 1 220 337" fill="none" stroke="#0ea5e9" stroke-width="2.8" marker-end="url(#magnetic-field-of-currents-arrow-cyan)" />
+    <path d="M 220 337 A 140 52 0 0 1 80 285" fill="none" stroke="#0ea5e9" stroke-width="2.8" />
+    <path d="M 318 285 A 98 36 0 0 1 220 321" fill="none" stroke="#6366f1" stroke-width="3.2" marker-end="url(#magnetic-field-of-currents-arrow-cyan)" />
+    <path d="M 220 321 A 98 36 0 0 1 122 285" fill="none" stroke="#6366f1" stroke-width="3.2" />
+    <path d="M 278 285 A 58 21 0 0 1 220 306" fill="none" stroke="#d946ef" stroke-width="3.4" marker-end="url(#magnetic-field-of-currents-arrow-magenta)" />
+    <path d="M 220 306 A 58 21 0 0 1 162 285" fill="none" stroke="#d946ef" stroke-width="3.4" />
+    <!-- Upper ring front half -->
+    <path d="M 312 205 A 92 33 0 0 1 220 238" fill="none" stroke="#38bdf8" stroke-width="2.6" marker-end="url(#magnetic-field-of-currents-arrow-cyan)" />
+    <path d="M 220 238 A 92 33 0 0 1 128 205" fill="none" stroke="#38bdf8" stroke-width="2.6" />
+  </g>
+
+  <!-- Miniature compass needles around straight wire -->
+  <g transform="translate(115, 326) rotate(-22)">
+    <polygon points="0,-16 7,0 -7,0" fill="#ef4444" />
+    <polygon points="0,16 7,0 -7,0" fill="#e2e8f0" />
+    <circle cx="0" cy="0" r="3" fill="#fbbf24" />
+  </g>
+  <g transform="translate(328, 322) rotate(148)">
+    <polygon points="0,-16 7,0 -7,0" fill="#ef4444" />
+    <polygon points="0,16 7,0 -7,0" fill="#e2e8f0" />
+    <circle cx="0" cy="0" r="3" fill="#fbbf24" />
+  </g>
+
+  <!-- Green Hall Probe marker -->
+  <g transform="translate(310, 232)">
+    <circle cx="0" cy="0" r="11" fill="#10b981" stroke="#ecfdf5" stroke-width="2.2" />
+    <line x1="0" y1="0" x2="-38" y2="-32" stroke="#22d3ee" stroke-width="3" marker-end="url(#magnetic-field-of-currents-arrow-cyan)" />
+  </g>
+
+  <!-- Labels Left -->
+  <text x="250" y="132" fill="#fde68a" font-size="26" font-weight="700">I</text>
+  <text x="220" y="458" text-anchor="middle" fill="#cbd5e1" font-size="22" font-weight="600">Wire  B ∝ 1/r</text>
+
+  <!-- RIGHT: Solenoid + Uniform Interior Field and Dipole Loops -->
+  <g filter="url(#magnetic-field-of-currents-glow)">
+    <!-- Outer return field loops -->
+    <path d="M 480 250 C 425 250, 425 148, 582 148 C 739 148, 739 250, 684 250" fill="none" stroke="#0ea5e9" stroke-width="2.4" stroke-opacity="0.72" marker-end="url(#magnetic-field-of-currents-arrow-cyan)" />
+    <path d="M 480 290 C 425 290, 425 392, 582 392 C 739 392, 739 290, 684 290" fill="none" stroke="#0ea5e9" stroke-width="2.4" stroke-opacity="0.72" />
+    <path d="M 476 232 C 446 210, 466 184, 582 184 C 698 184, 718 210, 688 232" fill="none" stroke="#6366f1" stroke-width="2.4" stroke-opacity="0.78" />
+    <path d="M 476 308 C 446 330, 466 356, 582 356 C 698 356, 718 330, 688 308" fill="none" stroke="#6366f1" stroke-width="2.4" stroke-opacity="0.78" />
+
+    <!-- Interior uniform field lines pointing left-to-right (+X) -->
+    <line x1="468" y1="246" x2="698" y2="246" stroke="#d946ef" stroke-width="2.8" marker-end="url(#magnetic-field-of-currents-arrow-magenta)" />
+    <line x1="458" y1="270" x2="706" y2="270" stroke="#f59e0b" stroke-width="3.2" marker-end="url(#magnetic-field-of-currents-arrow-amber)" />
+    <line x1="468" y1="294" x2="698" y2="294" stroke="#d946ef" stroke-width="2.8" marker-end="url(#magnetic-field-of-currents-arrow-magenta)" />
+  </g>
+
+  <!-- Glass solenoid bobbin -->
+  <rect x="488" y="218" width="188" height="104" rx="12" fill="#38bdf8" fill-opacity="0.08" stroke="#38bdf8" stroke-opacity="0.28" stroke-width="1.5" />
+
+  <!-- Copper solenoid helical windings -->
+  <g fill="none" stroke="#d97745" stroke-width="6.5" stroke-linecap="round">
+    <path d="M 500 218 C 514 218, 514 322, 500 322" stroke-opacity="0.48" />
+    <path d="M 526 218 C 540 218, 540 322, 526 322" stroke-opacity="0.48" />
+    <path d="M 552 218 C 566 218, 566 322, 552 322" stroke-opacity="0.48" />
+    <path d="M 578 218 C 592 218, 592 322, 578 322" stroke-opacity="0.48" />
+    <path d="M 604 218 C 618 218, 618 322, 604 322" stroke-opacity="0.48" />
+    <path d="M 630 218 C 644 218, 644 322, 630 322" stroke-opacity="0.48" />
+    <path d="M 656 218 C 670 218, 670 322, 656 322" stroke-opacity="0.48" />
+  </g>
+  <g fill="none" stroke="#f59e0b" stroke-width="6.5" stroke-linecap="round">
+    <path d="M 500 218 C 486 218, 486 322, 500 322" />
+    <path d="M 526 218 C 512 218, 512 322, 526 322" />
+    <path d="M 552 218 C 538 218, 538 322, 552 322" />
+    <path d="M 578 218 C 564 218, 564 322, 578 322" />
+    <path d="M 604 218 C 590 218, 590 322, 604 322" />
+    <path d="M 630 218 C 616 218, 616 322, 630 322" />
+    <path d="M 656 218 C 642 218, 642 322, 656 322" />
+  </g>
+
+  <!-- S and N pole badges -->
+  <circle cx="454" cy="270" r="22" fill="#0284c7" stroke="#bae6fd" stroke-width="2.5" />
+  <text x="454" y="278" text-anchor="middle" fill="#e0f2fe" font-size="24" font-weight="800">S</text>
+  <circle cx="714" cy="270" r="22" fill="#e11d48" stroke="#fecaca" stroke-width="2.5" />
+  <text x="714" y="278" text-anchor="middle" fill="#ffe4e6" font-size="24" font-weight="800">N</text>
+
+  <!-- Label Right -->
+  <text x="582" y="458" text-anchor="middle" fill="#cbd5e1" font-size="22" font-weight="600">Solenoid  B = μ₀nI</text>
+</svg>
