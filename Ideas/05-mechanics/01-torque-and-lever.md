@@ -1,4 +1,6 @@
-# 力矩與槓桿平衡（翹翹板）
+# 力矩與槓桿平衡（翹翹板） ✅ 已完成
+
+> 已實作頁面：[`app/pages/Chapter/TorqueLever.vue`](../../app/pages/Chapter/TorqueLever.vue)（路由：`/Chapter/TorqueLever`）
 
 - **適用階段**：國中理化、高中物理（靜力學）
 - **核心概念**：

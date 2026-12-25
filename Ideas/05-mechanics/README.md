@@ -4,5 +4,5 @@ PhySim 的經典力學已經很完整，這裡列出幾個生活感強、能補�
 
 ## 主題列表
 
-- [ ] [力矩與槓桿平衡（翹翹板）](./01-torque-and-lever.md)
+- [x] [力矩與槓桿平衡（翹翹板）](./01-torque-and-lever.md) — 已實作：[`TorqueLever.vue`](../../app/pages/Chapter/TorqueLever.vue)
 - [ ] [垂直圓周運動（雲霄飛車／繩繫小球）](./02-vertical-circular-motion.md)

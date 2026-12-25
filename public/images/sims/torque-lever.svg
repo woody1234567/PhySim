@@ -1,0 +1,164 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+  <defs>
+    <linearGradient id="torque-lever-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0b1120" />
+      <stop offset="50%" stop-color="#0f172a" />
+      <stop offset="100%" stop-color="#080d1a" />
+    </linearGradient>
+    <pattern id="torque-lever-grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#94a3b8" stroke-width="1" stroke-opacity="0.07" />
+    </pattern>
+    <linearGradient id="torque-lever-beam" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#d99b52" />
+      <stop offset="45%" stop-color="#b47332" />
+      <stop offset="100%" stop-color="#7c4a1e" />
+    </linearGradient>
+    <linearGradient id="torque-lever-fulcrum" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#64748b" />
+      <stop offset="55%" stop-color="#334155" />
+      <stop offset="100%" stop-color="#1e293b" />
+    </linearGradient>
+    <linearGradient id="torque-lever-w1" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#92400e" />
+      <stop offset="32%" stop-color="#f59e0b" />
+      <stop offset="68%" stop-color="#fde68a" />
+      <stop offset="100%" stop-color="#b45309" />
+    </linearGradient>
+    <linearGradient id="torque-lever-w2" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#0369a1" />
+      <stop offset="34%" stop-color="#38bdf8" />
+      <stop offset="66%" stop-color="#bae6fd" />
+      <stop offset="100%" stop-color="#0284c7" />
+    </linearGradient>
+    <filter id="torque-lever-glow" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="4" result="blur" />
+      <feMerge>
+        <feMergeNode in="blur" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+    <marker id="torque-lever-arr-rose" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#fb7185" />
+    </marker>
+    <marker id="torque-lever-arr-emerald" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#34d399" />
+    </marker>
+    <marker id="torque-lever-arr-sky" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8" />
+    </marker>
+    <marker id="torque-lever-arr-amber" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#fbbf24" />
+    </marker>
+  </defs>
+
+  <rect width="800" height="500" fill="url(#torque-lever-bg)" />
+  <rect width="800" height="500" fill="url(#torque-lever-grid)" />
+
+  <!-- Subtle horizontal equilibrium axis -->
+  <line x1="68" y1="236" x2="732" y2="236" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="8 8" stroke-opacity="0.28" />
+
+  <!-- Curved CCW (left) and CW (right) torque arrows around fulcrum -->
+  <path d="M 358 286 A 58 58 0 0 1 344 202" fill="none" stroke="#34d399" stroke-width="4" stroke-linecap="round" marker-end="url(#torque-lever-arr-emerald)" filter="url(#torque-lever-glow)" />
+  <text x="318" y="302" text-anchor="end" fill="#6ee7b7" font-size="22" font-weight="700">+τ₁ (CCW)</text>
+
+  <path d="M 442 286 A 58 58 0 0 0 456 202" fill="none" stroke="#fb7185" stroke-width="4" stroke-linecap="round" marker-end="url(#torque-lever-arr-rose)" filter="url(#torque-lever-glow)" />
+  <text x="482" y="302" text-anchor="start" fill="#fda4af" font-size="22" font-weight="700">−τ₂ (CW)</text>
+
+  <!-- Moment arm dashed vertical guide lines -->
+  <line x1="262" y1="120" x2="262" y2="157" stroke="#fbbf24" stroke-width="2" stroke-dasharray="6 5" stroke-opacity="0.65" />
+  <line x1="400" y1="120" x2="400" y2="223" stroke="#94a3b8" stroke-width="2" stroke-dasharray="6 5" stroke-opacity="0.65" />
+  <line x1="676" y1="120" x2="676" y2="173" stroke="#fbbf24" stroke-width="2" stroke-dasharray="6 5" stroke-opacity="0.65" />
+
+  <!-- Moment arm horizontal arrows r1 and r2 -->
+  <line x1="268" y1="132" x2="394" y2="132" stroke="#fbbf24" stroke-width="3" stroke-dasharray="7 5" marker-start="url(#torque-lever-arr-amber)" marker-end="url(#torque-lever-arr-amber)" />
+  <text x="331" y="118" text-anchor="middle" fill="#fde68a" font-size="22" font-weight="700">r₁ = 1.5 m</text>
+
+  <line x1="406" y1="132" x2="670" y2="132" stroke="#fbbf24" stroke-width="3" stroke-dasharray="7 5" marker-start="url(#torque-lever-arr-amber)" marker-end="url(#torque-lever-arr-amber)" />
+  <text x="538" y="118" text-anchor="middle" fill="#fde68a" font-size="22" font-weight="700">r₂ = 3.0 m</text>
+
+  <!-- Ground line and base track -->
+  <line x1="88" y1="398" x2="76" y2="412" stroke="#475569" stroke-width="2" stroke-linecap="round" />
+<line x1="116" y1="398" x2="104" y2="412" stroke="#475569" stroke-width="2" stroke-linecap="round" />
+<line x1="144" y1="398" x2="132" y2="412" stroke="#475569" stroke-width="2" stroke-linecap="round" />
+<line x1="172" y1="398" x2="160" y2="412" stroke="#475569" stroke-width="2" stroke-linecap="round" />
+<line x1="200" y1="398" x2="188" y2="412" stroke="#475569" stroke-width="2" stroke-linecap="round" />
+<line x1="228" y1="398" x2="216" y2="412" stroke="#475569" stroke-width="2" stroke-linecap="round" />
+<line x1="256" y1="398" x2="244" y2="412" stroke="#475569" stroke-width="2" stroke-linecap="round" />
+<line x1="284" y1="398" x2="272" y2="412" stroke="#475569" stroke-width="2" stroke-linecap="round" />
+<line x1="312" y1="398" x2="300" y2="412" stroke="#475569" stroke-width="2" stroke-linecap="round" />
+<line x1="340" y1="398" x2="328" y2="412" stroke="#475569" stroke-width="2" stroke-linecap="round" />
+<line x1="368" y1="398" x2="356" y2="412" stroke="#475569" stroke-width="2" stroke-linecap="round" />
+<line x1="396" y1="398" x2="384" y2="412" stroke="#475569" stroke-width="2" stroke-linecap="round" />
+<line x1="424" y1="398" x2="412" y2="412" stroke="#475569" stroke-width="2" stroke-linecap="round" />
+<line x1="452" y1="398" x2="440" y2="412" stroke="#475569" stroke-width="2" stroke-linecap="round" />
+<line x1="480" y1="398" x2="468" y2="412" stroke="#475569" stroke-width="2" stroke-linecap="round" />
+<line x1="508" y1="398" x2="496" y2="412" stroke="#475569" stroke-width="2" stroke-linecap="round" />
+<line x1="536" y1="398" x2="524" y2="412" stroke="#475569" stroke-width="2" stroke-linecap="round" />
+<line x1="564" y1="398" x2="552" y2="412" stroke="#475569" stroke-width="2" stroke-linecap="round" />
+<line x1="592" y1="398" x2="580" y2="412" stroke="#475569" stroke-width="2" stroke-linecap="round" />
+<line x1="620" y1="398" x2="608" y2="412" stroke="#475569" stroke-width="2" stroke-linecap="round" />
+<line x1="648" y1="398" x2="636" y2="412" stroke="#475569" stroke-width="2" stroke-linecap="round" />
+<line x1="676" y1="398" x2="664" y2="412" stroke="#475569" stroke-width="2" stroke-linecap="round" />
+<line x1="704" y1="398" x2="692" y2="412" stroke="#475569" stroke-width="2" stroke-linecap="round" />
+
+  <line x1="72" y1="398" x2="728" y2="398" stroke="#94a3b8" stroke-width="4" stroke-linecap="round" />
+
+  <!-- Triangular steel fulcrum pedestal -->
+  <polygon points="400,249 344,398 456,398" fill="url(#torque-lever-fulcrum)" stroke="#94a3b8" stroke-width="3" stroke-linejoin="round" />
+  <!-- Fulcrum base plate -->
+  <rect x="328" y="386" width="144" height="12" rx="4" fill="#475569" stroke="#94a3b8" stroke-width="2" />
+
+  <!-- Wooden graduated ruler beam -->
+  <rect x="91.8" y="223" width="616.4000000000001" height="26" rx="6" fill="url(#torque-lever-beam)" stroke="#f6ad55" stroke-width="2.5" />
+  <line x1="124" y1="223" x2="124" y2="234" stroke="#fef3c7" stroke-opacity="0.85" stroke-width="2.4" />
+<line x1="170" y1="223" x2="170" y2="229" stroke="#fef3c7" stroke-opacity="0.45" stroke-width="1.5" />
+<line x1="216" y1="223" x2="216" y2="234" stroke="#fef3c7" stroke-opacity="0.85" stroke-width="2.4" />
+<line x1="262" y1="223" x2="262" y2="229" stroke="#fef3c7" stroke-opacity="0.45" stroke-width="1.5" />
+<line x1="308" y1="223" x2="308" y2="234" stroke="#fef3c7" stroke-opacity="0.85" stroke-width="2.4" />
+<line x1="354" y1="223" x2="354" y2="229" stroke="#fef3c7" stroke-opacity="0.45" stroke-width="1.5" />
+<line x1="400" y1="223" x2="400" y2="234" stroke="#fef3c7" stroke-opacity="0.85" stroke-width="2.4" />
+<line x1="446" y1="223" x2="446" y2="229" stroke="#fef3c7" stroke-opacity="0.45" stroke-width="1.5" />
+<line x1="492" y1="223" x2="492" y2="234" stroke="#fef3c7" stroke-opacity="0.85" stroke-width="2.4" />
+<line x1="538" y1="223" x2="538" y2="229" stroke="#fef3c7" stroke-opacity="0.45" stroke-width="1.5" />
+<line x1="584" y1="223" x2="584" y2="234" stroke="#fef3c7" stroke-opacity="0.85" stroke-width="2.4" />
+<line x1="630" y1="223" x2="630" y2="229" stroke="#fef3c7" stroke-opacity="0.45" stroke-width="1.5" />
+<line x1="676" y1="223" x2="676" y2="234" stroke="#fef3c7" stroke-opacity="0.85" stroke-width="2.4" />
+
+
+  <!-- Fulcrum axle pin / CoM marker -->
+  <circle cx="400" cy="236" r="11" fill="#0f172a" stroke="#e2e8f0" stroke-width="3.5" />
+  <circle cx="400" cy="236" r="4.5" fill="#38bdf8" />
+
+  <!-- Left mass m1 = 10 kg (brass cylinder) -->
+  <rect x="251" y="151" width="22" height="13" rx="5" fill="#b45309" stroke="#fde68a" stroke-width="2" />
+  <rect x="229" y="163" width="66" height="60" rx="9" fill="url(#torque-lever-w1)" stroke="#fef3c7" stroke-width="2.5" />
+  <text x="262" y="200" text-anchor="middle" fill="#451a03" font-size="20" font-weight="800">10kg</text>
+
+  <!-- Right mass m2 = 5 kg (cobalt cylinder) -->
+  <rect x="667" y="169" width="18" height="11" rx="4" fill="#0284c7" stroke="#bae6fd" stroke-width="2" />
+  <rect x="651" y="179" width="50" height="44" rx="8" fill="url(#torque-lever-w2)" stroke="#e0f2fe" stroke-width="2.5" />
+  <text x="676" y="208" text-anchor="middle" fill="#082f49" font-size="18" font-weight="800">5kg</text>
+
+  <!-- Force vector F1 = 98 N (downward, exact 2x length) -->
+  <line x1="262" y1="253" x2="262" y2="377" stroke="#fb7185" stroke-width="5.5" stroke-linecap="round" marker-end="url(#torque-lever-arr-rose)" />
+  <text x="244" y="361" text-anchor="end" fill="#fda4af" font-size="23" font-weight="700">F₁ = 98 N</text>
+
+  <!-- Force vector F2 = 49 N (downward, exact 1x length) -->
+  <line x1="676" y1="253" x2="676" y2="313" stroke="#fb7185" stroke-width="5.5" stroke-linecap="round" marker-end="url(#torque-lever-arr-rose)" />
+  <text x="660" y="339" text-anchor="end" fill="#fda4af" font-size="22" font-weight="700">F₂ = 49 N</text>
+
+  <!-- Normal reaction force vector N upward at fulcrum -->
+  <line x1="400" y1="398" x2="400" y2="282" stroke="#38bdf8" stroke-width="5.5" stroke-linecap="round" marker-end="url(#torque-lever-arr-sky)" opacity="0.96" />
+  <text x="478" y="368" text-anchor="start" fill="#7dd3fc" font-size="22" font-weight="700">N = 147 N</text>
+
+  <!-- Formula pill (top-left) -->
+  <rect x="38" y="34" width="320" height="50" rx="14" fill="#1e293b" fill-opacity="0.9" stroke="#38bdf8" stroke-opacity="0.45" stroke-width="2" />
+  <text x="198" y="67" text-anchor="middle" fill="#e0f2fe" font-size="23" font-weight="700">τ = r F sinθ    Στ = 0</text>
+
+  <!-- Equilibrium badge (top-right) -->
+  <rect x="536" y="34" width="224" height="50" rx="14" fill="#064e3b" fill-opacity="0.72" stroke="#34d399" stroke-opacity="0.65" stroke-width="2" />
+  <text x="648" y="67" text-anchor="middle" fill="#a7f3d0" font-size="22" font-weight="700">BALANCED</text>
+
+  <!-- Bottom title -->
+  <text x="400" y="456" text-anchor="middle" fill="#cbd5e1" font-size="20" font-weight="600" letter-spacing="1.2">TORQUE &amp; LEVER BALANCE</text>
+</svg>

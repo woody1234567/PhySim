@@ -115,7 +115,45 @@ export const SIM_CATEGORIES: SimulationCategory[] = [
 ];
 
 export const SIMULATIONS: SimulationItem[] = [
-  // Classical Mechanics (6)
+  // Classical Mechanics (7)
+  {
+    id: "torque-lever",
+    title: {
+      en: "Torque & Lever Balance",
+      "zh-TW": "力矩與槓桿平衡（翹翹板）",
+    },
+    description: {
+      en: "Drag weights on a 3D graduated seesaw, shift the fulcrum, explore angled force sin θ components and moment arms, and balance CCW vs CW torques.",
+      "zh-TW": "在 3D 刻度翹翹板上拖曳砝碼、移動支點、演示斜向施力 sin θ 垂直分力與力臂虛線，即時比較順／逆時針力矩平衡。",
+    },
+    image: "/images/sims/torque-lever.svg",
+    to: "/Chapter/TorqueLever",
+    icon: "lucide:scale",
+    category: "mechanics",
+    keywords: [
+      "torque",
+      "lever",
+      "seesaw",
+      "balance",
+      "equilibrium",
+      "fulcrum",
+      "moment arm",
+      "center of mass",
+      "statics",
+      "rotation",
+      "力矩",
+      "槓桿",
+      "翹翹板",
+      "平衡",
+      "靜力平衡",
+      "支點",
+      "力臂",
+      "質心",
+      "重心",
+      "順時針",
+      "逆時針",
+    ],
+  },
   {
     id: "projectile",
     title: {
