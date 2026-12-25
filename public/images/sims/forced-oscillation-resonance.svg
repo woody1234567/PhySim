@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500">
+  <defs>
+    <linearGradient id="forced-oscillation-resonance-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0b1220"/>
+      <stop offset="100%" stop-color="#13203b"/>
+    </linearGradient>
+    <pattern id="forced-oscillation-resonance-grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#94a3b8" stroke-opacity="0.08" stroke-width="1"/>
+    </pattern>
+    <linearGradient id="forced-oscillation-resonance-mass" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="100%" stop-color="#0284c7"/>
+    </linearGradient>
+    <filter id="forced-oscillation-resonance-glow" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="5" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+  <rect width="800" height="500" fill="url(#forced-oscillation-resonance-bg)"/>
+  <rect width="800" height="500" fill="url(#forced-oscillation-resonance-grid)"/>
+  <!-- Formula Pill -->
+  <rect x="38" y="34" width="300" height="46" rx="12" fill="#0f172a" fill-opacity="0.86" stroke="#38bdf8" stroke-opacity="0.4" stroke-width="1.5"/>
+  <text x="188" y="64" text-anchor="middle" fill="#e2e8f0" font-size="20" font-weight="600" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">mx'' + bx' + kx = F₀ cos(ωt)</text>
+  <!-- Driver Gantry -->
+  <rect x="92" y="102" width="196" height="18" rx="5" fill="#334155"/>
+  <circle cx="190" cy="111" r="20" fill="#1e293b" stroke="#fbbf24" stroke-width="3"/>
+  <circle cx="202" cy="105" r="5" fill="#fbbf24"/>
+  <rect x="140" y="132" width="100" height="16" rx="4" fill="#f59e0b"/>
+  <line x1="190" y1="111" x2="190" y2="132" stroke="#fbbf24" stroke-width="4"/>
+  <!-- Spring and Damper -->
+  <path d="M180.0,148.0 L180.0,150.3 L180.0,152.7 L180.0,155.0 L180.0,157.3 L171.0,159.7 L162.9,162.0 L163.6,164.3 L172.7,166.7 L185.6,169.0 L195.6,171.3 L197.6,173.7 L190.6,176.0 L178.1,178.3 L166.6,180.7 L162.0,183.0 L166.6,185.3 L178.1,187.7 L190.6,190.0 L197.6,192.3 L195.6,194.7 L185.6,197.0 L172.7,199.3 L163.6,201.7 L162.9,204.0 L171.0,206.3 L183.7,208.7 L194.6,211.0 L197.9,213.3 L192.0,215.7 L180.0,218.0 L168.0,220.3 L162.1,222.7 L165.4,225.0 L176.3,227.3 L189.0,229.7 L197.1,232.0 L196.4,234.3 L187.3,236.7 L174.4,239.0 L164.4,241.3 L162.4,243.7 L169.4,246.0 L181.9,248.3 L193.4,250.7 L198.0,253.0 L193.4,255.3 L181.9,257.7 L169.4,260.0 L162.4,262.3 L164.4,264.7 L174.4,267.0 L187.3,269.3 L196.4,271.7 L197.1,274.0 L189.0,276.3 L180.0,278.7 L180.0,281.0 L180.0,283.3 L180.0,285.7 L180.0,288.0" fill="none" stroke="#38bdf8" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round"/>
+  <rect x="220" y="170" width="22" height="78" rx="4" fill="#7c3aed" fill-opacity="0.45" stroke="#a78bfa" stroke-width="2"/>
+  <line x1="231" y1="148" x2="231" y2="202" stroke="#cbd5e1" stroke-width="3"/>
+  <line x1="231" y1="248" x2="231" y2="290" stroke="#cbd5e1" stroke-width="3"/>
+  <!-- Equilibrium Line -->
+  <line x1="86" y1="328" x2="310" y2="328" stroke="#64748b" stroke-width="2" stroke-dasharray="8 6"/>
+  <!-- Mass Block -->
+  <rect x="132" y="288" width="122" height="76" rx="12" fill="url(#forced-oscillation-resonance-mass)" stroke="#bae6fd" stroke-width="2"/>
+  <text x="193" y="335" text-anchor="middle" fill="#082f49" font-size="28" font-weight="700" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">m</text>
+  <!-- Force Arrow -->
+  <line x1="100" y1="364" x2="100" y2="274" stroke="#fbbf24" stroke-width="4"/>
+  <polygon points="100,258 92,276 108,276" fill="#fbbf24"/>
+  <text x="90" y="246" text-anchor="middle" fill="#fcd34d" font-size="20" font-weight="700" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">F(t)</text>
+  <text x="193" y="428" text-anchor="middle" fill="#94a3b8" font-size="20" font-weight="600" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">Driven Oscillator</text>
+  <!-- Amplitude Response Graph -->
+  <rect x="362" y="88" width="404" height="362" rx="16" fill="#0f172a" fill-opacity="0.82" stroke="#334155" stroke-width="1.5"/>
+  <line x1="392" y1="392" x2="738" y2="392" stroke="#94a3b8" stroke-width="2"/>
+  <line x1="392" y1="392" x2="392" y2="116" stroke="#94a3b8" stroke-width="2"/>
+  <line x1="536.2" y1="392" x2="536.2" y2="118" stroke="#fbbf24" stroke-opacity="0.48" stroke-width="2" stroke-dasharray="6 5"/>
+  <path d="M392.0,324.0 L395.5,324.0 L398.9,324.0 L402.4,324.0 L405.8,324.1 L409.3,324.1 L412.8,324.2 L416.2,324.3 L419.7,324.4 L423.1,324.5 L426.6,324.6 L430.1,324.7 L433.5,324.9 L437.0,325.1 L440.4,325.4 L443.9,325.6 L447.4,325.9 L450.8,326.2 L454.3,326.6 L457.7,327.0 L461.2,327.5 L464.7,328.0 L468.1,328.5 L471.6,329.1 L475.0,329.7 L478.5,330.4 L482.0,331.2 L485.4,331.9 L488.9,332.7 L492.3,333.6 L495.8,334.5 L499.3,335.4 L502.7,336.4 L506.2,337.4 L509.6,338.4 L513.1,339.4 L516.6,340.5 L520.0,341.6 L523.5,342.7 L526.9,343.8 L530.4,344.8 L533.9,345.9 L537.3,347.0 L540.8,348.1 L544.2,349.2 L547.7,350.2 L551.2,351.3 L554.6,352.3 L558.1,353.3 L561.5,354.3 L565.0,355.3 L568.5,356.3 L571.9,357.2 L575.4,358.1 L578.8,359.0 L582.3,359.8 L585.8,360.7 L589.2,361.5 L592.7,362.3 L596.1,363.1 L599.6,363.8 L603.1,364.5 L606.5,365.2 L610.0,365.9 L613.4,366.6 L616.9,367.2 L620.4,367.8 L623.8,368.4 L627.3,369.0 L630.7,369.6 L634.2,370.1 L637.7,370.7 L641.1,371.2 L644.6,371.7 L648.0,372.2 L651.5,372.6 L655.0,373.1 L658.4,373.5 L661.9,373.9 L665.3,374.3 L668.8,374.7 L672.3,375.1 L675.7,375.5 L679.2,375.9 L682.6,376.2 L686.1,376.5 L689.6,376.9 L693.0,377.2 L696.5,377.5 L699.9,377.8 L703.4,378.1 L706.9,378.4 L710.3,378.7 L713.8,378.9 L717.2,379.2 L720.7,379.4 L724.2,379.7 L727.6,379.9 L731.1,380.2 L734.5,380.4 L738.0,380.6" fill="none" stroke="#a78bfa" stroke-width="3" stroke-dasharray="7 5"/>
+  <path d="M392.0,324.0 L395.5,324.0 L398.9,323.9 L402.4,323.7 L405.8,323.5 L409.3,323.2 L412.8,322.9 L416.2,322.4 L419.7,322.0 L423.1,321.4 L426.6,320.8 L430.1,320.1 L433.5,319.3 L437.0,318.4 L440.4,317.5 L443.9,316.5 L447.4,315.4 L450.8,314.2 L454.3,312.8 L457.7,311.4 L461.2,309.9 L464.7,308.3 L468.1,306.6 L471.6,304.8 L475.0,302.9 L478.5,300.9 L482.0,298.8 L485.4,296.6 L488.9,294.4 L492.3,292.2 L495.8,290.0 L499.3,287.8 L502.7,285.8 L506.2,283.9 L509.6,282.3 L513.1,281.1 L516.6,280.2 L520.0,279.9 L523.5,280.1 L526.9,280.8 L530.4,282.2 L533.9,284.2 L537.3,286.6 L540.8,289.5 L544.2,292.8 L547.7,296.4 L551.2,300.1 L554.6,303.9 L558.1,307.7 L561.5,311.5 L565.0,315.2 L568.5,318.8 L571.9,322.2 L575.4,325.5 L578.8,328.6 L582.3,331.5 L585.8,334.3 L589.2,337.0 L592.7,339.4 L596.1,341.8 L599.6,343.9 L603.1,346.0 L606.5,347.9 L610.0,349.8 L613.4,351.5 L616.9,353.1 L620.4,354.6 L623.8,356.0 L627.3,357.4 L630.7,358.7 L634.2,359.9 L637.7,361.0 L641.1,362.1 L644.6,363.1 L648.0,364.1 L651.5,365.0 L655.0,365.9 L658.4,366.7 L661.9,367.5 L665.3,368.3 L668.8,369.0 L672.3,369.7 L675.7,370.3 L679.2,370.9 L682.6,371.5 L686.1,372.1 L689.6,372.7 L693.0,373.2 L696.5,373.7 L699.9,374.2 L703.4,374.6 L706.9,375.1 L710.3,375.5 L713.8,375.9 L717.2,376.3 L720.7,376.7 L724.2,377.1 L727.6,377.4 L731.1,377.8 L734.5,378.1 L738.0,378.4" fill="none" stroke="#34d399" stroke-width="3.5"/>
+  <path d="M392.0,324.0 L395.5,324.0 L398.9,323.8 L402.4,323.7 L405.8,323.4 L409.3,323.0 L412.8,322.6 L416.2,322.1 L419.7,321.5 L423.1,320.8 L426.6,320.0 L430.1,319.1 L433.5,318.1 L437.0,317.0 L440.4,315.8 L443.9,314.4 L447.4,312.9 L450.8,311.2 L454.3,309.3 L457.7,307.2 L461.2,305.0 L464.7,302.4 L468.1,299.6 L471.6,296.5 L475.0,293.1 L478.5,289.2 L482.0,284.9 L485.4,280.1 L488.9,274.7 L492.3,268.6 L495.8,261.8 L499.3,254.0 L502.7,245.2 L506.2,235.2 L509.6,224.0 L513.1,211.5 L516.6,197.9 L520.0,183.7 L523.5,169.6 L526.9,157.4 L530.4,149.1 L533.9,147.2 L537.3,151.5 L540.8,162.4 L544.2,177.7 L547.7,195.0 L551.2,212.5 L554.6,229.0 L558.1,244.0 L561.5,257.4 L565.0,269.2 L568.5,279.5 L571.9,288.7 L575.4,296.7 L578.8,303.7 L582.3,310.0 L585.8,315.6 L589.2,320.6 L592.7,325.0 L596.1,329.1 L599.6,332.7 L603.1,336.0 L606.5,339.0 L610.0,341.8 L613.4,344.3 L616.9,346.6 L620.4,348.8 L623.8,350.7 L627.3,352.6 L630.7,354.3 L634.2,355.9 L637.7,357.4 L641.1,358.7 L644.6,360.0 L648.0,361.2 L651.5,362.4 L655.0,363.5 L658.4,364.5 L661.9,365.4 L665.3,366.3 L668.8,367.2 L672.3,368.0 L675.7,368.8 L679.2,369.5 L682.6,370.2 L686.1,370.8 L689.6,371.5 L693.0,372.1 L696.5,372.6 L699.9,373.2 L703.4,373.7 L706.9,374.2 L710.3,374.7 L713.8,375.1 L717.2,375.6 L720.7,376.0 L724.2,376.4 L727.6,376.8 L731.1,377.2 L734.5,377.5 L738.0,377.9" fill="none" stroke="#38bdf8" stroke-width="4.5" filter="url(#forced-oscillation-resonance-glow)"/>
+  <circle cx="536.2" cy="149.1" r="8" fill="#fbbf24" stroke="#fef08a" stroke-width="2.5"/>
+  <text x="565" y="122" text-anchor="middle" fill="#7dd3fc" font-size="22" font-weight="700" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">A(ω) Resonance</text>
+  <text x="556.2" y="161.1" fill="#fcd34d" font-size="20" font-weight="700" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">δ = 90°</text>
+  <text x="565" y="432" text-anchor="middle" fill="#cbd5e1" font-size="20" font-weight="600" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">ω / ω₀</text>
+</svg>

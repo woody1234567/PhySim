@@ -319,7 +319,45 @@ export const SIMULATIONS: SimulationItem[] = [
     ],
   },
 
-  // Oscillations & Waves (5)
+  // Oscillations & Waves (6)
+  {
+    id: "forced-oscillation-resonance",
+    title: {
+      en: "Forced Oscillation & Resonance",
+      "zh-TW": "受迫振動與共振",
+    },
+    description: {
+      en: "Drive a damped mass–spring oscillator with a reciprocating motor arm. Explore resonance peaks, damping Q-factor, transient decay, and phase lag δ(ω) with a live phasor.",
+      "zh-TW": "透過往復驅動馬達臂推動阻尼彈簧質塊，觀察共振峰、阻尼 Q 值、暫態至穩態過渡，並結合即時旋轉向量（Phasor）與相位落後曲線 δ(ω)。",
+    },
+    image: "/images/sims/forced-oscillation-resonance.svg",
+    to: "/Chapter/ForcedOscillationResonance",
+    icon: "lucide:activity",
+    category: "oscillations-waves",
+    keywords: [
+      "forced oscillation",
+      "resonance",
+      "damping",
+      "driven harmonic oscillator",
+      "phase lag",
+      "phasor",
+      "quality factor",
+      "amplitude response",
+      "transient",
+      "steady state",
+      "受迫振動",
+      "共振",
+      "阻尼",
+      "驅動力",
+      "相位落後",
+      "相位差",
+      "旋轉向量",
+      "振幅響應",
+      "暫態",
+      "穩態",
+      "自然頻率",
+    ],
+  },
   {
     id: "pendulum",
     title: {
