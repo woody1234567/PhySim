@@ -4,7 +4,7 @@
 
 ## 為什麼選擇這些主題？
 
-目前專案已涵蓋經典力學的許多核心題目（單擺、拋體、斜面、碰撞、簡諧運動、煞車距離、三體問題、拋物面碗、浮力、理想氣體、地球軌道、動力學），並已完成都卜勒效應、拉塞福散射、勞倫茲力、斯乃爾定律／全反射、薄透鏡與面鏡成像以及光電效應。
+目前專案已涵蓋經典力學的許多核心題目（單擺、拋體、斜面、碰撞、簡諧運動、煞車距離、三體問題、拋物面碗、浮力、理想氣體、地球軌道、動力學），並已完成都卜勒效應、拉塞福散射、勞倫茲力、電磁感應、點電荷電場、斯乃爾定律／全反射、薄透鏡與面鏡成像、楊氏雙狹縫干涉以及光電效應。
 
 相對地，**電磁感應與靜電場、波動光學、波動疊加、原子光譜與進階力學**仍是主要的缺口，也是學生最容易靠「死背」而非「理解」應付的章節。
 
@@ -17,7 +17,7 @@
 2. [02 - 光學（Optics）](./02-optics/README.md)
    - [x] [折射定律與全反射（斯乃爾定律）](./02-optics/01-snells-law.md) — 已實作：[`SnellsLaw.vue`](../app/pages/Chapter/SnellsLaw.vue)
    - [x] [薄透鏡與面鏡成像](./02-optics/02-thin-lens.md) — 已實作：[`ThinLens.vue`](../app/pages/Chapter/ThinLens.vue)
-   - [ ] [楊氏雙狹縫干涉](./02-optics/03-double-slit-interference.md)
+   - [x] [楊氏雙狹縫干涉](./02-optics/03-double-slit-interference.md) — 已實作：[`DoubleSlitInterference.vue`](../app/pages/Chapter/DoubleSlitInterference.vue)
 3. [03 - 波動與聲學（Waves & Sound）](./03-waves-and-sound/README.md)
    - [ ] [波的疊加與駐波（弦振動／氣柱共鳴）](./03-waves-and-sound/01-standing-waves.md)
    - [ ] [雙波源干涉（水波槽）](./03-waves-and-sound/02-two-source-interference.md)

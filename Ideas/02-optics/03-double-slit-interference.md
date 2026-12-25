@@ -1,4 +1,6 @@
-# 楊氏雙狹縫干涉
+# 楊氏雙狹縫干涉 ✅ 已完成
+
+> 已實作頁面：[`app/pages/Chapter/DoubleSlitInterference.vue`](../../app/pages/Chapter/DoubleSlitInterference.vue)（路由：`/Chapter/DoubleSlitInterference`）
 
 - **適用階段**：高中物理（波動光學）
 - **核心概念**：

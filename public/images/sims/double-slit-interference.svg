@@ -1,0 +1,236 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+  <defs>
+    <linearGradient id="double-slit-interference-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#07101f" />
+      <stop offset="55%" stop-color="#0b172e" />
+      <stop offset="100%" stop-color="#060c18" />
+    </linearGradient>
+    <linearGradient id="double-slit-interference-fill" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#10b981" stop-opacity="0.08" />
+      <stop offset="100%" stop-color="#34d399" stop-opacity="0.48" />
+    </linearGradient>
+    <pattern id="double-slit-interference-grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#94a3b8" stroke-width="1" stroke-opacity="0.07" />
+    </pattern>
+    <clipPath id="double-slit-interference-wave-clip">
+      <rect x="204" y="74" width="324" height="352" />
+    </clipPath>
+    <filter id="double-slit-interference-glow" x="-25%" y="-25%" width="150%" height="150%">
+      <feGaussianBlur stdDeviation="4" result="blur" />
+      <feMerge>
+        <feMergeNode in="blur" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+    <radialGradient id="double-slit-interference-spot" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.95" />
+      <stop offset="45%" stop-color="#34d399" stop-opacity="0.65" />
+      <stop offset="100%" stop-color="#10b981" stop-opacity="0" />
+    </radialGradient>
+  </defs>
+
+  <!-- Background -->
+  <rect width="800" height="500" fill="url(#double-slit-interference-bg)" />
+  <rect width="800" height="500" fill="url(#double-slit-interference-grid)" />
+  <rect x="36" y="36" width="728" height="428" rx="12" fill="none" stroke="#475569" stroke-width="2" stroke-opacity="0.45" />
+
+  <!-- Optical Axis -->
+  <line x1="60" y1="250" x2="736" y2="250" stroke="#cbd5e1" stroke-width="1.6" stroke-dasharray="8 7" stroke-opacity="0.38" />
+
+  <!-- Incident Plane Waves -->
+  <g filter="url(#double-slit-interference-glow)" stroke-linecap="round">
+    <line x1="76" y1="158" x2="76" y2="342" stroke="#34d399" stroke-width="3" stroke-opacity="0.72" />
+    <line x1="103" y1="158" x2="103" y2="342" stroke="#34d399" stroke-width="3" stroke-opacity="0.72" />
+    <line x1="130" y1="158" x2="130" y2="342" stroke="#34d399" stroke-width="3" stroke-opacity="0.72" />
+    <line x1="157" y1="158" x2="157" y2="342" stroke="#34d399" stroke-width="3" stroke-opacity="0.72" />
+    <line x1="184" y1="158" x2="184" y2="342" stroke="#34d399" stroke-width="3" stroke-opacity="0.72" />
+  </g>
+  <rect x="64" y="158" width="128" height="184" fill="#10b981" fill-opacity="0.09" />
+
+  <!-- Concentric Circular Wavefronts -->
+  <g clip-path="url(#double-slit-interference-wave-clip)">
+    <circle cx="204" cy="198" r="28" fill="none" stroke="#34d399" stroke-width="2" stroke-opacity="0.52" />
+    <circle cx="204" cy="302" r="28" fill="none" stroke="#6ee7b7" stroke-width="2" stroke-opacity="0.52" />
+    <circle cx="204" cy="198" r="56" fill="none" stroke="#34d399" stroke-width="2" stroke-opacity="0.49" />
+    <circle cx="204" cy="302" r="56" fill="none" stroke="#6ee7b7" stroke-width="2" stroke-opacity="0.49" />
+    <circle cx="204" cy="198" r="84" fill="none" stroke="#34d399" stroke-width="2" stroke-opacity="0.45" />
+    <circle cx="204" cy="302" r="84" fill="none" stroke="#6ee7b7" stroke-width="2" stroke-opacity="0.45" />
+    <circle cx="204" cy="198" r="112" fill="none" stroke="#34d399" stroke-width="2" stroke-opacity="0.42" />
+    <circle cx="204" cy="302" r="112" fill="none" stroke="#6ee7b7" stroke-width="2" stroke-opacity="0.42" />
+    <circle cx="204" cy="198" r="140" fill="none" stroke="#34d399" stroke-width="2" stroke-opacity="0.38" />
+    <circle cx="204" cy="302" r="140" fill="none" stroke="#6ee7b7" stroke-width="2" stroke-opacity="0.38" />
+    <circle cx="204" cy="198" r="168" fill="none" stroke="#34d399" stroke-width="2" stroke-opacity="0.34" />
+    <circle cx="204" cy="302" r="168" fill="none" stroke="#6ee7b7" stroke-width="2" stroke-opacity="0.34" />
+    <circle cx="204" cy="198" r="196" fill="none" stroke="#34d399" stroke-width="2" stroke-opacity="0.31" />
+    <circle cx="204" cy="302" r="196" fill="none" stroke="#6ee7b7" stroke-width="2" stroke-opacity="0.31" />
+    <circle cx="204" cy="198" r="224" fill="none" stroke="#34d399" stroke-width="2" stroke-opacity="0.27" />
+    <circle cx="204" cy="302" r="224" fill="none" stroke="#6ee7b7" stroke-width="2" stroke-opacity="0.27" />
+    <circle cx="204" cy="198" r="252" fill="none" stroke="#34d399" stroke-width="2" stroke-opacity="0.24" />
+    <circle cx="204" cy="302" r="252" fill="none" stroke="#6ee7b7" stroke-width="2" stroke-opacity="0.24" />
+    <circle cx="204" cy="198" r="280" fill="none" stroke="#34d399" stroke-width="2" stroke-opacity="0.20" />
+    <circle cx="204" cy="302" r="280" fill="none" stroke="#6ee7b7" stroke-width="2" stroke-opacity="0.20" />
+    <circle cx="204" cy="198" r="308" fill="none" stroke="#34d399" stroke-width="2" stroke-opacity="0.16" />
+    <circle cx="204" cy="302" r="308" fill="none" stroke="#6ee7b7" stroke-width="2" stroke-opacity="0.16" />
+  </g>
+
+  <!-- Converging Rays to Bright Fringe + Path Difference Δr -->
+  <g stroke-linecap="round">
+    <line x1="204" y1="198" x2="528" y2="202.4" stroke="#6ee7b7" stroke-width="2.4" stroke-opacity="0.88" />
+    <line x1="204" y1="302" x2="528" y2="202.4" stroke="#6ee7b7" stroke-width="2.4" stroke-opacity="0.88" />
+    <line x1="204" y1="198" x2="218.3" y2="297.6" stroke="#fda4af" stroke-width="1.8" stroke-dasharray="5 4" stroke-opacity="0.85" />
+    <line x1="204" y1="302" x2="218.3" y2="297.6" stroke="#f43f5e" stroke-width="5.5" />
+  </g>
+
+  <!-- Double-Slit Barrier Plate -->
+  <g fill="#334155" stroke="#94a3b8" stroke-width="1.8">
+    <rect x="192" y="78" width="16" height="110" rx="3" />
+    <rect x="192" y="208" width="16" height="84" rx="2" />
+    <rect x="192" y="312" width="16" height="110" rx="3" />
+  </g>
+  <rect x="196" y="188" width="8" height="20" fill="#6ee7b7" />
+  <rect x="196" y="292" width="8" height="20" fill="#6ee7b7" />
+
+  <!-- Observation Screen Fringes -->
+  <rect x="526" y="82" width="38" height="336" rx="4" fill="#040812" stroke="#475569" stroke-width="2" />
+  <g id="double-slit-interference-fringes">
+    <rect x="528" y="86.0" width="34" height="3.6" fill="rgb(6,28,17)" />
+    <rect x="528" y="89.0" width="34" height="3.6" fill="rgb(3,17,10)" />
+    <rect x="528" y="92.0" width="34" height="3.6" fill="rgb(1,5,3)" />
+    <rect x="528" y="94.9" width="34" height="3.6" fill="rgb(1,3,2)" />
+    <rect x="528" y="97.9" width="34" height="3.6" fill="rgb(2,12,7)" />
+    <rect x="528" y="100.9" width="34" height="3.6" fill="rgb(4,20,12)" />
+    <rect x="528" y="103.9" width="34" height="3.6" fill="rgb(5,23,14)" />
+    <rect x="528" y="106.9" width="34" height="3.6" fill="rgb(4,21,13)" />
+    <rect x="528" y="109.9" width="34" height="3.6" fill="rgb(3,15,9)" />
+    <rect x="528" y="112.8" width="34" height="3.6" fill="rgb(2,8,5)" />
+    <rect x="528" y="115.8" width="34" height="3.6" fill="rgb(0,2,1)" />
+    <rect x="528" y="118.8" width="34" height="3.6" fill="rgb(0,1,1)" />
+    <rect x="528" y="121.8" width="34" height="3.6" fill="rgb(1,3,2)" />
+    <rect x="528" y="124.8" width="34" height="3.6" fill="rgb(1,3,2)" />
+    <rect x="528" y="127.7" width="34" height="3.6" fill="rgb(0,1,1)" />
+    <rect x="528" y="130.7" width="34" height="3.6" fill="rgb(0,1,0)" />
+    <rect x="528" y="133.7" width="34" height="3.6" fill="rgb(1,3,2)" />
+    <rect x="528" y="136.7" width="34" height="3.6" fill="rgb(1,4,2)" />
+    <rect x="528" y="139.7" width="34" height="3.6" fill="rgb(0,2,1)" />
+    <rect x="528" y="142.7" width="34" height="3.6" fill="rgb(0,2,1)" />
+    <rect x="528" y="145.6" width="34" height="3.6" fill="rgb(2,10,6)" />
+    <rect x="528" y="148.6" width="34" height="3.6" fill="rgb(4,21,13)" />
+    <rect x="528" y="151.6" width="34" height="3.6" fill="rgb(7,33,20)" />
+    <rect x="528" y="154.6" width="34" height="3.6" fill="rgb(8,41,25)" />
+    <rect x="528" y="157.6" width="34" height="3.6" fill="rgb(8,39,24)" />
+    <rect x="528" y="160.5" width="34" height="3.6" fill="rgb(6,28,17)" />
+    <rect x="528" y="163.5" width="34" height="3.6" fill="rgb(2,9,5)" />
+    <rect x="528" y="166.5" width="34" height="3.6" fill="rgb(1,7,4)" />
+    <rect x="528" y="169.5" width="34" height="3.6" fill="rgb(7,36,22)" />
+    <rect x="528" y="172.5" width="34" height="3.6" fill="rgb(15,70,42)" />
+    <rect x="528" y="175.5" width="34" height="3.6" fill="rgb(22,97,59)" />
+    <rect x="528" y="178.4" width="34" height="3.6" fill="rgb(26,107,66)" />
+    <rect x="528" y="181.4" width="34" height="3.6" fill="rgb(22,95,58)" />
+    <rect x="528" y="184.4" width="34" height="3.6" fill="rgb(13,62,37)" />
+    <rect x="528" y="187.4" width="34" height="3.6" fill="rgb(4,18,11)" />
+    <rect x="528" y="190.4" width="34" height="3.6" fill="rgb(3,15,9)" />
+    <rect x="528" y="193.3" width="34" height="3.6" fill="rgb(15,70,42)" />
+    <rect x="528" y="196.3" width="34" height="3.6" fill="rgb(34,127,81)" />
+    <rect x="528" y="199.3" width="34" height="3.6" fill="rgb(61,168,115)" />
+    <rect x="528" y="202.3" width="34" height="3.6" fill="rgb(70,178,124)" />
+    <rect x="528" y="205.3" width="34" height="3.6" fill="rgb(48,151,100)" />
+    <rect x="528" y="208.3" width="34" height="3.6" fill="rgb(21,94,58)" />
+    <rect x="528" y="211.2" width="34" height="3.6" fill="rgb(5,27,16)" />
+    <rect x="528" y="214.2" width="34" height="3.6" fill="rgb(5,24,14)" />
+    <rect x="528" y="217.2" width="34" height="3.6" fill="rgb(23,100,62)" />
+    <rect x="528" y="220.2" width="34" height="3.6" fill="rgb(68,176,123)" />
+    <rect x="528" y="223.2" width="34" height="3.6" fill="rgb(139,225,184)" />
+    <rect x="528" y="226.1" width="34" height="3.6" fill="rgb(151,231,194)" />
+    <rect x="528" y="229.1" width="34" height="3.6" fill="rgb(84,190,138)" />
+    <rect x="528" y="232.1" width="34" height="3.6" fill="rgb(29,115,72)" />
+    <rect x="528" y="235.1" width="34" height="3.6" fill="rgb(6,31,18)" />
+    <rect x="528" y="238.1" width="34" height="3.6" fill="rgb(6,29,18)" />
+    <rect x="528" y="241.1" width="34" height="3.6" fill="rgb(30,117,73)" />
+    <rect x="528" y="244.0" width="34" height="3.6" fill="rgb(97,200,150)" />
+    <rect x="528" y="247.0" width="34" height="3.6" fill="rgb(194,249,225)" />
+    <rect x="528" y="250.0" width="34" height="3.6" fill="rgb(194,249,225)" />
+    <rect x="528" y="253.0" width="34" height="3.6" fill="rgb(97,200,150)" />
+    <rect x="528" y="256.0" width="34" height="3.6" fill="rgb(30,117,73)" />
+    <rect x="528" y="258.9" width="34" height="3.6" fill="rgb(6,29,18)" />
+    <rect x="528" y="261.9" width="34" height="3.6" fill="rgb(6,31,18)" />
+    <rect x="528" y="264.9" width="34" height="3.6" fill="rgb(29,115,72)" />
+    <rect x="528" y="267.9" width="34" height="3.6" fill="rgb(84,190,138)" />
+    <rect x="528" y="270.9" width="34" height="3.6" fill="rgb(151,231,194)" />
+    <rect x="528" y="273.9" width="34" height="3.6" fill="rgb(139,225,184)" />
+    <rect x="528" y="276.8" width="34" height="3.6" fill="rgb(68,176,123)" />
+    <rect x="528" y="279.8" width="34" height="3.6" fill="rgb(23,100,62)" />
+    <rect x="528" y="282.8" width="34" height="3.6" fill="rgb(5,24,14)" />
+    <rect x="528" y="285.8" width="34" height="3.6" fill="rgb(5,27,16)" />
+    <rect x="528" y="288.8" width="34" height="3.6" fill="rgb(21,94,58)" />
+    <rect x="528" y="291.7" width="34" height="3.6" fill="rgb(48,151,100)" />
+    <rect x="528" y="294.7" width="34" height="3.6" fill="rgb(70,178,124)" />
+    <rect x="528" y="297.7" width="34" height="3.6" fill="rgb(61,168,115)" />
+    <rect x="528" y="300.7" width="34" height="3.6" fill="rgb(34,127,81)" />
+    <rect x="528" y="303.7" width="34" height="3.6" fill="rgb(15,70,42)" />
+    <rect x="528" y="306.7" width="34" height="3.6" fill="rgb(3,15,9)" />
+    <rect x="528" y="309.6" width="34" height="3.6" fill="rgb(4,18,11)" />
+    <rect x="528" y="312.6" width="34" height="3.6" fill="rgb(13,62,37)" />
+    <rect x="528" y="315.6" width="34" height="3.6" fill="rgb(22,95,58)" />
+    <rect x="528" y="318.6" width="34" height="3.6" fill="rgb(26,107,66)" />
+    <rect x="528" y="321.6" width="34" height="3.6" fill="rgb(22,97,59)" />
+    <rect x="528" y="324.5" width="34" height="3.6" fill="rgb(15,70,42)" />
+    <rect x="528" y="327.5" width="34" height="3.6" fill="rgb(7,36,22)" />
+    <rect x="528" y="330.5" width="34" height="3.6" fill="rgb(1,7,4)" />
+    <rect x="528" y="333.5" width="34" height="3.6" fill="rgb(2,9,5)" />
+    <rect x="528" y="336.5" width="34" height="3.6" fill="rgb(6,28,17)" />
+    <rect x="528" y="339.5" width="34" height="3.6" fill="rgb(8,39,24)" />
+    <rect x="528" y="342.4" width="34" height="3.6" fill="rgb(8,41,25)" />
+    <rect x="528" y="345.4" width="34" height="3.6" fill="rgb(7,33,20)" />
+    <rect x="528" y="348.4" width="34" height="3.6" fill="rgb(4,21,13)" />
+    <rect x="528" y="351.4" width="34" height="3.6" fill="rgb(2,10,6)" />
+    <rect x="528" y="354.4" width="34" height="3.6" fill="rgb(0,2,1)" />
+    <rect x="528" y="357.3" width="34" height="3.6" fill="rgb(0,2,1)" />
+    <rect x="528" y="360.3" width="34" height="3.6" fill="rgb(1,4,2)" />
+    <rect x="528" y="363.3" width="34" height="3.6" fill="rgb(1,3,2)" />
+    <rect x="528" y="366.3" width="34" height="3.6" fill="rgb(0,1,0)" />
+    <rect x="528" y="369.3" width="34" height="3.6" fill="rgb(0,1,1)" />
+    <rect x="528" y="372.3" width="34" height="3.6" fill="rgb(1,3,2)" />
+    <rect x="528" y="375.2" width="34" height="3.6" fill="rgb(1,3,2)" />
+    <rect x="528" y="378.2" width="34" height="3.6" fill="rgb(0,1,1)" />
+    <rect x="528" y="381.2" width="34" height="3.6" fill="rgb(0,2,1)" />
+    <rect x="528" y="384.2" width="34" height="3.6" fill="rgb(2,8,5)" />
+    <rect x="528" y="387.2" width="34" height="3.6" fill="rgb(3,15,9)" />
+    <rect x="528" y="390.1" width="34" height="3.6" fill="rgb(4,21,13)" />
+    <rect x="528" y="393.1" width="34" height="3.6" fill="rgb(5,23,14)" />
+    <rect x="528" y="396.1" width="34" height="3.6" fill="rgb(4,20,12)" />
+    <rect x="528" y="399.1" width="34" height="3.6" fill="rgb(2,12,7)" />
+    <rect x="528" y="402.1" width="34" height="3.6" fill="rgb(1,3,2)" />
+    <rect x="528" y="405.1" width="34" height="3.6" fill="rgb(1,5,3)" />
+    <rect x="528" y="408.0" width="34" height="3.6" fill="rgb(3,17,10)" />
+    <rect x="528" y="411.0" width="34" height="3.6" fill="rgb(6,28,17)" />
+  </g>
+  <circle cx="545" cy="202.4" r="14" fill="url(#double-slit-interference-spot)" />
+
+  <!-- Exact cos² · sinc² Intensity Profile Plot -->
+  <line x1="580" y1="86" x2="580" y2="414" stroke="#64748b" stroke-width="2" />
+  <path d="M 580,86 L 586.0,86.0 L 584.5,88.0 L 582.6,90.1 L 581.0,92.2 L 580.1,94.2 L 580.1,96.3 L 580.8,98.3 L 581.9,100.3 L 583.0,102.4 L 583.6,104.5 L 583.7,106.5 L 583.2,108.5 L 582.3,110.6 L 581.4,112.7 L 580.6,114.7 L 580.2,116.8 L 580.0,118.8 L 580.0,120.8 L 580.1,122.9 L 580.2,124.9 L 580.1,127.0 L 580.0,129.1 L 580.0,131.1 L 580.0,133.2 L 580.1,135.2 L 580.2,137.3 L 580.2,139.3 L 580.1,141.3 L 580.0,143.4 L 580.3,145.4 L 581.2,147.5 L 582.7,149.6 L 584.9,151.6 L 587.1,153.6 L 588.7,155.7 L 589.0,157.8 L 587.8,159.8 L 585.2,161.9 L 582.2,163.9 L 580.2,165.9 L 580.6,168.0 L 584.4,170.1 L 591.6,172.1 L 601.0,174.1 L 610.4,176.2 L 617.0,178.3 L 618.6,180.3 L 614.3,182.4 L 605.1,184.4 L 593.6,186.4 L 583.9,188.5 L 580.0,190.6 L 584.8,192.6 L 598.5,194.6 L 618.7,196.7 L 640.4,198.8 L 657.8,200.8 L 665.4,202.9 L 660.6,204.9 L 644.3,206.9 L 620.9,209.0 L 597.8,211.1 L 582.7,213.1 L 581.4,215.2 L 595.9,217.2 L 623.6,219.3 L 657.4,221.3 L 688.2,223.3 L 706.9,225.4 L 707.8,227.5 L 690.3,229.5 L 659.2,231.5 L 623.6,233.6 L 594.3,235.7 L 580.4,237.7 L 586.7,239.8 L 612.0,241.8 L 649.5,243.8 L 688.3,245.9 L 717.3,248.0 L 728.0,250.0 L 717.3,252.0 L 688.3,254.1 L 649.5,256.1 L 612.0,258.2 L 586.7,260.3 L 580.4,262.3 L 594.3,264.4 L 623.6,266.4 L 659.2,268.5 L 690.3,270.5 L 707.8,272.5 L 706.9,274.6 L 688.2,276.6 L 657.4,278.7 L 623.6,280.8 L 595.9,282.8 L 581.4,284.9 L 582.7,286.9 L 597.8,289.0 L 620.9,291.0 L 644.3,293.0 L 660.6,295.1 L 665.4,297.1 L 657.8,299.2 L 640.4,301.3 L 618.7,303.3 L 598.5,305.4 L 584.8,307.4 L 580.0,309.5 L 583.9,311.5 L 593.6,313.5 L 605.1,315.6 L 614.3,317.6 L 618.6,319.7 L 617.0,321.8 L 610.4,323.8 L 601.0,325.9 L 591.6,327.9 L 584.4,330.0 L 580.6,332.0 L 580.2,334.0 L 582.2,336.1 L 585.2,338.1 L 587.8,340.2 L 589.0,342.3 L 588.7,344.3 L 587.1,346.3 L 584.9,348.4 L 582.7,350.4 L 581.2,352.5 L 580.3,354.6 L 580.0,356.6 L 580.1,358.7 L 580.2,360.7 L 580.2,362.8 L 580.1,364.8 L 580.0,366.8 L 580.0,368.9 L 580.0,370.9 L 580.1,373.0 L 580.2,375.1 L 580.1,377.1 L 580.0,379.2 L 580.0,381.2 L 580.2,383.3 L 580.6,385.3 L 581.4,387.3 L 582.3,389.4 L 583.2,391.4 L 583.7,393.5 L 583.6,395.6 L 583.0,397.6 L 581.9,399.7 L 580.8,401.7 L 580.1,403.8 L 580.1,405.8 L 581.0,407.8 L 582.6,409.9 L 584.5,411.9 L 586.0,414.0 L 580,414 Z" fill="url(#double-slit-interference-fill)" />
+  <path d="M 586.8,86.0 L 586.6,88.0 L 586.5,90.1 L 586.2,92.2 L 586.0,94.2 L 585.7,96.3 L 585.3,98.3 L 585.0,100.3 L 584.6,102.4 L 584.2,104.5 L 583.7,106.5 L 583.3,108.5 L 582.9,110.6 L 582.4,112.7 L 582.0,114.7 L 581.6,116.8 L 581.2,118.8 L 580.9,120.8 L 580.6,122.9 L 580.3,124.9 L 580.2,127.0 L 580.0,129.1 L 580.0,131.1 L 580.0,133.2 L 580.2,135.2 L 580.4,137.3 L 580.8,139.3 L 581.3,141.3 L 581.9,143.4 L 582.7,145.4 L 583.6,147.5 L 584.6,149.6 L 585.9,151.6 L 587.2,153.6 L 588.8,155.7 L 590.5,157.8 L 592.4,159.8 L 594.4,161.9 L 596.7,163.9 L 599.1,165.9 L 601.7,168.0 L 604.4,170.1 L 607.3,172.1 L 610.4,174.1 L 613.7,176.2 L 617.1,178.3 L 620.6,180.3 L 624.3,182.4 L 628.1,184.4 L 632.0,186.4 L 636.0,188.5 L 640.1,190.6 L 644.2,192.6 L 648.5,194.6 L 652.7,196.7 L 657.1,198.8 L 661.4,200.8 L 665.7,202.9 L 670.0,204.9 L 674.3,206.9 L 678.5,209.0 L 682.6,211.1 L 686.7,213.1 L 690.7,215.2 L 694.5,217.2 L 698.2,219.3 L 701.7,221.3 L 705.1,223.3 L 708.3,225.4 L 711.3,227.5 L 714.1,229.5 L 716.7,231.5 L 719.0,233.6 L 721.1,235.7 L 722.9,237.7 L 724.4,239.8 L 725.7,241.8 L 726.7,243.8 L 727.4,245.9 L 727.9,248.0 L 728.0,250.0 L 727.9,252.0 L 727.4,254.1 L 726.7,256.1 L 725.7,258.2 L 724.4,260.3 L 722.9,262.3 L 721.1,264.4 L 719.0,266.4 L 716.7,268.5 L 714.1,270.5 L 711.3,272.5 L 708.3,274.6 L 705.1,276.6 L 701.7,278.7 L 698.2,280.8 L 694.5,282.8 L 690.7,284.9 L 686.7,286.9 L 682.6,289.0 L 678.5,291.0 L 674.3,293.0 L 670.0,295.1 L 665.7,297.1 L 661.4,299.2 L 657.1,301.3 L 652.7,303.3 L 648.5,305.4 L 644.2,307.4 L 640.1,309.5 L 636.0,311.5 L 632.0,313.5 L 628.1,315.6 L 624.3,317.6 L 620.6,319.7 L 617.1,321.8 L 613.7,323.8 L 610.4,325.9 L 607.3,327.9 L 604.4,330.0 L 601.7,332.0 L 599.1,334.0 L 596.7,336.1 L 594.4,338.1 L 592.4,340.2 L 590.5,342.3 L 588.8,344.3 L 587.2,346.3 L 585.9,348.4 L 584.6,350.4 L 583.6,352.5 L 582.7,354.6 L 581.9,356.6 L 581.3,358.7 L 580.8,360.7 L 580.4,362.8 L 580.2,364.8 L 580.0,366.8 L 580.0,368.9 L 580.0,370.9 L 580.2,373.0 L 580.3,375.1 L 580.6,377.1 L 580.9,379.2 L 581.2,381.2 L 581.6,383.3 L 582.0,385.3 L 582.4,387.3 L 582.9,389.4 L 583.3,391.4 L 583.7,393.5 L 584.2,395.6 L 584.6,397.6 L 585.0,399.7 L 585.3,401.7 L 585.7,403.8 L 586.0,405.8 L 586.2,407.8 L 586.5,409.9 L 586.6,411.9 L 586.8,414.0" fill="none" stroke="#fbbf24" stroke-width="2.2" stroke-dasharray="6 5" stroke-opacity="0.88" />
+  <path d="M 586.0,86.0 L 584.5,88.0 L 582.6,90.1 L 581.0,92.2 L 580.1,94.2 L 580.1,96.3 L 580.8,98.3 L 581.9,100.3 L 583.0,102.4 L 583.6,104.5 L 583.7,106.5 L 583.2,108.5 L 582.3,110.6 L 581.4,112.7 L 580.6,114.7 L 580.2,116.8 L 580.0,118.8 L 580.0,120.8 L 580.1,122.9 L 580.2,124.9 L 580.1,127.0 L 580.0,129.1 L 580.0,131.1 L 580.0,133.2 L 580.1,135.2 L 580.2,137.3 L 580.2,139.3 L 580.1,141.3 L 580.0,143.4 L 580.3,145.4 L 581.2,147.5 L 582.7,149.6 L 584.9,151.6 L 587.1,153.6 L 588.7,155.7 L 589.0,157.8 L 587.8,159.8 L 585.2,161.9 L 582.2,163.9 L 580.2,165.9 L 580.6,168.0 L 584.4,170.1 L 591.6,172.1 L 601.0,174.1 L 610.4,176.2 L 617.0,178.3 L 618.6,180.3 L 614.3,182.4 L 605.1,184.4 L 593.6,186.4 L 583.9,188.5 L 580.0,190.6 L 584.8,192.6 L 598.5,194.6 L 618.7,196.7 L 640.4,198.8 L 657.8,200.8 L 665.4,202.9 L 660.6,204.9 L 644.3,206.9 L 620.9,209.0 L 597.8,211.1 L 582.7,213.1 L 581.4,215.2 L 595.9,217.2 L 623.6,219.3 L 657.4,221.3 L 688.2,223.3 L 706.9,225.4 L 707.8,227.5 L 690.3,229.5 L 659.2,231.5 L 623.6,233.6 L 594.3,235.7 L 580.4,237.7 L 586.7,239.8 L 612.0,241.8 L 649.5,243.8 L 688.3,245.9 L 717.3,248.0 L 728.0,250.0 L 717.3,252.0 L 688.3,254.1 L 649.5,256.1 L 612.0,258.2 L 586.7,260.3 L 580.4,262.3 L 594.3,264.4 L 623.6,266.4 L 659.2,268.5 L 690.3,270.5 L 707.8,272.5 L 706.9,274.6 L 688.2,276.6 L 657.4,278.7 L 623.6,280.8 L 595.9,282.8 L 581.4,284.9 L 582.7,286.9 L 597.8,289.0 L 620.9,291.0 L 644.3,293.0 L 660.6,295.1 L 665.4,297.1 L 657.8,299.2 L 640.4,301.3 L 618.7,303.3 L 598.5,305.4 L 584.8,307.4 L 580.0,309.5 L 583.9,311.5 L 593.6,313.5 L 605.1,315.6 L 614.3,317.6 L 618.6,319.7 L 617.0,321.8 L 610.4,323.8 L 601.0,325.9 L 591.6,327.9 L 584.4,330.0 L 580.6,332.0 L 580.2,334.0 L 582.2,336.1 L 585.2,338.1 L 587.8,340.2 L 589.0,342.3 L 588.7,344.3 L 587.1,346.3 L 584.9,348.4 L 582.7,350.4 L 581.2,352.5 L 580.3,354.6 L 580.0,356.6 L 580.1,358.7 L 580.2,360.7 L 580.2,362.8 L 580.1,364.8 L 580.0,366.8 L 580.0,368.9 L 580.0,370.9 L 580.1,373.0 L 580.2,375.1 L 580.1,377.1 L 580.0,379.2 L 580.0,381.2 L 580.2,383.3 L 580.6,385.3 L 581.4,387.3 L 582.3,389.4 L 583.2,391.4 L 583.7,393.5 L 583.6,395.6 L 583.0,397.6 L 581.9,399.7 L 580.8,401.7 L 580.1,403.8 L 580.1,405.8 L 581.0,407.8 L 582.6,409.9 L 584.5,411.9 L 586.0,414.0" fill="none" stroke="#6ee7b7" stroke-width="3.2" filter="url(#double-slit-interference-glow)" />
+
+  <!-- Distance L Bracket -->
+  <g stroke="#38bdf8" stroke-width="2" stroke-opacity="0.8">
+    <line x1="208" y1="436" x2="524" y2="436" />
+    <line x1="208" y1="428" x2="208" y2="444" />
+    <line x1="524" y1="428" x2="524" y2="444" />
+  </g>
+
+  <!-- Labels (20-26px, safe margins) -->
+  <text x="182" y="205" text-anchor="end" fill="#fde68a" font-size="21" font-weight="700">S₁</text>
+  <text x="182" y="309" text-anchor="end" fill="#fde68a" font-size="21" font-weight="700">S₂</text>
+  <text x="220" y="257" fill="#fde68a" font-size="21" font-weight="700">d</text>
+  <text x="234" y="346" fill="#fda4af" font-size="21" font-weight="700">Δr</text>
+  <text x="364" y="456" text-anchor="middle" fill="#7dd3fc" font-size="21" font-weight="700">L</text>
+  <text x="664" y="80" text-anchor="middle" fill="#a7f3d0" font-size="22" font-weight="700">I(θ)</text>
+  <text x="720" y="138" text-anchor="middle" fill="#fbbf24" font-size="20" font-weight="700">sinc²</text>
+
+  <!-- Formula Pill (top-left) -->
+  <g transform="translate(56, 54)">
+    <rect width="340" height="48" rx="12" fill="#0f172a" fill-opacity="0.92" stroke="#34d399" stroke-width="2" />
+    <text x="170" y="32" text-anchor="middle" fill="#f8fafc" font-size="21" font-weight="700">Δy = λL/d   Δr = d sinθ</text>
+  </g>
+</svg>

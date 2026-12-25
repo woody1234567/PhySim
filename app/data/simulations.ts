@@ -527,7 +527,7 @@ export const SIMULATIONS: SimulationItem[] = [
     ],
   },
 
-  // Optics (2)
+  // Optics (3)
   {
     id: "snells-law",
     title: {
@@ -606,6 +606,47 @@ export const SIMULATIONS: SimulationItem[] = [
       "放大率",
       "實像",
       "虛像",
+      "光學",
+    ],
+  },
+  {
+    id: "double-slit-interference",
+    title: {
+      en: "Young's Double-Slit Interference",
+      "zh-TW": "楊氏雙狹縫干涉",
+    },
+    description: {
+      en: "Explore coherent wavefront superposition, wavelength RGB colors, single-slit diffraction envelopes, white-light fringes, and path differences on an interactive 3D optical bench.",
+      "zh-TW": "在 3D 光學實驗台觀察同心圓波前疊加、波長 RGB 顏色、單狹縫繞射包絡線、白光彩色條紋與光程差變化。",
+    },
+    image: "/images/sims/double-slit-interference.svg",
+    to: "/Chapter/DoubleSlitInterference",
+    icon: "lucide:columns-2",
+    category: "optics",
+    keywords: [
+      "double slit",
+      "young",
+      "interference",
+      "diffraction",
+      "single slit",
+      "wavelength",
+      "fringe",
+      "path difference",
+      "envelope",
+      "sinc",
+      "white light",
+      "optics",
+      "wave optics",
+      "楊氏",
+      "雙狹縫",
+      "單狹縫",
+      "干涉",
+      "繞射",
+      "條紋",
+      "波長",
+      "光程差",
+      "包絡線",
+      "波動光學",
       "光學",
     ],
   },
