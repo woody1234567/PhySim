@@ -405,7 +405,7 @@ export const SIMULATIONS: SimulationItem[] = [
     ],
   },
 
-  // Electromagnetism (1)
+  // Electromagnetism (2)
   {
     id: "lorentz-force",
     title: {
@@ -441,6 +441,45 @@ export const SIMULATIONS: SimulationItem[] = [
       "漂移",
       "速度選擇器",
       "帶電粒子",
+    ],
+  },
+  {
+    id: "electromagnetic-induction",
+    title: {
+      en: "Electromagnetic Induction",
+      "zh-TW": "電磁感應（法拉第／冷次定律）",
+    },
+    description: {
+      en: "Drag a 3D bar magnet through a solenoid coil to explore Faraday's law, Lenz's law opposing force, induced current flow, and galvanometer deflection.",
+      "zh-TW": "親手拖曳 3D 條形磁鐵進出線圈，即時觀察磁通量變化、感應電動勢、冷次定律阻力、電流方向與檢流計指針偏轉。",
+    },
+    image: "/images/sims/electromagnetic-induction.svg",
+    to: "/Chapter/ElectromagneticInduction",
+    icon: "lucide:zap",
+    category: "electromagnetism",
+    keywords: [
+      "electromagnetic induction",
+      "faraday",
+      "lenz",
+      "magnetic flux",
+      "emf",
+      "solenoid",
+      "coil",
+      "magnet",
+      "galvanometer",
+      "induced current",
+      "electron flow",
+      "電磁感應",
+      "法拉第",
+      "冷次定律",
+      "磁通量",
+      "感應電動勢",
+      "感應電流",
+      "線圈",
+      "螺線管",
+      "磁鐵",
+      "檢流計",
+      "電磁學",
     ],
   },
 

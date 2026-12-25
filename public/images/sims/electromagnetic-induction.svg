@@ -1,0 +1,165 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+  <defs>
+    <linearGradient id="electromagnetic-induction-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#07101f" />
+      <stop offset="55%" stop-color="#0b172e" />
+      <stop offset="100%" stop-color="#060c18" />
+    </linearGradient>
+    <pattern id="electromagnetic-induction-grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#94a3b8" stroke-width="1" stroke-opacity="0.07" />
+    </pattern>
+    <linearGradient id="electromagnetic-induction-copper" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#fbbf24" />
+      <stop offset="45%" stop-color="#d97706" />
+      <stop offset="100%" stop-color="#78350f" />
+    </linearGradient>
+    <linearGradient id="electromagnetic-induction-copper-back" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#b45309" stop-opacity="0.65" />
+      <stop offset="100%" stop-color="#451a03" stop-opacity="0.55" />
+    </linearGradient>
+    <linearGradient id="electromagnetic-induction-n-pole" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#f87171" />
+      <stop offset="45%" stop-color="#dc2626" />
+      <stop offset="100%" stop-color="#991b1b" />
+    </linearGradient>
+    <linearGradient id="electromagnetic-induction-s-pole" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#60a5fa" />
+      <stop offset="45%" stop-color="#2563eb" />
+      <stop offset="100%" stop-color="#1e3a8a" />
+    </linearGradient>
+    <radialGradient id="electromagnetic-induction-dot-glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#fef08a" />
+      <stop offset="55%" stop-color="#facc15" stop-opacity="0.85" />
+      <stop offset="100%" stop-color="#facc15" stop-opacity="0" />
+    </radialGradient>
+    <filter id="electromagnetic-induction-glow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="4.5" result="blur" />
+      <feMerge>
+        <feMergeNode in="blur" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+    <marker id="electromagnetic-induction-arr-b" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8" />
+    </marker>
+    <marker id="electromagnetic-induction-arr-f" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#fb7185" />
+    </marker>
+    <marker id="electromagnetic-induction-arr-v" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#e2e8f0" />
+    </marker>
+    <marker id="electromagnetic-induction-arr-bind" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#34d399" />
+    </marker>
+  </defs>
+
+  <!-- Background -->
+  <rect width="800" height="500" fill="url(#electromagnetic-induction-bg)" />
+  <rect width="800" height="500" fill="url(#electromagnetic-induction-grid)" />
+
+  <!-- Subtle bench horizon line -->
+  <line x1="40" y1="356" x2="760" y2="356" stroke="#334155" stroke-width="2" stroke-opacity="0.65" />
+
+  <!-- Back halves of solenoid copper windings -->
+  <g stroke="url(#electromagnetic-induction-copper-back)" stroke-width="11" fill="none" stroke-linecap="round">
+    <path d="M 218 148 C 192 148, 192 316, 218 316" />
+    <path d="M 262 148 C 236 148, 236 316, 262 316" />
+    <path d="M 306 148 C 280 148, 280 316, 306 316" />
+    <path d="M 350 148 C 324 148, 324 316, 350 316" />
+    <path d="M 394 148 C 368 148, 368 316, 394 316" />
+  </g>
+
+  <!-- Magnetic field lines emanating from N pole (left) through the solenoid and looping to S pole (right) -->
+  <g fill="none" stroke="#38bdf8" stroke-linecap="round">
+    <!-- Inner axial flux line -->
+    <line x1="455" y1="232" x2="155" y2="232" stroke-width="3.2" stroke-opacity="0.72" marker-end="url(#electromagnetic-induction-arr-b)" />
+    <!-- Upper dipole loops -->
+    <path d="M 465 212 C 360 175, 195 162, 128 212 C 88 242, 118 292, 185 304" stroke-width="2.5" stroke-opacity="0.5" marker-end="url(#electromagnetic-induction-arr-b)" />
+    <path d="M 465 204 C 375 112, 180 100, 122 175" stroke-width="2.4" stroke-opacity="0.45" />
+    <path d="M 672 204 C 712 128, 560 95, 420 132 C 310 162, 210 185, 152 212" stroke-width="2.5" stroke-opacity="0.55" />
+    <!-- Lower dipole loops -->
+    <path d="M 465 252 C 360 289, 195 302, 128 252" stroke-width="2.5" stroke-opacity="0.5" marker-end="url(#electromagnetic-induction-arr-b)" />
+    <path d="M 672 260 C 712 336, 560 369, 420 332 C 310 302, 210 279, 152 252" stroke-width="2.5" stroke-opacity="0.55" />
+    <!-- Right end loop returning into S pole -->
+    <path d="M 702 232 L 668 232" stroke-width="3" stroke-opacity="0.75" marker-end="url(#electromagnetic-induction-arr-b)" />
+  </g>
+
+  <!-- Copper lead wires connecting solenoid to galvanometer -->
+  <g fill="none" stroke="#d97706" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M 218 316 L 218 408 L 288 408" />
+    <path d="M 394 316 L 394 408 L 352 408" />
+  </g>
+
+  <!-- Bar Magnet (moving LEFT into the coil) -->
+  <g id="electromagnetic-induction-magnet">
+    <!-- N pole (left, facing coil) -->
+    <rect x="466" y="198" width="102" height="68" rx="6" fill="url(#electromagnetic-induction-n-pole)" stroke="#fca5a5" stroke-width="2" />
+    <!-- S pole (right) -->
+    <rect x="572" y="198" width="102" height="68" rx="6" fill="url(#electromagnetic-induction-s-pole)" stroke="#93c5fd" stroke-width="2" />
+    <!-- Metallic seam band -->
+    <rect x="564" y="196" width="12" height="72" rx="2" fill="#cbd5e1" />
+    <!-- Pole letters -->
+    <text x="517" y="244" text-anchor="middle" fill="#ffffff" font-size="34" font-weight="800">N</text>
+    <text x="623" y="244" text-anchor="middle" fill="#ffffff" font-size="34" font-weight="800">S</text>
+  </g>
+
+  <!-- Induced pole ring on coil right face (red = induced N repelling approaching N) -->
+  <ellipse cx="408" cy="232" rx="24" ry="86" fill="none" stroke="#f43f5e" stroke-width="5" stroke-opacity="0.58" filter="url(#electromagnetic-induction-glow)" />
+
+  <!-- Front halves of solenoid copper windings -->
+  <g stroke="url(#electromagnetic-induction-copper)" stroke-width="13" fill="none" stroke-linecap="round">
+    <path d="M 218 148 C 244 148, 244 316, 218 316" />
+    <path d="M 262 148 C 288 148, 288 316, 262 316" />
+    <path d="M 306 148 C 332 148, 332 316, 306 316" />
+    <path d="M 350 148 C 376 148, 376 316, 350 316" />
+    <path d="M 394 148 C 420 148, 420 316, 394 316" />
+  </g>
+
+  <!-- Glowing induced current flow dots along the front windings -->
+  <g filter="url(#electromagnetic-induction-glow)">
+    <circle cx="236" cy="196" r="10" fill="url(#electromagnetic-induction-dot-glow)" />
+    <circle cx="236" cy="196" r="4.5" fill="#fef9c3" />
+    <circle cx="280" cy="252" r="10" fill="url(#electromagnetic-induction-dot-glow)" />
+    <circle cx="280" cy="252" r="4.5" fill="#fef9c3" />
+    <circle cx="324" cy="198" r="10" fill="url(#electromagnetic-induction-dot-glow)" />
+    <circle cx="324" cy="198" r="4.5" fill="#fef9c3" />
+    <circle cx="368" cy="250" r="10" fill="url(#electromagnetic-induction-dot-glow)" />
+    <circle cx="368" cy="250" r="4.5" fill="#fef9c3" />
+    <circle cx="412" cy="198" r="10" fill="url(#electromagnetic-induction-dot-glow)" />
+    <circle cx="412" cy="198" r="4.5" fill="#fef9c3" />
+  </g>
+
+  <!-- Induced Magnetic Field arrow (B_ind pointing right, opposing flux increase) -->
+  <line x1="230" y1="112" x2="386" y2="112" stroke="#34d399" stroke-width="5.5" stroke-linecap="round" marker-end="url(#electromagnetic-induction-arr-bind)" />
+  <text x="308" y="96" text-anchor="middle" fill="#6ee7b7" font-size="22" font-weight="700">B<tspan dy="5" font-size="15">ind</tspan></text>
+
+  <!-- Velocity arrow (v pointing LEFT) -->
+  <line x1="612" y1="298" x2="508" y2="298" stroke="#e2e8f0" stroke-width="5" stroke-linecap="round" marker-end="url(#electromagnetic-induction-arr-v)" />
+  <text x="560" y="330" text-anchor="middle" fill="#f1f5f9" font-size="23" font-weight="700" font-style="italic">v</text>
+
+  <!-- Lenz opposing force arrow (F_Lenz pointing RIGHT) -->
+  <line x1="520" y1="162" x2="626" y2="162" stroke="#fb7185" stroke-width="5.5" stroke-linecap="round" marker-end="url(#electromagnetic-induction-arr-f)" />
+  <text x="573" y="144" text-anchor="middle" fill="#fda4af" font-size="22" font-weight="700">F<tspan dy="5" font-size="15">Lenz</tspan></text>
+
+  <!-- Analog Galvanometer (center-bottom) -->
+  <g transform="translate(242, 366)">
+    <rect width="156" height="94" rx="14" fill="#1e293b" stroke="#64748b" stroke-width="2.5" />
+    <rect x="12" y="10" width="132" height="62" rx="8" fill="#f1f5f9" />
+    <!-- Scale arc -->
+    <path d="M 32 58 A 46 46 0 0 1 78 18" fill="none" stroke="#38bdf8" stroke-width="5" stroke-linecap="round" />
+    <path d="M 78 18 A 46 46 0 0 1 124 58" fill="none" stroke="#f43f5e" stroke-width="5" stroke-linecap="round" />
+    <!-- Needle deflected right -->
+    <line x1="78" y1="64" x2="108" y2="28" stroke="#dc2626" stroke-width="4" stroke-linecap="round" />
+    <circle cx="78" cy="64" r="5.5" fill="#0f172a" />
+    <text x="78" y="88" text-anchor="middle" fill="#cbd5e1" font-size="13" font-weight="700">G</text>
+  </g>
+
+  <!-- Formula pill (top-left) -->
+  <g transform="translate(36, 36)">
+    <rect width="232" height="50" rx="12" fill="#0f172a" fill-opacity="0.9" stroke="#f59e0b" stroke-width="2" />
+    <text x="116" y="34" text-anchor="middle" fill="#fef3c7" font-size="25" font-weight="700">ε = -N dΦ/dt</text>
+  </g>
+
+  <!-- Induced pole badge (bottom-right) -->
+  <text x="748" y="456" text-anchor="end" fill="#94a3b8" font-size="21" font-weight="600">Faraday &amp; Lenz Law</text>
+</svg>

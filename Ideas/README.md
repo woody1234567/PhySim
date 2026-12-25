@@ -12,7 +12,7 @@
 
 1. [01 - 電磁學（Electromagnetism）](./01-electromagnetism/README.md)
    - [x] [帶電粒子在磁場／電場中的運動（勞倫茲力）](./01-electromagnetism/01-lorentz-force.md) — 已實作：[`LorentzForce.vue`](../app/pages/Chapter/LorentzForce.vue)
-   - [ ] [電磁感應（法拉第定律／冷次定律）](./01-electromagnetism/02-electromagnetic-induction.md)
+   - [x] [電磁感應（法拉第定律／冷次定律）](./01-electromagnetism/02-electromagnetic-induction.md) — 已實作：[`ElectromagneticInduction.vue`](../app/pages/Chapter/ElectromagneticInduction.vue)
    - [ ] [點電荷電場線與等位線](./01-electromagnetism/03-point-charge-electric-field.md)
 2. [02 - 光學（Optics）](./02-optics/README.md)
    - [x] [折射定律與全反射（斯乃爾定律）](./02-optics/01-snells-law.md) — 已實作：[`SnellsLaw.vue`](../app/pages/Chapter/SnellsLaw.vue)

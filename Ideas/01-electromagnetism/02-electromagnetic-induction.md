@@ -1,4 +1,6 @@
-# 電磁感應（法拉第定律／冷次定律）
+# 電磁感應（法拉第定律／冷次定律） ✅ 已完成
+
+> 已實作頁面：[`app/pages/Chapter/ElectromagneticInduction.vue`](../../app/pages/Chapter/ElectromagneticInduction.vue)（路由：`/Chapter/ElectromagneticInduction`）
 
 - **適用階段**：國中理化、高中物理
 - **核心概念**：
