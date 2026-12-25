@@ -1,5 +1,7 @@
 # 三稜鏡色散與彩虹成因
 
+> **狀態：已實作** — [`app/pages/Chapter/PrismDispersionRainbow.vue`](../../app/pages/Chapter/PrismDispersionRainbow.vue)
+
 - **適用階段**：國中理化、高中物理（必修／選修幾何光學）
 - **核心概念**：
   $$n_{\text{紫}} > n_{\text{藍}} > n_{\text{綠}} > n_{\text{黃}} > n_{\text{紅}}, \qquad n_1 \sin\theta_1 = n_2 \sin\theta_2$$

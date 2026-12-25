@@ -8,4 +8,4 @@
 - [x] [薄透鏡與面鏡成像](./02-thin-lens.md) — 已實作：[`ThinLens.vue`](../../app/pages/Chapter/ThinLens.vue)
 - [x] [楊氏雙狹縫干涉](./03-double-slit-interference.md) — 已實作：[`DoubleSlitInterference.vue`](../../app/pages/Chapter/DoubleSlitInterference.vue)
 - [x] [單狹縫繞射與繞射光柵](./04-single-slit-diffraction.md) — 已實作：[`SingleSlitDiffraction.vue`](../../app/pages/Chapter/SingleSlitDiffraction.vue)
-- [ ] [三稜鏡色散與彩虹成因](./05-prism-dispersion-rainbow.md)
+- [x] [三稜鏡色散與彩虹成因](./05-prism-dispersion-rainbow.md) — 已實作：[`PrismDispersionRainbow.vue`](../../app/pages/Chapter/PrismDispersionRainbow.vue)
