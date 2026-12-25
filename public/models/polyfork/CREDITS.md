@@ -5,10 +5,10 @@ All `.glb` mesh files in this directory are free assets sourced from [Polyfork](
 | File | Asset | Triangles | Source | Used In |
 | :--- | :--- | ---: | :--- | :--- |
 | `boxy-sedan-70s.glb` | Boxy-sedan-70s by Polyfork | 3,507 | https://polyfork.dev/asset/boxy-sedan-70s-7d55f7 | `StoppingDistanceSim.vue` |
-| `traffic-cone.glb` | Traffic Cone by Polyfork | 200 | https://polyfork.dev/asset/traffic-cone-33e81e | `StoppingDistanceSim.vue`, `Incline.vue`, `PhysicsDoppler.vue`, `collision.vue` |
+| `traffic-cone.glb` | Traffic Cone by Polyfork | 200 | https://polyfork.dev/asset/traffic-cone-33e81e | `StoppingDistanceSim.vue`, `Incline.vue`, `PhysicsDoppler.vue`, `collision.vue`, `RollingMomentOfInertia.vue` |
 | `street-lamp.glb` | Street Lamp by Polyfork | 344 | https://polyfork.dev/asset/street-lamp-136745 | `StoppingDistanceSim.vue`, `Incline.vue`, `PhysicsDoppler.vue` |
-| `guardrail.glb` | Guardrail by Polyfork | 146 | https://polyfork.dev/asset/guardrail-d3bd42 | `StoppingDistanceSim.vue`, `Incline.vue`, `PhysicsDoppler.vue` |
-| `pine-tree.glb` | Pine Tree by Polyfork | 70 | https://polyfork.dev/asset/pine-tree-3ea075 | `StoppingDistanceSim.vue`, `Incline.vue`, `Pendulum.vue`, `PhysicsDoppler.vue`, `BowlSimulation.vue`, `Buoyancy.vue`, `collision.vue` |
+| `guardrail.glb` | Guardrail by Polyfork | 146 | https://polyfork.dev/asset/guardrail-d3bd42 | `StoppingDistanceSim.vue`, `Incline.vue`, `PhysicsDoppler.vue`, `RollingMomentOfInertia.vue` |
+| `pine-tree.glb` | Pine Tree by Polyfork | 70 | https://polyfork.dev/asset/pine-tree-3ea075 | `StoppingDistanceSim.vue`, `Incline.vue`, `Pendulum.vue`, `PhysicsDoppler.vue`, `BowlSimulation.vue`, `Buoyancy.vue`, `collision.vue`, `RollingMomentOfInertia.vue` |
 | `timber-crate.glb` | Timber Crate by Polyfork | 588 | https://polyfork.dev/asset/timber-crate-ba0739 | `Incline.vue`, `Buoyancy.vue`, `SimpleHarmonicMotion.vue` |
 | `timber-eur-pallet.glb` | Timber EUR Pallet by Polyfork | 816 | https://polyfork.dev/asset/timber-eur-pallet-a1f655 | `Incline.vue` |
 | `oak-barrel.glb` | Oak Barrel by Polyfork | 666 | https://polyfork.dev/asset/oak-barrel-b65311 | `Incline.vue`, `Buoyancy.vue` |
@@ -17,7 +17,7 @@ All `.glb` mesh files in this directory are free assets sourced from [Polyfork](
 | `globe-lamp.glb` | Globe Lamp by Polyfork | 486 | https://polyfork.dev/asset/globe-lamp-346cb6 | `Pendulum.vue`, `BowlSimulation.vue`, `IdealGasSimulation.vue`, `Buoyancy.vue`, `collision.vue`, `RutherfordScattering.vue` |
 | `display-plinth.glb` | Display Plinth by Polyfork | 172 | https://polyfork.dev/asset/display-plinth-7360f7 | `Pendulum.vue`, `BowlSimulation.vue`, `collision.vue`, `SimpleHarmonicMotion.vue`, `RutherfordScattering.vue` |
 | `station-clock-post.glb` | Station Clock Post by Polyfork | 880 | https://polyfork.dev/asset/station-clock-post-eaaf63 | `Pendulum.vue` |
-| `teaching-board.glb` | Teaching Board by Polyfork | 382 | https://polyfork.dev/asset/teaching-board-7ba611 | `Pendulum.vue`, `BowlSimulation.vue`, `IdealGasSimulation.vue`, `Buoyancy.vue`, `collision.vue`, `SimpleHarmonicMotion.vue`, `RutherfordScattering.vue` |
+| `teaching-board.glb` | Teaching Board by Polyfork | 382 | https://polyfork.dev/asset/teaching-board-7ba611 | `Pendulum.vue`, `BowlSimulation.vue`, `IdealGasSimulation.vue`, `Buoyancy.vue`, `collision.vue`, `SimpleHarmonicMotion.vue`, `RutherfordScattering.vue`, `RollingMomentOfInertia.vue` |
 | `marble-inlay-floor-tile.glb` | Marble Inlay Floor Tile by Polyfork | 368 | https://polyfork.dev/asset/marble-inlay-floor-tile-12f451 | `Pendulum.vue`, `BowlSimulation.vue`, `collision.vue` |
 | `granite-plaza-bench.glb` | Granite Plaza Bench by Polyfork | 406 | https://polyfork.dev/asset/granite-plaza-bench-bd4b97 | `Pendulum.vue`, `PhysicsDoppler.vue`, `BowlSimulation.vue`, `collision.vue` |
 | `ambulance-van.glb` | Ambulance Van by Polyfork | 1,656 | https://polyfork.dev/asset/ambulance-van-29919a | `PhysicsDoppler.vue` |
@@ -28,7 +28,7 @@ All `.glb` mesh files in this directory are free assets sourced from [Polyfork](
 | `archery-target.glb` | Archery Target by Polyfork | 680 | https://polyfork.dev/asset/archery-target-762034 | `Projectile.vue` |
 | `floor-target-ring.glb` | Floor Target Ring by Polyfork | 864 | https://polyfork.dev/asset/floor-target-ring-d55035 | `Projectile.vue`, `collision.vue`, `RutherfordScattering.vue` |
 | `sandbag-wall.glb` | Sandbag Wall Section by Polyfork | 520 | https://polyfork.dev/asset/sandbag-wall-section-7075ee | `Projectile.vue` |
-| `survey-flag.glb` | Survey Flag by Polyfork | 308 | https://polyfork.dev/asset/survey-flag-fa500f | `Projectile.vue` |
+| `survey-flag.glb` | Survey Flag by Polyfork | 308 | https://polyfork.dev/asset/survey-flag-fa500f | `Projectile.vue`, `RollingMomentOfInertia.vue` |
 | `small-asteroid.glb` | Small Asteroid by Polyfork | 530 | https://polyfork.dev/asset/small-asteroid-7fc86a | `ThreeBodySimulation.vue` |
 | `medium-asteroid.glb` | Medium Asteroid by Polyfork | 536 | https://polyfork.dev/asset/medium-asteroid-ba674f | `ThreeBodySimulation.vue` |
 | `large-asteroid.glb` | Large Asteroid by Polyfork | 754 | https://polyfork.dev/asset/large-asteroid-391721 | `ThreeBodySimulation.vue` |

@@ -115,7 +115,45 @@ export const SIM_CATEGORIES: SimulationCategory[] = [
 ];
 
 export const SIMULATIONS: SimulationItem[] = [
-  // Classical Mechanics (7)
+  // Classical Mechanics (9)
+  {
+    id: "rolling-moment-of-inertia",
+    title: {
+      en: "Rolling & Moment of Inertia Race",
+      "zh-TW": "轉動慣量與斜面滾動賽跑",
+    },
+    description: {
+      en: "Race a frictionless block, solid sphere, solid cylinder, hollow sphere, and hollow hoop down an incline. Compare K_trans vs K_rot splits and static friction slip thresholds.",
+      "zh-TW": "讓無摩擦滑塊、實心球、實心圓柱、空心球與空心圓環在 3D 斜面同場賽跑，驗證結果與 m、R 無關，並即時比較平移／轉動動能比例與打滑門檻。",
+    },
+    image: "/images/sims/rolling-moment-of-inertia.svg",
+    to: "/Chapter/RollingMomentOfInertia",
+    icon: "lucide:disc",
+    category: "mechanics",
+    keywords: [
+      "rolling",
+      "moment of inertia",
+      "rotational kinetic energy",
+      "solid sphere",
+      "hollow hoop",
+      "solid cylinder",
+      "incline race",
+      "pure rolling",
+      "slipping",
+      "static friction",
+      "轉動慣量",
+      "滾動",
+      "斜面滾動",
+      "賽跑",
+      "實心球",
+      "空心圓環",
+      "實心圓柱",
+      "純滾動",
+      "打滑",
+      "轉動動能",
+      "剛體",
+    ],
+  },
   {
     id: "vertical-circular-motion",
     title: {

@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+  <defs>
+    <linearGradient id="rolling-moment-of-inertia-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0b1120" />
+      <stop offset="55%" stop-color="#0f172a" />
+      <stop offset="100%" stop-color="#080d1a" />
+    </linearGradient>
+    <pattern id="rolling-moment-of-inertia-grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#94a3b8" stroke-width="1" stroke-opacity="0.07" />
+    </pattern>
+    <linearGradient id="rolling-moment-of-inertia-wedge" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#1e3a8a" stop-opacity="0.45" />
+      <stop offset="100%" stop-color="#0f172a" stop-opacity="0.7" />
+    </linearGradient>
+    <radialGradient id="rolling-moment-of-inertia-sphere" cx="35%" cy="30%" r="70%">
+      <stop offset="0%" stop-color="#fed7aa" />
+      <stop offset="45%" stop-color="#f97316" />
+      <stop offset="100%" stop-color="#9a3412" />
+    </radialGradient>
+    <filter id="rolling-moment-of-inertia-glow" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="4" result="blur" />
+      <feMerge>
+        <feMergeNode in="blur" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+    <marker id="rolling-moment-of-inertia-arr-sky" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8" />
+    </marker>
+    <marker id="rolling-moment-of-inertia-arr-orange" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#f97316" />
+    </marker>
+    <marker id="rolling-moment-of-inertia-arr-amber" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#f59e0b" />
+    </marker>
+  </defs>
+
+  <rect width="800" height="500" fill="url(#rolling-moment-of-inertia-bg)" />
+  <rect width="800" height="500" fill="url(#rolling-moment-of-inertia-grid)" />
+
+  <!-- Ground baseline -->
+  <line x1="58" y1="444" x2="742" y2="444" stroke="#475569" stroke-width="4" stroke-linecap="round" />
+
+  <!-- Ramp wedge -->
+  <polygon points="96,231 96,444 704,444" fill="url(#rolling-moment-of-inertia-wedge)" stroke="#334155" stroke-width="2" />
+
+  <!-- 3 Parallel Ramp Lanes -->
+  <line x1="96" y1="139" x2="704" y2="369" stroke="#38bdf8" stroke-width="4.5" stroke-opacity="0.7" stroke-linecap="round" />
+  <line x1="96" y1="185" x2="704" y2="415" stroke="#f97316" stroke-width="4.5" stroke-opacity="0.75" stroke-linecap="round" />
+  <line x1="96" y1="231" x2="704" y2="461" stroke="#f59e0b" stroke-width="4.5" stroke-opacity="0.75" stroke-linecap="round" />
+
+  <!-- Finish Line -->
+  <line x1="704" y1="329" x2="704" y2="469" stroke="#10b981" stroke-width="3.5" stroke-dasharray="7 5" />
+  <text x="704" y="319" text-anchor="middle" fill="#34d399" font-size="18" font-weight="700">FINISH</text>
+
+  <!-- Lane 1: Frictionless Block (c = 0) -->
+  <g transform="translate(613.8, 313.5) rotate(20.72)">
+    <rect x="-22" y="-18" width="44" height="36" rx="6" fill="#0284c7" stroke="#bae6fd" stroke-width="2.5" filter="url(#rolling-moment-of-inertia-glow)" />
+    <line x1="-18" y1="15" x2="18" y2="15" stroke="#e0f2fe" stroke-width="4" />
+  </g>
+  <line x1="640.0" y1="323.4" x2="709.2" y2="349.6" stroke="#38bdf8" stroke-width="4.5" marker-end="url(#rolling-moment-of-inertia-arr-sky)" />
+  <text x="625.8" y="279.5" text-anchor="middle" fill="#7dd3fc" font-size="20" font-weight="700">1st · c = 0</text>
+
+  <!-- Lane 2: Solid Sphere (c = 2/5) -->
+  <circle cx="468.6" cy="302.4" r="22" fill="url(#rolling-moment-of-inertia-sphere)" stroke="#fed7aa" stroke-width="2.2" filter="url(#rolling-moment-of-inertia-glow)" />
+  <path d="M 452.6 292.4 Q 468.6 308.4 484.6 292.4" fill="none" stroke="#431407" stroke-width="3" opacity="0.65" />
+  <line x1="494.8" y1="312.3" x2="550.9" y2="333.6" stroke="#f97316" stroke-width="4.5" marker-end="url(#rolling-moment-of-inertia-arr-orange)" />
+  <text x="460.6" y="270.4" text-anchor="middle" fill="#fdba74" font-size="20" font-weight="700">2nd · c = 2/5</text>
+
+  <!-- Lane 3: Hollow Hoop (c = 1) -->
+  <circle cx="359.9" cy="305.2" r="21" fill="none" stroke="#f59e0b" stroke-width="8" filter="url(#rolling-moment-of-inertia-glow)" />
+  <circle cx="359.9" cy="305.2" r="24" fill="none" stroke="#fef3c7" stroke-width="1.8" opacity="0.8" />
+  <line x1="387.9" y1="315.8" x2="427.2" y2="330.6" stroke="#f59e0b" stroke-width="4.5" marker-end="url(#rolling-moment-of-inertia-arr-amber)" />
+  <text x="327.9" y="273.2" text-anchor="middle" fill="#fde68a" font-size="20" font-weight="700">3rd · c = 1</text>
+
+  <!-- Formula pills -->
+  <rect x="36" y="34" width="290" height="52" rx="14" fill="#1e293b" fill-opacity="0.92" stroke="#f59e0b" stroke-opacity="0.5" stroke-width="2" />
+  <text x="181" y="67" text-anchor="middle" fill="#fef3c7" font-size="22" font-weight="700">a = g sinθ / (1 + c)</text>
+  <rect x="492" y="34" width="272" height="52" rx="14" fill="#1e293b" fill-opacity="0.92" stroke="#38bdf8" stroke-opacity="0.45" stroke-width="2" />
+  <text x="628" y="67" text-anchor="middle" fill="#bae6fd" font-size="21" font-weight="700">I = c m R²</text>
+
+  <!-- Bottom title -->
+  <text x="400" y="472" text-anchor="middle" fill="#cbd5e1" font-size="20" font-weight="600" letter-spacing="1.2">ROLLING &amp; MOMENT OF INERTIA</text>
+</svg>

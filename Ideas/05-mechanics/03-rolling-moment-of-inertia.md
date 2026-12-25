@@ -1,5 +1,7 @@
 # 轉動慣量與斜面滾動賽跑
 
+> **狀態：已實作** — [`app/pages/Chapter/RollingMomentOfInertia.vue`](../../app/pages/Chapter/RollingMomentOfInertia.vue)
+
 - **適用階段**：高中物理（選修力學／剛體轉動）、大學普通物理
 - **核心概念**：
   $$I = c m R^2, \qquad a = \frac{g \sin\theta}{1 + c}$$
