@@ -5,4 +5,4 @@ PhySim 目前在「流體與熱力學」分類只有「浮力與阿基米德實�
 ## 主題列表
 
 - [x] [熱平衡、比熱與相變化（加熱曲線）](./01-heat-equilibrium-specific-heat.md) — 已實作：[`HeatEquilibriumSpecificHeat.vue`](../../app/pages/Chapter/HeatEquilibriumSpecificHeat.vue)
-- [ ] [卡諾熱機與 PV 循環圖](./02-carnot-heat-engine.md)
+- [x] [卡諾熱機與 PV 循環圖](./02-carnot-heat-engine.md) — 已實作：[`CarnotHeatEngine.vue`](../../app/pages/Chapter/CarnotHeatEngine.vue)

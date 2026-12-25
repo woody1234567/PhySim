@@ -1,5 +1,7 @@
 # 卡諾熱機與 PV 循環圖
 
+> **狀態：已實作** — [`app/pages/Chapter/CarnotHeatEngine.vue`](../../app/pages/Chapter/CarnotHeatEngine.vue)
+
 - **適用階段**：高中物理（進階熱力學）、大學普通物理
 - **核心概念**：
   $$\eta_{\text{Carnot}} = 1 - \frac{T_C}{T_H}, \qquad W = \oint P \, dV$$
