@@ -115,7 +115,7 @@ export const SIM_CATEGORIES: SimulationCategory[] = [
 ];
 
 export const SIMULATIONS: SimulationItem[] = [
-  // Classical Mechanics (8)
+  // Classical Mechanics (7)
   {
     id: "vertical-circular-motion",
     title: {
@@ -211,22 +211,6 @@ export const SIMULATIONS: SimulationItem[] = [
     icon: "lucide:move-up-right",
     category: "mechanics",
     keywords: ["projectile", "trajectory", "parabola", "拋體", "斜拋", "軌跡"],
-  },
-  {
-    id: "kinetics",
-    title: {
-      en: "Kinetics & Trajectory",
-      "zh-TW": "運動學與軌跡分析",
-    },
-    description: {
-      en: "Analyze projectile velocity decomposition, flight time, and parabolic trajectories with interactive physics controls.",
-      "zh-TW": "透過互動控制分析速度分量拆解、飛行時間與拋物線軌跡。",
-    },
-    image: "/images/sims/kinetics.svg",
-    to: "/Chapter/Kinetics",
-    icon: "lucide:trending-up",
-    category: "mechanics",
-    keywords: ["kinetics", "kinematics", "velocity", "運動學", "速度", "軌跡"],
   },
   {
     id: "incline",
