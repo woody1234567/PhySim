@@ -1,4 +1,6 @@
-# 點電荷電場線與等位線
+# 點電荷電場線與等位線 ✅ 已完成
+
+> 已實作頁面：[`app/pages/Chapter/ElectricField.vue`](../../app/pages/Chapter/ElectricField.vue)（路由：`/Chapter/ElectricField`）
 
 - **適用階段**：高中物理（靜電學）
 - **核心概念**：
