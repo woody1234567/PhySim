@@ -1,10 +1,12 @@
 # 電磁學（Electromagnetism）
 
-電磁學目前在 PhySim 中完全缺席，也是視覺化與 3D 互動投資報酬率最高的章節。
+電磁學目前在 PhySim 中已實作「勞倫茲力」，但電磁感應與靜電場等核心主題仍非常值得補齊，是視覺化與 3D 互動投資報酬率最高的章節。
 
 ---
 
-## 1. 帶電粒子在磁場／電場中的運動（勞倫茲力）
+## 1. 帶電粒子在磁場／電場中的運動（勞倫茲力）✅ 已完成
+
+> 已實作頁面：[`app/pages/Chapter/LorentzForce.vue`](../app/pages/Chapter/LorentzForce.vue)（路由：`/Chapter/LorentzForce`）
 
 - **適用階段**：高中物理（電磁學）
 - **核心概念**：

@@ -6,6 +6,7 @@ export type SimulationCategoryId =
   | "gravity-astronomy"
   | "fluids-thermodynamics"
   | "electromagnetism"
+  | "optics"
   | "modern-physics";
 
 export interface SimulationCategory {
@@ -86,6 +87,18 @@ export const SIM_CATEGORIES: SimulationCategory[] = [
       "zh-TW": "帶電粒子在電場與磁場中的運動、羅侖茲力與漂移現象。",
     },
     icon: "lucide:magnet",
+  },
+  {
+    id: "optics",
+    title: {
+      en: "Optics",
+      "zh-TW": "光學",
+    },
+    description: {
+      en: "Light refraction, reflection, total internal reflection, dispersion, and optical imaging.",
+      "zh-TW": "光的折射與反射、全反射、色散現象與幾何光學成像。",
+    },
+    icon: "lucide:sun-medium",
   },
   {
     id: "modern-physics",
@@ -428,6 +441,47 @@ export const SIMULATIONS: SimulationItem[] = [
       "漂移",
       "速度選擇器",
       "帶電粒子",
+    ],
+  },
+
+  // Optics (1)
+  {
+    id: "snells-law",
+    title: {
+      en: "Snell's Law & Total Internal Reflection",
+      "zh-TW": "折射定律與全反射（斯乃爾定律）",
+    },
+    description: {
+      en: "Drag the 3D laser to explore Snell's law, critical angles, total internal reflection, Fresnel reflectance, Brewster's angle, and white light dispersion.",
+      "zh-TW": "拖曳 3D 雷射探索斯乃爾定律、臨界角、全反射、菲涅爾反射率、布魯斯特角與白光色散。",
+    },
+    image: "/images/sims/snells-law.svg",
+    to: "/Chapter/SnellsLaw",
+    icon: "lucide:sun-medium",
+    category: "optics",
+    keywords: [
+      "snell",
+      "optics",
+      "refraction",
+      "reflection",
+      "total internal reflection",
+      "tir",
+      "critical angle",
+      "brewster",
+      "fresnel",
+      "dispersion",
+      "prism",
+      "light",
+      "laser",
+      "折射",
+      "反射",
+      "全反射",
+      "斯乃爾",
+      "臨界角",
+      "光學",
+      "色散",
+      "布魯斯特角",
+      "菲涅爾",
     ],
   },
 
