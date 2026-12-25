@@ -444,7 +444,7 @@ export const SIMULATIONS: SimulationItem[] = [
     ],
   },
 
-  // Optics (1)
+  // Optics (2)
   {
     id: "snells-law",
     title: {
@@ -482,6 +482,48 @@ export const SIMULATIONS: SimulationItem[] = [
       "色散",
       "布魯斯特角",
       "菲涅爾",
+    ],
+  },
+  {
+    id: "thin-lens",
+    title: {
+      en: "Thin Lens & Mirror Imaging",
+      "zh-TW": "薄透鏡與面鏡成像",
+    },
+    description: {
+      en: "Drag a candle or arrow along a 3D optical bench to trace principal rays through convex/concave lenses and mirrors, observing real and virtual images.",
+      "zh-TW": "在 3D 光學實驗台拖曳蠟燭或箭頭，即時追蹤凸／凹透鏡與面鏡的三條特殊光線、實像與虛像變化。",
+    },
+    image: "/images/sims/thin-lens.svg",
+    to: "/Chapter/ThinLens",
+    icon: "lucide:focus",
+    category: "optics",
+    keywords: [
+      "lens",
+      "thin lens",
+      "mirror",
+      "convex",
+      "concave",
+      "focal length",
+      "magnification",
+      "real image",
+      "virtual image",
+      "ray tracing",
+      "optics",
+      "imaging",
+      "透鏡",
+      "薄透鏡",
+      "凸透鏡",
+      "凹透鏡",
+      "面鏡",
+      "凹面鏡",
+      "凸面鏡",
+      "焦距",
+      "成像",
+      "放大率",
+      "實像",
+      "虛像",
+      "光學",
     ],
   },
 

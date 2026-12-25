@@ -23,7 +23,9 @@
 
 ---
 
-## 2. 薄透鏡與面鏡成像
+## 2. 薄透鏡與面鏡成像 ✅ 已完成
+
+> 已實作頁面：[`app/pages/Chapter/ThinLens.vue`](../app/pages/Chapter/ThinLens.vue)（路由：`/Chapter/ThinLens`）
 
 - **適用階段**：國中理化、高中物理
 - **核心概念**：
