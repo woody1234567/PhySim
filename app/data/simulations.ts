@@ -624,7 +624,45 @@ export const SIMULATIONS: SimulationItem[] = [
     ],
   },
 
-  // Gravity & Astronomy (3)
+  // Gravity & Astronomy (4)
+  {
+    id: "binary-stars-barycenter",
+    title: {
+      en: "Binary Stars & Barycenter Orbits",
+      "zh-TW": "雙星系統與共同質心軌道",
+    },
+    description: {
+      en: "Explore mutual binary orbits around the shared barycenter, compare Earth–Moon vs Pluto–Charon mass ratios, and observe Doppler radial velocity wobble curves.",
+      "zh-TW": "調整雙星質量比 m₁ : m₂ 與離心率觀察共同質心位置（含地月內部質心與冥王星–卡戎外部質心），並結合望遠鏡側視角繪製都卜勒徑向速度曲線。",
+    },
+    image: "/images/sims/binary-stars-barycenter.svg",
+    to: "/Chapter/BinaryStarsBarycenter",
+    icon: "lucide:sparkles",
+    category: "gravity-astronomy",
+    keywords: [
+      "binary stars",
+      "barycenter",
+      "center of mass",
+      "two body",
+      "exoplanet",
+      "radial velocity",
+      "doppler",
+      "wobble",
+      "earth moon",
+      "pluto charon",
+      "雙星",
+      "雙星系統",
+      "共同質心",
+      "質心",
+      "地月系統",
+      "冥王星",
+      "卡戎",
+      "系外行星",
+      "都卜勒",
+      "徑向速度",
+      "萬有引力",
+    ],
+  },
   {
     id: "keplers-laws",
     title: {
@@ -716,7 +754,44 @@ export const SIMULATIONS: SimulationItem[] = [
     ],
   },
 
-  // Fluids & Thermodynamics (3)
+  // Fluids & Thermodynamics (4)
+  {
+    id: "carnot-heat-engine",
+    title: {
+      en: "Carnot Heat Engine & PV Cycle",
+      "zh-TW": "卡諾熱機與 PV 循環圖",
+    },
+    description: {
+      en: "Synchronize a 3D piston-cylinder gas assembly with live P-V and T-S diagrams across Carnot, Otto, and Rectangular cycles, plus heat engine vs refrigerator modes.",
+      "zh-TW": "將 3D 氣缸活塞與微觀分子運動同步至即時 P-V 與 T-S 循環圖，切換卡諾、奧圖與矩形循環、比熱比 γ 及熱機／冷凍機模式驗證卡諾效率極限。",
+    },
+    image: "/images/sims/carnot-heat-engine.svg",
+    to: "/Chapter/CarnotHeatEngine",
+    icon: "lucide:cog",
+    category: "fluids-thermodynamics",
+    keywords: [
+      "carnot",
+      "heat engine",
+      "pv diagram",
+      "ts diagram",
+      "thermodynamics",
+      "efficiency",
+      "otto cycle",
+      "isothermal",
+      "adiabatic",
+      "refrigerator",
+      "cop",
+      "卡諾熱機",
+      "卡諾循環",
+      "PV圖",
+      "熱機效率",
+      "奧圖循環",
+      "等溫",
+      "絕熱",
+      "冷凍機",
+      "熱力學",
+    ],
+  },
   {
     id: "heat-equilibrium-specific-heat",
     title: {

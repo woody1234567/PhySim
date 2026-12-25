@@ -1,5 +1,7 @@
 # 雙星系統與共同質心軌道
 
+> **狀態：已實作** — [`app/pages/Chapter/BinaryStarsBarycenter.vue`](../../app/pages/Chapter/BinaryStarsBarycenter.vue)
+
 - **適用階段**：高中物理（天文與萬有引力）、大學普通物理／天文物理
 - **核心概念**：
   $$m_1 r_1 = m_2 r_2, \qquad \omega = \sqrt{\frac{G(m_1 + m_2)}{d^3}}$$

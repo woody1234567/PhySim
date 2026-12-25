@@ -40,10 +40,10 @@
    - [x] [滑輪系統與阿特伍德機（張力與加速度）](./05-mechanics/05-atwood-machine-pulleys.md) — 已實作：[`AtwoodMachinePulleys.vue`](../app/pages/Chapter/AtwoodMachinePulleys.vue)
 6. [06 - 流體與熱力學（Fluids & Thermodynamics）](./06-fluids-and-thermodynamics/README.md)
    - [x] [熱平衡、比熱與相變化（加熱曲線）](./06-fluids-and-thermodynamics/01-heat-equilibrium-specific-heat.md) — 已實作：[`HeatEquilibriumSpecificHeat.vue`](../app/pages/Chapter/HeatEquilibriumSpecificHeat.vue)
-   - [ ] [卡諾熱機與 PV 循環圖](./06-fluids-and-thermodynamics/02-carnot-heat-engine.md)
+   - [x] [卡諾熱機與 PV 循環圖](./06-fluids-and-thermodynamics/02-carnot-heat-engine.md) — 已實作：[`CarnotHeatEngine.vue`](../app/pages/Chapter/CarnotHeatEngine.vue)
 7. [07 - 重力與天文（Gravity & Astronomy）](./07-gravity-and-astronomy/README.md)
    - [x] [克卜勒三大定律（橢圓軌道與等面積速率）](./07-gravity-and-astronomy/01-keplers-laws.md) — 已實作：[`KeplersLaws.vue`](../app/pages/Chapter/KeplersLaws.vue)
-   - [ ] [雙星系統與共同質心軌道](./07-gravity-and-astronomy/02-binary-stars-barycenter.md)
+   - [x] [雙星系統與共同質心軌道](./07-gravity-and-astronomy/02-binary-stars-barycenter.md) — 已實作：[`BinaryStarsBarycenter.vue`](../app/pages/Chapter/BinaryStarsBarycenter.vue)
 8. [08 - 進階與延伸主題（Advanced Topics）](./08-advanced-topics/README.md)
    - [ ] [RC 電路充放電與時間常數](./08-advanced-topics/05-rc-circuit.md)
    - [x] [偏振與馬呂斯定律（三偏振片悖論）](./08-advanced-topics/04-polarization-malus.md) — 已實作：[`PolarizationMalus.vue`](../app/pages/Chapter/PolarizationMalus.vue)
@@ -56,6 +56,6 @@
 
 目前 8 大分類、共 **33 項企劃**：
 
-- 已實作：**25** 項
-- 待實作（高中核心）：**4** 項（`01`–`07`）
+- 已實作：**27** 項
+- 待實作（高中核心）：**2** 項（`01`–`07`）
 - 待實作（進階延伸）：**4** 項（`08-advanced-topics`）
