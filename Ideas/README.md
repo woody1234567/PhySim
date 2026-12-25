@@ -46,7 +46,7 @@
    - [ ] [雙星系統與共同質心軌道](./07-gravity-and-astronomy/02-binary-stars-barycenter.md)
 8. [08 - 進階與延伸主題（Advanced Topics）](./08-advanced-topics/README.md)
    - [ ] [RC 電路充放電與時間常數](./08-advanced-topics/05-rc-circuit.md)
-   - [ ] [偏振與馬呂斯定律（三偏振片悖論）](./08-advanced-topics/04-polarization-malus.md)
+   - [x] [偏振與馬呂斯定律（三偏振片悖論）](./08-advanced-topics/04-polarization-malus.md) — 已實作：[`PolarizationMalus.vue`](../app/pages/Chapter/PolarizationMalus.vue)
    - [ ] [薄膜干涉（肥皂膜與牛頓環）](./08-advanced-topics/05-thin-film-interference.md)
    - [ ] [拍頻與聲波差頻干涉](./08-advanced-topics/04-beats-superposition.md)
    - [ ] [放射性衰變與半衰期（蒙地卡羅模擬）](./08-advanced-topics/04-radioactive-decay.md)
@@ -56,6 +56,6 @@
 
 目前 8 大分類、共 **33 項企劃**：
 
-- 已實作：**12** 項（第一階段全數完成）
+- 已實作：**13** 項（第一階段全數完成 + 進階延伸 1 項）
 - 待實作（高中核心）：**15** 項（`01`–`07`）
-- 待實作（進階延伸）：**6** 項（`08-advanced-topics`）
+- 待實作（進階延伸）：**5** 項（`08-advanced-topics`）

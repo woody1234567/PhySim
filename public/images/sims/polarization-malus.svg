@@ -1,0 +1,155 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+  <defs>
+    <linearGradient id="polarization-malus-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#07101f" />
+      <stop offset="55%" stop-color="#0c1a32" />
+      <stop offset="100%" stop-color="#060c18" />
+    </linearGradient>
+    <pattern id="polarization-malus-grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#94a3b8" stroke-width="1" stroke-opacity="0.07" />
+    </pattern>
+    <filter id="polarization-malus-glow" x="-25%" y="-25%" width="150%" height="150%">
+      <feGaussianBlur stdDeviation="3.5" result="blur" />
+      <feMerge>
+        <feMergeNode in="blur" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+    <radialGradient id="polarization-malus-spot" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#e0f2fe" stop-opacity="0.92" />
+      <stop offset="38%" stop-color="#38bdf8" stop-opacity="0.65" />
+      <stop offset="100%" stop-color="#0284c7" stop-opacity="0" />
+    </radialGradient>
+  </defs>
+
+  <!-- Background -->
+  <rect width="800" height="500" fill="url(#polarization-malus-bg)" />
+  <rect width="800" height="500" fill="url(#polarization-malus-grid)" />
+  <rect x="36" y="36" width="728" height="428" rx="12" fill="none" stroke="#475569" stroke-width="2" stroke-opacity="0.45" />
+
+  <!-- Optical Bench Axis -->
+  <line x1="64" y1="268" x2="736" y2="268" stroke="#cbd5e1" stroke-width="1.6" stroke-dasharray="8 7" stroke-opacity="0.38" />
+
+  <!-- Unpolarized Incident Wave (x: 68 to 202) -->
+  <g filter="url(#polarization-malus-glow)" fill="none" stroke-linecap="round">
+    <path d="M 68.0,268.0 L 70.1,257.1 L 72.2,246.5 L 74.3,236.6 L 76.4,227.7 L 78.5,220.1 L 80.6,213.9 L 82.7,209.4 L 84.8,206.8 L 86.8,206.0 L 88.9,207.2 L 91.0,210.3 L 93.1,215.1 L 95.2,221.7 L 97.3,229.6 L 99.4,238.8 L 101.5,248.8 L 103.6,259.5 L 105.7,270.4 L 107.8,281.3 L 109.9,291.7 L 112.0,301.4 L 114.1,310.1 L 116.2,317.4 L 118.3,323.2 L 120.3,327.3 L 122.4,329.6 L 124.5,329.9 L 126.6,328.3 L 128.7,324.8 L 130.8,319.6 L 132.9,312.7 L 135.0,304.4 L 137.1,295.1 L 139.2,284.8 L 141.3,274.1 L 143.4,263.1 L 145.5,252.3 L 147.6,242.0 L 149.7,232.5 L 151.8,224.2 L 153.8,217.1 L 155.9,211.7 L 158.0,208.0 L 160.1,206.2 L 162.2,206.3 L 164.3,208.3 L 166.4,212.2 L 168.5,217.8 L 170.6,225.0 L 172.7,233.6 L 174.8,243.2 L 176.9,253.5 L 179.0,264.4 L 181.1,275.3 L 183.2,286.0 L 185.3,296.1 L 187.3,305.4 L 189.4,313.5 L 191.5,320.2 L 193.6,325.3 L 195.7,328.6 L 197.8,330.0 L 199.9,329.4 L 202.0,327.0" stroke="#38bdf8" stroke-width="2.6" stroke-opacity="0.82" />
+    <path d="M 96.5,230.6 L 100.7,227.8 L 104.0,226.3 L 106.2,226.1 L 107.5,227.2 L 107.8,229.5 L 107.2,233.1 L 105.7,237.7 L 103.5,243.3 L 100.8,249.7 L 97.6,256.6 L 94.2,263.9 L 90.6,271.3 L 87.1,278.6 L 83.9,285.6 L 81.1,292.0 L 78.9,297.7 L 77.3,302.5 L 76.6,306.1 L 76.8,308.6 L 78.0,309.9 L 80.1,309.8 L 83.3,308.4 L 87.4,305.8 L 92.4,302.0 L 98.2,297.1 L 104.7,291.3 L 111.7,284.8 L 119.2,277.8 L 126.8,270.5 L 134.6,263.0 L 142.2,255.8 L 149.5,248.9 L 156.4,242.6 L 162.7,237.1 L 168.2,232.6 L 172.9,229.2 L 176.7,227.0 L 179.5,226.0 L 181.4,226.4 L 182.2,228.1 L 182.1,231.0 L 181.1,235.0 L 179.3,240.1 L 176.8,246.1 L 173.9,252.7 L 170.5,259.8 L 167.0,267.2 L 163.5,274.6 L 160.1,281.8 L 157.0,288.5 L 154.5,294.7 L 152.5,299.9 L 151.4,304.2 L 151.0,307.4 L 151.7,309.3 L 153.3,310.0 L 155.8,309.3 L 159.4,307.4 L 163.9,304.2 L 169.3,299.9 L 175.4,294.6 L 182.2,288.5 L 189.4,281.7 L 197.0,274.6" stroke="#7dd3fc" stroke-width="2.1" stroke-opacity="0.6" />
+    <path d="M 103.6,251.8 L 100.6,254.2 L 96.6,256.9 L 91.9,260.0 L 86.6,263.3 L 81.0,266.8 L 75.4,270.4 L 69.8,273.8 L 64.7,277.1 L 60.3,280.1 L 56.6,282.7 L 54.0,284.9 L 52.5,286.5 L 52.2,287.5 L 53.3,288.0 L 55.8,287.8 L 59.7,287.0 L 64.8,285.6 L 71.2,283.7 L 78.6,281.3 L 86.9,278.4 L 96.0,275.3 L 105.5,271.9 L 115.3,268.4 L 125.2,264.9 L 134.8,261.4 L 144.0,258.2 L 152.5,255.3 L 160.1,252.8 L 166.7,250.7 L 172.1,249.2 L 176.2,248.3 L 179.0,248.0 L 180.4,248.3 L 180.5,249.2 L 179.2,250.8 L 176.8,252.8 L 173.4,255.3 L 169.0,258.2 L 164.0,261.5 L 158.6,264.9 L 152.9,268.4 L 147.3,271.9 L 142.0,275.3 L 137.1,278.5 L 133.0,281.3 L 129.7,283.7 L 127.6,285.6 L 126.6,287.0 L 127.0,287.8 L 128.7,288.0 L 131.8,287.5 L 136.2,286.5 L 141.9,284.8 L 148.8,282.7 L 156.6,280.1 L 165.3,277.1 L 174.6,273.8 L 184.3,270.3 L 194.2,266.8 L 203.9,263.3 L 213.4,260.0 L 222.3,256.9 L 230.4,254.1 L 237.6,251.8" stroke="#bae6fd" stroke-width="1.9" stroke-opacity="0.48" />
+    <path d="M 63.3,261.1 L 60.2,253.5 L 57.5,246.4 L 55.2,240.0 L 53.5,234.5 L 52.6,230.0 L 52.4,226.7 L 53.1,224.7 L 54.8,224.0 L 57.3,224.7 L 60.8,226.7 L 65.2,230.1 L 70.3,234.6 L 76.2,240.1 L 82.7,246.6 L 89.6,253.6 L 96.8,261.2 L 104.2,268.9 L 111.6,276.6 L 118.8,284.1 L 125.6,291.0 L 131.9,297.3 L 137.6,302.6 L 142.6,306.8 L 146.8,309.9 L 150.1,311.6 L 152.4,312.0 L 153.8,311.0 L 154.3,308.6 L 154.0,305.0 L 152.8,300.3 L 151.0,294.5 L 148.6,287.9 L 145.8,280.7 L 142.7,273.1 L 139.5,265.4 L 136.3,257.7 L 133.4,250.3 L 130.9,243.5 L 128.8,237.5 L 127.5,232.4 L 126.8,228.4 L 127.1,225.6 L 128.2,224.2 L 130.2,224.1 L 133.2,225.4 L 137.1,228.1 L 141.8,231.9 L 147.3,236.9 L 153.5,242.9 L 160.2,249.6 L 167.2,256.9 L 174.6,264.6 L 181.9,272.4 L 189.2,280.0 L 196.3,287.3 L 202.9,293.9 L 209.0,299.8 L 214.4,304.6 L 219.0,308.3 L 222.8,310.8 L 225.7,311.9 L 227.6,311.7 L 228.6,310.1 L 228.7,307.2" stroke="#38bdf8" stroke-width="1.9" stroke-opacity="0.48" />
+  </g>
+
+  <!-- Seg 1: After P1 (0 deg, Vertical) -->
+  <g stroke="#38bdf8" stroke-width="1.8" stroke-linecap="round">
+    <line x1="230.5" y1="268" x2="230.5" y2="228.4" stroke-opacity="0.52" />
+    <line x1="239.0" y1="268" x2="239.0" y2="212.0" stroke-opacity="0.52" />
+    <line x1="247.5" y1="268" x2="247.5" y2="228.4" stroke-opacity="0.52" />
+    <line x1="256.0" y1="268" x2="256.0" y2="268.0" stroke-opacity="0.52" />
+    <line x1="264.5" y1="268" x2="264.5" y2="307.6" stroke-opacity="0.52" />
+    <line x1="273.0" y1="268" x2="273.0" y2="324.0" stroke-opacity="0.52" />
+    <line x1="281.5" y1="268" x2="281.5" y2="307.6" stroke-opacity="0.52" />
+    <line x1="290.0" y1="268" x2="290.0" y2="268.0" stroke-opacity="0.52" />
+    <line x1="298.5" y1="268" x2="298.5" y2="228.4" stroke-opacity="0.52" />
+    <line x1="307.0" y1="268" x2="307.0" y2="212.0" stroke-opacity="0.52" />
+    <line x1="315.5" y1="268" x2="315.5" y2="228.4" stroke-opacity="0.52" />
+    <line x1="324.0" y1="268" x2="324.0" y2="268.0" stroke-opacity="0.52" />
+    <line x1="332.5" y1="268" x2="332.5" y2="307.6" stroke-opacity="0.52" />
+    <line x1="341.0" y1="268" x2="341.0" y2="324.0" stroke-opacity="0.52" />
+    <line x1="349.5" y1="268" x2="349.5" y2="307.6" stroke-opacity="0.52" />
+  </g>
+  <path d="M 222.0,268.0 L 224.1,257.1 L 226.3,246.6 L 228.4,236.9 L 230.5,228.4 L 232.6,221.4 L 234.8,216.3 L 236.9,213.1 L 239.0,212.0 L 241.1,213.1 L 243.3,216.3 L 245.4,221.4 L 247.5,228.4 L 249.6,236.9 L 251.8,246.6 L 253.9,257.1 L 256.0,268.0 L 258.1,278.9 L 260.3,289.4 L 262.4,299.1 L 264.5,307.6 L 266.6,314.6 L 268.8,319.7 L 270.9,322.9 L 273.0,324.0 L 275.1,322.9 L 277.3,319.7 L 279.4,314.6 L 281.5,307.6 L 283.6,299.1 L 285.8,289.4 L 287.9,278.9 L 290.0,268.0 L 292.1,257.1 L 294.3,246.6 L 296.4,236.9 L 298.5,228.4 L 300.6,221.4 L 302.8,216.3 L 304.9,213.1 L 307.0,212.0 L 309.1,213.1 L 311.3,216.3 L 313.4,221.4 L 315.5,228.4 L 317.6,236.9 L 319.8,246.6 L 321.9,257.1 L 324.0,268.0 L 326.1,278.9 L 328.3,289.4 L 330.4,299.1 L 332.5,307.6 L 334.6,314.6 L 336.8,319.7 L 338.9,322.9 L 341.0,324.0 L 343.1,322.9 L 345.3,319.7 L 347.4,314.6 L 349.5,307.6 L 351.6,299.1 L 353.8,289.4 L 355.9,278.9 L 358.0,268.0" fill="none" stroke="#38bdf8" stroke-width="3.2" filter="url(#polarization-malus-glow)" />
+
+  <!-- Seg 2: After P2 (45 deg, tilted) -->
+  <g stroke="#fbbf24" stroke-width="1.6" stroke-linecap="round">
+    <line x1="386.6" y1="268" x2="403.6" y2="246.1" stroke-opacity="0.52" />
+    <line x1="395.3" y1="268" x2="419.3" y2="237.0" stroke-opacity="0.52" />
+    <line x1="403.9" y1="268" x2="420.8" y2="246.1" stroke-opacity="0.52" />
+    <line x1="412.5" y1="268" x2="412.5" y2="268.0" stroke-opacity="0.52" />
+    <line x1="421.1" y1="268" x2="404.2" y2="289.9" stroke-opacity="0.52" />
+    <line x1="429.8" y1="268" x2="405.8" y2="299.0" stroke-opacity="0.52" />
+    <line x1="438.4" y1="268" x2="421.4" y2="289.9" stroke-opacity="0.52" />
+    <line x1="447.0" y1="268" x2="447.0" y2="268.0" stroke-opacity="0.52" />
+    <line x1="455.6" y1="268" x2="472.6" y2="246.1" stroke-opacity="0.52" />
+    <line x1="464.3" y1="268" x2="488.3" y2="237.0" stroke-opacity="0.52" />
+    <line x1="472.9" y1="268" x2="489.8" y2="246.1" stroke-opacity="0.52" />
+    <line x1="481.5" y1="268" x2="481.5" y2="268.0" stroke-opacity="0.52" />
+    <line x1="490.1" y1="268" x2="473.2" y2="289.9" stroke-opacity="0.52" />
+    <line x1="498.8" y1="268" x2="474.8" y2="299.0" stroke-opacity="0.52" />
+    <line x1="507.4" y1="268" x2="490.4" y2="289.9" stroke-opacity="0.52" />
+  </g>
+  <path d="M 378.0,268.0 L 384.8,262.0 L 391.5,256.1 L 397.8,250.8 L 403.6,246.1 L 408.7,242.2 L 413.1,239.4 L 416.6,237.6 L 419.3,237.0 L 420.9,237.6 L 421.7,239.4 L 421.7,242.2 L 420.8,246.1 L 419.4,250.8 L 417.4,256.1 L 415.0,262.0 L 412.5,268.0 L 410.0,274.0 L 407.6,279.9 L 405.6,285.2 L 404.2,289.9 L 403.3,293.8 L 403.3,296.6 L 404.1,298.4 L 405.8,299.0 L 408.4,298.4 L 411.9,296.6 L 416.3,293.8 L 421.4,289.9 L 427.2,285.2 L 433.5,279.9 L 440.2,274.0 L 447.0,268.0 L 453.8,262.0 L 460.5,256.1 L 466.8,250.8 L 472.6,246.1 L 477.7,242.2 L 482.1,239.4 L 485.6,237.6 L 488.3,237.0 L 489.9,237.6 L 490.7,239.4 L 490.7,242.2 L 489.8,246.1 L 488.4,250.8 L 486.4,256.1 L 484.0,262.0 L 481.5,268.0 L 479.0,274.0 L 476.6,279.9 L 474.6,285.2 L 473.2,289.9 L 472.3,293.8 L 472.3,296.6 L 473.1,298.4 L 474.8,299.0 L 477.4,298.4 L 480.9,296.6 L 485.3,293.8 L 490.4,289.9 L 496.2,285.2 L 502.5,279.9 L 509.2,274.0 L 516.0,268.0" fill="none" stroke="#fbbf24" stroke-width="2.8" filter="url(#polarization-malus-glow)" />
+
+  <!-- Seg 3: After P3 (90 deg, Horizontal, 12.5%) -->
+  <g stroke="#34d399" stroke-width="1.5" stroke-linecap="round">
+    <line x1="544.4" y1="268" x2="563.2" y2="265.1" stroke-opacity="0.52" />
+    <line x1="552.9" y1="268" x2="578.8" y2="264.0" stroke-opacity="0.52" />
+    <line x1="561.3" y1="268" x2="578.4" y2="265.4" stroke-opacity="0.52" />
+    <line x1="569.7" y1="268" x2="567.4" y2="268.4" stroke-opacity="0.52" />
+    <line x1="578.1" y1="268" x2="557.8" y2="271.1" stroke-opacity="0.52" />
+    <line x1="586.6" y1="268" x2="560.8" y2="272.0" stroke-opacity="0.52" />
+    <line x1="595.0" y1="268" x2="579.7" y2="270.4" stroke-opacity="0.52" />
+    <line x1="603.4" y1="268" x2="608.1" y2="267.3" stroke-opacity="0.52" />
+    <line x1="611.9" y1="268" x2="633.6" y2="264.7" stroke-opacity="0.52" />
+    <line x1="620.3" y1="268" x2="645.6" y2="264.1" stroke-opacity="0.52" />
+    <line x1="628.7" y1="268" x2="642.0" y2="265.9" stroke-opacity="0.52" />
+    <line x1="637.1" y1="268" x2="630.2" y2="269.1" stroke-opacity="0.52" />
+    <line x1="645.6" y1="268" x2="622.7" y2="271.5" stroke-opacity="0.52" />
+  </g>
+  <path d="M 536.0,268.0 L 542.4,267.3 L 548.7,266.6 L 554.7,266.0 L 560.3,265.4 L 565.3,264.9 L 569.7,264.5 L 573.5,264.2 L 576.4,264.0 L 578.6,264.0 L 579.9,264.1 L 580.5,264.3 L 580.3,264.6 L 579.4,265.0 L 577.9,265.5 L 575.9,266.1 L 573.5,266.8 L 570.9,267.5 L 568.2,268.2 L 565.5,268.9 L 562.9,269.5 L 560.7,270.2 L 558.9,270.7 L 557.7,271.2 L 557.1,271.6 L 557.2,271.8 L 558.1,272.0 L 559.8,272.0 L 562.3,271.9 L 565.6,271.7 L 569.7,271.3 L 574.4,270.9 L 579.7,270.4 L 585.5,269.7 L 591.6,269.1 L 598.0,268.4 L 604.4,267.7 L 610.8,267.0 L 616.9,266.3 L 622.8,265.7 L 628.1,265.2 L 632.9,264.7 L 637.0,264.4 L 640.4,264.1 L 643.0,264.0 L 644.8,264.0 L 645.8,264.2 L 646.0,264.4 L 645.5,264.8 L 644.4,265.2 L 642.6,265.8 L 640.5,266.4 L 637.9,267.1 L 635.2,267.8 L 632.5,268.5 L 629.9,269.2 L 627.4,269.8 L 625.4,270.4 L 623.8,270.9 L 622.9,271.4 L 622.6,271.7 L 623.1,271.9 L 624.3,272.0 L 626.4,272.0 L 629.3,271.8" fill="none" stroke="#34d399" stroke-width="2.6" filter="url(#polarization-malus-glow)" />
+
+  <!-- Polarizer P1 (Vertical 0 deg) -->
+  <g transform="translate(212, 268)">
+    <ellipse cx="0" cy="0" rx="22" ry="96" fill="#0f172a" fill-opacity="0.72" stroke="#38bdf8" stroke-width="4" />
+    <line x1="-10" y1="-64" x2="-10" y2="64" stroke="#94a3b8" stroke-width="1.6" stroke-opacity="0.55" />
+    <line x1="0" y1="-82" x2="0" y2="82" stroke="#38bdf8" stroke-width="3" />
+    <line x1="10" y1="-64" x2="10" y2="64" stroke="#94a3b8" stroke-width="1.6" stroke-opacity="0.55" />
+    <polygon points="0,-90 -6,-76 6,-76" fill="#38bdf8" />
+    <polygon points="0,90 -6,76 6,76" fill="#38bdf8" />
+  </g>
+
+  <!-- Polarizer P2 (Middle 45 deg) -->
+  <g transform="translate(368, 268)">
+    <ellipse cx="0" cy="0" rx="22" ry="96" fill="#0f172a" fill-opacity="0.72" stroke="#fbbf24" stroke-width="4" />
+    <line x1="-18" y1="54" x2="18" y2="-54" stroke="#fbbf24" stroke-width="3" />
+    <line x1="-15" y1="26" x2="7" y2="-40" stroke="#94a3b8" stroke-width="1.5" stroke-opacity="0.5" />
+    <line x1="-7" y1="40" x2="15" y2="-26" stroke="#94a3b8" stroke-width="1.5" stroke-opacity="0.5" />
+    <circle cx="18" cy="-54" r="4.5" fill="#fbbf24" />
+    <circle cx="-18" cy="54" r="4.5" fill="#fbbf24" />
+  </g>
+
+  <!-- Polarizer P3 (Horizontal 90 deg) -->
+  <g transform="translate(526, 268)">
+    <ellipse cx="0" cy="0" rx="22" ry="96" fill="#0f172a" fill-opacity="0.72" stroke="#34d399" stroke-width="4" />
+    <line x1="-22" y1="0" x2="22" y2="0" stroke="#34d399" stroke-width="3" />
+    <line x1="-18" y1="-26" x2="18" y2="-26" stroke="#94a3b8" stroke-width="1.5" stroke-opacity="0.5" />
+    <line x1="-18" y1="26" x2="18" y2="26" stroke="#94a3b8" stroke-width="1.5" stroke-opacity="0.5" />
+    <line x1="-14" y1="-52" x2="14" y2="-52" stroke="#94a3b8" stroke-width="1.5" stroke-opacity="0.45" />
+    <line x1="-14" y1="52" x2="14" y2="52" stroke="#94a3b8" stroke-width="1.5" stroke-opacity="0.45" />
+    <circle cx="-21" cy="0" r="4" fill="#34d399" />
+    <circle cx="21" cy="0" r="4" fill="#34d399" />
+  </g>
+
+  <!-- Observation Screen -->
+  <rect x="656" y="176" width="52" height="184" rx="8" fill="#040812" stroke="#475569" stroke-width="2.5" />
+  <circle cx="682" cy="268" r="38" fill="url(#polarization-malus-spot)" />
+  <circle cx="682" cy="268" r="24" fill="none" stroke="#34d399" stroke-width="1.4" stroke-opacity="0.45" />
+
+  <!-- Top-left Formula Pill -->
+  <g transform="translate(56, 54)">
+    <rect width="400" height="48" rx="12" fill="#0f172a" fill-opacity="0.92" stroke="#38bdf8" stroke-width="2" />
+    <text x="200" y="32" text-anchor="middle" fill="#f8fafc" font-size="22" font-weight="700">I = I₀ cos²θ   ·   I₃ = I₀/8 (45°)</text>
+  </g>
+
+  <!-- Labels -->
+  <text x="135" y="156" text-anchor="middle" fill="#bae6fd" font-size="20" font-weight="700">I₀</text>
+  <text x="212" y="156" text-anchor="middle" fill="#38bdf8" font-size="22" font-weight="700">P₁ 0°</text>
+  <text x="368" y="156" text-anchor="middle" fill="#fbbf24" font-size="22" font-weight="700">P₂ 45°</text>
+  <text x="526" y="156" text-anchor="middle" fill="#34d399" font-size="22" font-weight="700">P₃ 90°</text>
+
+  <text x="290" y="396" text-anchor="middle" fill="#7dd3fc" font-size="21" font-weight="700">50%</text>
+  <text x="447" y="396" text-anchor="middle" fill="#fde68a" font-size="21" font-weight="700">25%</text>
+  <text x="595" y="396" text-anchor="middle" fill="#6ee7b7" font-size="21" font-weight="700">12.5%</text>
+  <text x="682" y="396" text-anchor="middle" fill="#e2e8f0" font-size="20" font-weight="700">I₃</text>
+
+  <!-- Bottom note -->
+  <text x="400" y="440" text-anchor="middle" fill="#94a3b8" font-size="20" font-weight="600">Three-Polarizer Paradox: 0° → 45° → 90°</text>
+</svg>

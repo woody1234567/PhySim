@@ -1,5 +1,7 @@
 # 偏振與馬呂斯定律（三偏振片悖論）
 
+> **狀態：已實作** — [`app/pages/Chapter/PolarizationMalus.vue`](../../app/pages/Chapter/PolarizationMalus.vue)
+
 - **適用階段**：高中物理（波動光學）、大學普通物理
 - **核心概念**：
   $$I = I_0 \cos^2\theta$$

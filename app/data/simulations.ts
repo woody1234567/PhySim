@@ -686,7 +686,47 @@ export const SIMULATIONS: SimulationItem[] = [
     ],
   },
 
-  // Optics (3)
+  // Optics (4)
+  {
+    id: "polarization-malus",
+    title: {
+      en: "Polarization & Malus's Law",
+      "zh-TW": "偏振與馬呂斯定律（三偏振片悖論）",
+    },
+    description: {
+      en: "Rotate 1–3 polarizers in 3D to verify Malus's law I = I₀ cos²θ, solve the three-polarizer paradox, and decompose E-field projections live.",
+      "zh-TW": "在 3D 光學台親手旋轉 1～3 片偏振片驗證馬呂斯定律 I = I₀ cos²θ，解開三偏振片悖論並即時拆解電場分量投影。",
+    },
+    image: "/images/sims/polarization-malus.svg",
+    to: "/Chapter/PolarizationMalus",
+    icon: "lucide:sliders-vertical",
+    category: "optics",
+    keywords: [
+      "polarization",
+      "polarizer",
+      "malus",
+      "malus law",
+      "three polarizer paradox",
+      "analyzer",
+      "transverse wave",
+      "electromagnetic wave",
+      "e field projection",
+      "crossed polarizers",
+      "optics",
+      "wave optics",
+      "偏振",
+      "偏振片",
+      "偏極化",
+      "馬呂斯定律",
+      "三偏振片悖論",
+      "檢偏片",
+      "起偏片",
+      "正交偏振",
+      "橫波",
+      "波動光學",
+      "光學",
+    ],
+  },
   {
     id: "snells-law",
     title: {
