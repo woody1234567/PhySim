@@ -20,7 +20,7 @@
    - [x] [楊氏雙狹縫干涉](./02-optics/03-double-slit-interference.md) — 已實作：[`DoubleSlitInterference.vue`](../app/pages/Chapter/DoubleSlitInterference.vue)
 3. [03 - 波動與聲學（Waves & Sound）](./03-waves-and-sound/README.md)
    - [x] [波的疊加與駐波（弦振動／氣柱共鳴）](./03-waves-and-sound/01-standing-waves.md) — 已實作：[`StandingWaves.vue`](../app/pages/Chapter/StandingWaves.vue)
-   - [ ] [雙波源干涉（水波槽）](./03-waves-and-sound/02-two-source-interference.md)
+   - [x] [雙波源干涉（水波槽）](./03-waves-and-sound/02-two-source-interference.md) — 已實作：[`TwoSourceInterference.vue`](../app/pages/Chapter/TwoSourceInterference.vue)
 4. [04 - 近代物理（Modern Physics）](./04-modern-physics/README.md)
    - [x] [光電效應](./04-modern-physics/01-photoelectric-effect.md) — 已實作：[`PhotoelectricEffect.vue`](../app/pages/Chapter/PhotoelectricEffect.vue)
    - [ ] [波耳氫原子能階躍遷](./04-modern-physics/02-bohr-hydrogen-atom.md)
@@ -30,6 +30,6 @@
 
 ## 優先實作建議
 
-- **最能展現 3D 優勢**：雙波源水波干涉（3D 高度場）（勞倫茲力已完成）
+- **最能展現 3D 優勢**：雙波源水波干涉（3D 高度場）（勞倫茲力、雙波源水波干涉已完成）
 - **最能突破高中核心迷思**：電磁感應（冷次定律）（光電效應已完成）
 - **最貼合國中段考與直覺互動**：力矩與槓桿平衡（折射與全反射、薄透鏡成像已完成）

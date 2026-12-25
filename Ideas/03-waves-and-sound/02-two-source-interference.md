@@ -1,4 +1,6 @@
-# 雙波源干涉（水波槽）
+# 雙波源干涉（水波槽） ✅ 已完成
+
+> 已實作頁面：[`app/pages/Chapter/TwoSourceInterference.vue`](../../app/pages/Chapter/TwoSourceInterference.vue)（路由：`/Chapter/TwoSourceInterference`）
 
 - **適用階段**：高中物理（波動）
 - **核心概念**：

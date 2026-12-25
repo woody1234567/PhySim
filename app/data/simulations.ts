@@ -239,7 +239,7 @@ export const SIMULATIONS: SimulationItem[] = [
     ],
   },
 
-  // Oscillations & Waves (4)
+  // Oscillations & Waves (5)
   {
     id: "pendulum",
     title: {
@@ -337,6 +337,44 @@ export const SIMULATIONS: SimulationItem[] = [
       "波節",
       "波腹",
       "聲波",
+    ],
+  },
+  {
+    id: "two-source-interference",
+    title: {
+      en: "Two-Source Water Wave Interference",
+      "zh-TW": "雙波源干涉（水波槽）",
+    },
+    description: {
+      en: "Explore 3D ripple tank superposition with hyperbolic antinodal and nodal lines, arbitrary phase shifts, and an interactive path-difference probe.",
+      "zh-TW": "在 3D 水波槽中觀察雙波源高度場疊加、雙曲線腹線與節線、任意相位差偏轉，並可點擊水面量測波程差。",
+    },
+    image: "/images/sims/two-source-interference.svg",
+    to: "/Chapter/TwoSourceInterference",
+    icon: "lucide:waves",
+    category: "oscillations-waves",
+    keywords: [
+      "two source",
+      "ripple tank",
+      "water wave",
+      "interference",
+      "superposition",
+      "hyperbola",
+      "antinodal",
+      "nodal",
+      "phase difference",
+      "path difference",
+      "雙波源",
+      "水波槽",
+      "干涉",
+      "波的疊加",
+      "腹線",
+      "節線",
+      "雙曲線",
+      "波程差",
+      "相位差",
+      "同相",
+      "反相",
     ],
   },
 
