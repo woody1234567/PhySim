@@ -115,7 +115,49 @@ export const SIM_CATEGORIES: SimulationCategory[] = [
 ];
 
 export const SIMULATIONS: SimulationItem[] = [
-  // Classical Mechanics (7)
+  // Classical Mechanics (8)
+  {
+    id: "vertical-circular-motion",
+    title: {
+      en: "Vertical Circular Motion",
+      "zh-TW": "垂直圓周運動（雲霄飛車／繩繫小球）",
+    },
+    description: {
+      en: "Compare string, roller coaster loop, and rigid rod modes. Test the √(5gR) critical launch speed, live force vectors, and exact parabolic derailment.",
+      "zh-TW": "切換細繩繫球、雲霄飛車軌道與剛性輕桿，測試 √(5gR) 臨界初速、即時張力／正向力向量與失去張力瞬間的斜拋脫軌。",
+    },
+    image: "/images/sims/vertical-circular-motion.svg",
+    to: "/Chapter/VerticalCircularMotion",
+    icon: "lucide:refresh-cw",
+    category: "mechanics",
+    keywords: [
+      "vertical circular motion",
+      "loop the loop",
+      "roller coaster",
+      "string ball",
+      "rigid rod",
+      "critical speed",
+      "tension",
+      "normal force",
+      "centripetal",
+      "derailment",
+      "projectile",
+      "conservation of energy",
+      "垂直圓周",
+      "圓周運動",
+      "雲霄飛車",
+      "繩繫小球",
+      "剛性輕桿",
+      "臨界速度",
+      "最高點",
+      "張力",
+      "正向力",
+      "向心力",
+      "脫軌",
+      "失去張力",
+      "力學能守恆",
+    ],
+  },
   {
     id: "torque-lever",
     title: {

@@ -1,4 +1,6 @@
-# 垂直圓周運動（雲霄飛車／繩繫小球）
+# 垂直圓周運動（雲霄飛車／繩繫小球） ✅ 已完成
+
+> 已實作頁面：[`app/pages/Chapter/VerticalCircularMotion.vue`](../../app/pages/Chapter/VerticalCircularMotion.vue)（路由：`/Chapter/VerticalCircularMotion`）
 
 - **適用階段**：高中物理（圓周運動與能量守恆）
 - **核心概念**：
