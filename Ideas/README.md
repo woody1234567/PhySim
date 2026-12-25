@@ -1,12 +1,12 @@
 # PhySim 模擬題材企劃總覽
 
-這個資料夾整理了目前 PhySim 專案的物理模擬題材企劃，依領域分資料夾存放，每個主題皆為獨立的 Markdown 文件。
+這個資料夾整理了 PhySim 專案的物理模擬題材企劃，依領域分資料夾存放，每個主題皆為獨立的 Markdown 文件。
 
-## 為什麼選擇這些主題？
+## 規劃方向
 
-目前專案已涵蓋經典力學的許多核心題目（單擺、拋體、斜面、碰撞、簡諧運動、煞車距離、三體問題、拋物面碗、浮力、理想氣體、地球軌道、動力學），並已完成企劃清單中全部 **12/12** 個主題（電磁學、光學、波動與聲學、近代物理與進階力學）。
-
-這份企劃原本鎖定的缺口——**電磁感應與靜電場、波動光學、波動疊加、原子光譜與進階力學**——現已全數完成實作並整合至 PhySim 首頁與搜尋系統！
+- **第一階段（12/12 已完成）**：補齊電磁感應與靜電場、波動光學、波動疊加、原子光譜與進階力學，全部已實作並整合至 PhySim 首頁與搜尋系統。
+- **第二階段 — 高中核心優先（15 個新企劃）**：依高中物理（108 課綱必修／選修）範圍編排於 `01`–`07` 各領域資料夾，優先涵蓋段考、學測與分科核心觀念。
+- **進階與延伸主題（6 個企劃）**：將偏大學普物或跨領域延伸的題目獨立整理至 [`08-advanced-topics`](./08-advanced-topics/README.md)，待高中核心主題完成後再行實作。
 
 ## 章節清單
 
@@ -14,24 +14,48 @@
    - [x] [帶電粒子在磁場／電場中的運動（勞倫茲力）](./01-electromagnetism/01-lorentz-force.md) — 已實作：[`LorentzForce.vue`](../app/pages/Chapter/LorentzForce.vue)
    - [x] [電磁感應（法拉第定律／冷次定律）](./01-electromagnetism/02-electromagnetic-induction.md) — 已實作：[`ElectromagneticInduction.vue`](../app/pages/Chapter/ElectromagneticInduction.vue)
    - [x] [點電荷電場線與等位線](./01-electromagnetism/03-point-charge-electric-field.md) — 已實作：[`ElectricField.vue`](../app/pages/Chapter/ElectricField.vue)
+   - [ ] [載流導線與螺線管磁場（安培右手定則）](./01-electromagnetism/04-magnetic-field-of-currents.md)
+   - [ ] [直流電路與串並聯（歐姆定律／電功率）](./01-electromagnetism/05-ohms-law-circuits.md)
 2. [02 - 光學（Optics）](./02-optics/README.md)
    - [x] [折射定律與全反射（斯乃爾定律）](./02-optics/01-snells-law.md) — 已實作：[`SnellsLaw.vue`](../app/pages/Chapter/SnellsLaw.vue)
    - [x] [薄透鏡與面鏡成像](./02-optics/02-thin-lens.md) — 已實作：[`ThinLens.vue`](../app/pages/Chapter/ThinLens.vue)
    - [x] [楊氏雙狹縫干涉](./02-optics/03-double-slit-interference.md) — 已實作：[`DoubleSlitInterference.vue`](../app/pages/Chapter/DoubleSlitInterference.vue)
+   - [ ] [單狹縫繞射與繞射光柵](./02-optics/04-single-slit-diffraction.md)
+   - [ ] [三稜鏡色散與彩虹成因](./02-optics/05-prism-dispersion-rainbow.md)
 3. [03 - 波動與聲學（Waves & Sound）](./03-waves-and-sound/README.md)
    - [x] [波的疊加與駐波（弦振動／氣柱共鳴）](./03-waves-and-sound/01-standing-waves.md) — 已實作：[`StandingWaves.vue`](../app/pages/Chapter/StandingWaves.vue)
    - [x] [雙波源干涉（水波槽）](./03-waves-and-sound/02-two-source-interference.md) — 已實作：[`TwoSourceInterference.vue`](../app/pages/Chapter/TwoSourceInterference.vue)
+   - [ ] [受迫振動與共振](./03-waves-and-sound/03-forced-oscillation-resonance.md)
+   - [ ] [繩波的反射與透射（固定端／自由端／疏密介質）](./03-waves-and-sound/04-wave-reflection-transmission.md)
 4. [04 - 近代物理（Modern Physics）](./04-modern-physics/README.md)
    - [x] [光電效應](./04-modern-physics/01-photoelectric-effect.md) — 已實作：[`PhotoelectricEffect.vue`](../app/pages/Chapter/PhotoelectricEffect.vue)
    - [x] [波耳氫原子能階躍遷](./04-modern-physics/02-bohr-hydrogen-atom.md) — 已實作：[`BohrHydrogenAtom.vue`](../app/pages/Chapter/BohrHydrogenAtom.vue)
+   - [ ] [狹義相對論：光鐘、時間膨脹與長度收縮](./04-modern-physics/03-special-relativity-light-clock.md)
+   - [ ] [物質波與電子雙狹縫干涉（德布羅意波長）](./04-modern-physics/04-matter-wave-double-slit.md)
 5. [05 - 國中力學基礎與進階（Mechanics）](./05-mechanics/README.md)
    - [x] [力矩與槓桿平衡（翹翹板）](./05-mechanics/01-torque-and-lever.md) — 已實作：[`TorqueLever.vue`](../app/pages/Chapter/TorqueLever.vue)
    - [x] [垂直圓周運動（雲霄飛車／繩繫小球）](./05-mechanics/02-vertical-circular-motion.md) — 已實作：[`VerticalCircularMotion.vue`](../app/pages/Chapter/VerticalCircularMotion.vue)
+   - [ ] [轉動慣量與斜面滾動賽跑](./05-mechanics/03-rolling-moment-of-inertia.md)
+   - [ ] [角動量守恆（旋轉圓盤與滑冰者效應）](./05-mechanics/04-angular-momentum-conservation.md)
+   - [ ] [滑輪系統與阿特伍德機（張力與加速度）](./05-mechanics/05-atwood-machine-pulleys.md)
+6. [06 - 流體與熱力學（Fluids & Thermodynamics）](./06-fluids-and-thermodynamics/README.md)
+   - [ ] [熱平衡、比熱與相變化（加熱曲線）](./06-fluids-and-thermodynamics/01-heat-equilibrium-specific-heat.md)
+   - [ ] [卡諾熱機與 PV 循環圖](./06-fluids-and-thermodynamics/02-carnot-heat-engine.md)
+7. [07 - 重力與天文（Gravity & Astronomy）](./07-gravity-and-astronomy/README.md)
+   - [ ] [克卜勒三大定律（橢圓軌道與等面積速率）](./07-gravity-and-astronomy/01-keplers-laws.md)
+   - [ ] [雙星系統與共同質心軌道](./07-gravity-and-astronomy/02-binary-stars-barycenter.md)
+8. [08 - 進階與延伸主題（Advanced Topics）](./08-advanced-topics/README.md)
+   - [ ] [RC 電路充放電與時間常數](./08-advanced-topics/05-rc-circuit.md)
+   - [ ] [偏振與馬呂斯定律（三偏振片悖論）](./08-advanced-topics/04-polarization-malus.md)
+   - [ ] [薄膜干涉（肥皂膜與牛頓環）](./08-advanced-topics/05-thin-film-interference.md)
+   - [ ] [拍頻與聲波差頻干涉](./08-advanced-topics/04-beats-superposition.md)
+   - [ ] [放射性衰變與半衰期（蒙地卡羅模擬）](./08-advanced-topics/04-radioactive-decay.md)
+   - [ ] [伯努利定律與文氏管（流線與壓差）](./08-advanced-topics/01-bernoulli-venturi.md)
 
-## 企劃完成狀態
+## 企劃統計
 
-所有 5 大領域、共 **12 / 12** 項模擬企劃均已全數實作完成！
+目前 8 大分類、共 **33 項企劃**：
 
-- **最能展現 3D 優勢**：雙波源水波干涉（3D 高度場）✅ 已完成
-- **最能突破高中核心迷思**：電磁感應（冷次定律）、光電效應、垂直圓周運動臨界條件 ✅ 已完成
-- **最貼合國中段考與直覺互動**：力矩與槓桿平衡、折射與全反射、薄透鏡成像 ✅ 已完成
+- 已實作：**12** 項（第一階段全數完成）
+- 待實作（高中核心）：**15** 項（`01`–`07`）
+- 待實作（進階延伸）：**6** 項（`08-advanced-topics`）

@@ -1,8 +1,11 @@
 # 國中力學基礎與進階（Mechanics）
 
-PhySim 的經典力學已經很完整，這裡列出幾個生活感強、能補充靜力學與圓周運動臨界條件的主題——目前 **2/2 已全部實作完成**！
+PhySim 的經典力學第一階段主題（力矩與槓桿平衡、垂直圓周運動）已全部實作完成！第二階段新增**滑輪系統與阿特伍德機**（高中牛頓第二定律核心）以及剛體轉動動力學（轉動慣量滾動賽跑、角動量守恆）。
 
 ## 主題列表
 
 - [x] [力矩與槓桿平衡（翹翹板）](./01-torque-and-lever.md) — 已實作：[`TorqueLever.vue`](../../app/pages/Chapter/TorqueLever.vue)
 - [x] [垂直圓周運動（雲霄飛車／繩繫小球）](./02-vertical-circular-motion.md) — 已實作：[`VerticalCircularMotion.vue`](../../app/pages/Chapter/VerticalCircularMotion.vue)
+- [ ] [轉動慣量與斜面滾動賽跑](./03-rolling-moment-of-inertia.md)
+- [ ] [角動量守恆（旋轉圓盤與滑冰者效應）](./04-angular-momentum-conservation.md)
+- [ ] [滑輪系統與阿特伍德機（張力與加速度）](./05-atwood-machine-pulleys.md)

@@ -1,9 +1,11 @@
 # 電磁學（Electromagnetism）
 
-電磁學章節的三個核心主題（勞倫茲力、電磁感應、點電荷電場線與等位線）皆已在 PhySim 中完成 3D 互動模擬！
+電磁學章節的第一階段三個核心主題（勞倫茲力、電磁感應、點電荷電場線與等位線）皆已在 PhySim 中完成 3D 互動模擬！第二階段聚焦於高中課綱必考的**電流磁效應（安培右手定則）**與**直流電路與串並聯（歐姆定律／電功率）**。（原 `RC 電路充放電` 已移至 [`08-advanced-topics`](../08-advanced-topics/README.md)。）
 
 ## 主題列表
 
 - [x] [帶電粒子在磁場／電場中的運動（勞倫茲力）](./01-lorentz-force.md) — 已實作：[`LorentzForce.vue`](../../app/pages/Chapter/LorentzForce.vue)
 - [x] [電磁感應（法拉第定律／冷次定律）](./02-electromagnetic-induction.md) — 已實作：[`ElectromagneticInduction.vue`](../../app/pages/Chapter/ElectromagneticInduction.vue)
 - [x] [點電荷電場線與等位線](./03-point-charge-electric-field.md) — 已實作：[`ElectricField.vue`](../../app/pages/Chapter/ElectricField.vue)
+- [ ] [載流導線與螺線管磁場（安培右手定則）](./04-magnetic-field-of-currents.md)
+- [ ] [直流電路與串並聯（歐姆定律／電功率）](./05-ohms-law-circuits.md)
