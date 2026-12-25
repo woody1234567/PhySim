@@ -1,0 +1,109 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+  <defs>
+    <linearGradient id="lorentz-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#07101f" />
+      <stop offset="55%" stop-color="#0b172e" />
+      <stop offset="100%" stop-color="#060c18" />
+    </linearGradient>
+    <pattern id="lorentz-grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#94a3b8" stroke-width="1" stroke-opacity="0.07" />
+    </pattern>
+    <linearGradient id="lorentz-trail-grad" x1="255" y1="385" x2="585" y2="120" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#f43f5e" stop-opacity="0.55" />
+      <stop offset="50%" stop-color="#fb7185" />
+      <stop offset="100%" stop-color="#fda4af" />
+    </linearGradient>
+    <linearGradient id="lorentz-coil-grad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#78350f" />
+      <stop offset="50%" stop-color="#d97706" />
+      <stop offset="100%" stop-color="#78350f" />
+    </linearGradient>
+    <radialGradient id="lorentz-particle" cx="34%" cy="30%" r="70%">
+      <stop offset="0%" stop-color="#fecaca" />
+      <stop offset="48%" stop-color="#ef4444" />
+      <stop offset="100%" stop-color="#991b1b" />
+    </radialGradient>
+    <radialGradient id="lorentz-halo" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#fb7185" stop-opacity="0.65" />
+      <stop offset="100%" stop-color="#fb7185" stop-opacity="0" />
+    </radialGradient>
+    <filter id="lorentz-glow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="5" result="blur" />
+      <feMerge>
+        <feMergeNode in="blur" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+    <marker id="lorentz-arr-b" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8" />
+    </marker>
+    <marker id="lorentz-arr-v" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#34d399" />
+    </marker>
+    <marker id="lorentz-arr-f" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8" />
+    </marker>
+  </defs>
+
+  <rect width="800" height="500" fill="url(#lorentz-bg)" />
+  <rect width="800" height="500" fill="url(#lorentz-grid)" />
+
+  <!-- Bottom Helmholtz coil -->
+  <ellipse cx="420" cy="408" rx="230" ry="52" fill="none" stroke="url(#lorentz-coil-grad)" stroke-width="10" stroke-opacity="0.72" />
+  <ellipse cx="420" cy="404" rx="216" ry="46" fill="none" stroke="#38bdf8" stroke-width="2.5" stroke-opacity="0.45" />
+
+  <!-- Back helical trajectory segments -->
+  <g id="lorentz-back-helix">
+    <path d="M 394.2 339.6 L 406.3 338.0 L 418.6 336.6 L 430.8 335.5 L 443.0 334.7 L 455.1 334.1 L 466.9 333.7 L 478.5 333.6 L 489.8 333.8 L 500.7 334.1 L 511.2 334.7 L 521.1 335.5 L 530.5 336.5 L 539.3 337.7 L 547.4 339.0 L 554.9 340.6 L 561.5 342.2 L 567.4 344.0 L 572.5 345.9 L 576.8 347.9 L 580.2 350.0 L 582.7 352.2 L 584.3 354.4 L 585.0 356.6 L 584.8 358.8" fill="none" stroke="#be123c" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.48" />
+    <path d="M 255.1 304.7 L 255.9 300.1 L 257.7 295.5 L 260.3 290.9 L 263.8 286.5 L 268.2 282.1 L 273.4 277.8 L 279.4 273.6 L 286.2 269.6 L 293.8 265.7 L 302.0 262.0 L 310.9 258.4 L 320.4 255.1 L 330.4 251.9 L 340.9 249.0 L 351.9 246.3 L 363.2 243.8 L 374.9 241.5 L 386.8 239.5 L 398.9 237.8 L 411.1 236.3 L 423.3 235.0 L 435.5 234.0 L 447.7 233.3 L 459.7 232.8 L 471.4 232.5 L 482.9 232.5 L 494.1 232.7 L 504.8 233.2 L 515.1 233.8 L 524.8 234.7 L 534.0 235.8 L 542.5 237.0 L 550.4 238.5 L 557.5 240.0 L 563.9 241.8 L 569.5 243.6 L 574.3 245.5 L 578.2 247.6 L 581.2 249.7 L 583.4 251.9 L 584.6 254.1 L 585.0 256.3" fill="none" stroke="#be123c" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.48" />
+    <path d="M 255.3 201.7 L 256.5 197.1 L 258.6 192.6 L 261.6 188.1 L 265.4 183.6 L 270.1 179.3 L 275.6 175.0 L 282.0 170.9 L 289.0 166.9 L 296.9 163.1 L 305.3 159.5 L 314.5 156.0 L 324.2 152.7 L 334.4 149.6 L 345.1 146.8 L 356.2 144.1 L 367.7 141.7 L 379.4 139.6 L 391.4 137.7 L 403.5 136.0 L 415.8 134.6 L 428.0 133.4 L 440.2 132.5 L 452.3 131.9 L 464.2 131.5 L 475.9 131.3 L 487.3 131.4 L 498.2 131.7 L 508.8 132.2 L 518.9 133.0 L 528.4 133.9 L 537.3 135.1 L 545.6 136.4 L 553.2 137.9 L 560.1 139.5 L 566.2 141.3 L 571.4 143.2 L 575.9 145.2 L 579.5 147.2 L 582.2 149.4 L 584.0 151.6 L 584.9 153.8 L 584.9 156.0" fill="none" stroke="#be123c" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.48" />
+  </g>
+
+  <!-- Uniform vertical magnetic field arrows (B) -->
+  <g id="lorentz-b-field">
+    <line x1="225" y1="408" x2="225" y2="108" stroke="#38bdf8" stroke-width="3" stroke-opacity="0.36" marker-end="url(#lorentz-arr-b)" />
+    <line x1="322" y1="408" x2="322" y2="108" stroke="#38bdf8" stroke-width="3" stroke-opacity="0.46" marker-end="url(#lorentz-arr-b)" />
+    <line x1="420" y1="408" x2="420" y2="108" stroke="#38bdf8" stroke-width="3" stroke-opacity="0.55" marker-end="url(#lorentz-arr-b)" />
+    <line x1="518" y1="408" x2="518" y2="108" stroke="#38bdf8" stroke-width="3" stroke-opacity="0.46" marker-end="url(#lorentz-arr-b)" />
+    <line x1="615" y1="408" x2="615" y2="108" stroke="#38bdf8" stroke-width="3" stroke-opacity="0.36" marker-end="url(#lorentz-arr-b)" />
+  </g>
+
+  <!-- Top Helmholtz coil -->
+  <ellipse cx="420" cy="98" rx="230" ry="50" fill="none" stroke="url(#lorentz-coil-grad)" stroke-width="10" stroke-opacity="0.72" />
+  <ellipse cx="420" cy="102" rx="216" ry="44" fill="none" stroke="#38bdf8" stroke-width="2.5" stroke-opacity="0.45" />
+
+  <!-- Front helical trajectory segments -->
+  <g filter="url(#lorentz-glow)">
+    <path d="M 584.8 358.8 L 583.6 361.0 L 581.6 363.2 L 578.7 365.3 L 574.9 367.4 L 570.3 369.3 L 564.8 371.2 L 558.6 372.9 L 551.5 374.5 L 543.8 376.0 L 535.3 377.3 L 526.3 378.4 L 516.6 379.3 L 506.4 380.0 L 495.7 380.4 L 484.7 380.7 L 473.2 380.7 L 461.5 380.5 L 449.5 380.0 L 437.4 379.3 L 425.2 378.4 L 412.9 377.2 L 400.7 375.7 L 388.6 374.0 L 376.7 372.0 L 365.0 369.8 L 353.6 367.3 L 342.6 364.7 L 332.0 361.7 L 321.9 358.6 L 312.3 355.3 L 303.3 351.8 L 295.0 348.1 L 287.3 344.2 L 280.4 340.2 L 274.3 336.1 L 268.9 331.8 L 264.4 327.4 L 260.8 323.0 L 258.0 318.4 L 256.1 313.9 L 255.2 309.3 L 255.1 304.7" fill="none" stroke="url(#lorentz-trail-grad)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" />
+    <path d="M 585.0 256.3 L 584.4 258.5 L 583.0 260.7 L 580.6 262.9 L 577.4 264.9 L 573.2 267.0 L 568.3 268.9 L 562.5 270.7 L 555.9 272.4 L 548.6 273.9 L 540.6 275.3 L 531.9 276.5 L 522.6 277.6 L 512.7 278.4 L 502.4 279.0 L 491.5 279.4 L 480.3 279.6 L 468.7 279.5 L 456.9 279.2 L 444.9 278.7 L 432.7 277.8 L 420.5 276.8 L 408.2 275.5 L 396.1 273.9 L 384.0 272.1 L 372.2 270.0 L 360.6 267.7 L 349.3 265.2 L 338.5 262.4 L 328.0 259.4 L 318.1 256.2 L 308.8 252.8 L 300.0 249.2 L 292.0 245.5 L 284.6 241.5 L 278.0 237.5 L 272.1 233.3 L 267.1 229.0 L 262.9 224.6 L 259.6 220.1 L 257.2 215.5 L 255.6 210.9 L 255.0 206.3 L 255.3 201.7" fill="none" stroke="url(#lorentz-trail-grad)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" />
+    <path d="M 584.9 156.0 L 584.0 158.2 L 582.2 160.4 L 579.5 162.5 L 575.9 164.6 L 571.4 166.6 L 566.2 168.5 L 560.1 170.2 L 553.2 171.9 L 545.6 173.3 L 537.3 174.7 L 528.4 175.8 L 518.9 176.8 L 508.8 177.5 L 498.2 178.0 L 487.3 178.4 L 475.9 178.4 L 464.2 178.3 L 452.3 177.9 L 440.2 177.2 L 428.0 176.3 L 415.8 175.2 L 403.5 173.7 L 391.4 172.1 L 379.4 170.2 L 367.7 168.0 L 356.2 165.6 L 345.1 163.0" fill="none" stroke="url(#lorentz-trail-grad)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+
+  <!-- Force and velocity vectors at the particle -->
+  <line x1="334.2" y1="261.2" x2="247.3" y2="231.2" stroke="#34d399" stroke-width="6" stroke-linecap="round" marker-end="url(#lorentz-arr-v)" />
+  <line x1="334.2" y1="261.2" x2="412.4" y2="225.4" stroke="#38bdf8" stroke-width="6" stroke-linecap="round" marker-end="url(#lorentz-arr-f)" />
+
+  <!-- Charged particle (+q) -->
+  <circle cx="334.2" cy="261.2" r="40" fill="url(#lorentz-halo)" />
+  <circle cx="334.2" cy="261.2" r="19" fill="url(#lorentz-particle)" stroke="#fecaca" stroke-width="2.5" />
+  <text x="334.2" y="269.2" text-anchor="middle" fill="#ffffff" font-size="23" font-weight="700">+q</text>
+
+  <!-- Vector Labels -->
+  <text x="225.3" y="219.2" text-anchor="middle" fill="#6ee7b7" font-size="28" font-weight="700" font-style="italic">v</text>
+  <text x="432.4" y="211.4" text-anchor="middle" fill="#7dd3fc" font-size="27" font-weight="700" font-style="italic">F<tspan dy="6" font-size="18" font-style="normal">B</tspan></text>
+
+  <!-- B-field Label -->
+  <g transform="translate(658, 128)">
+    <rect width="74" height="44" rx="10" fill="#0c1c36" fill-opacity="0.88" stroke="#38bdf8" stroke-width="2" />
+    <text x="37" y="31" text-anchor="middle" fill="#7dd3fc" font-size="26" font-weight="700" font-style="italic">B</text>
+  </g>
+
+  <!-- Formula pill (top-left) -->
+  <g transform="translate(36, 36)">
+    <rect width="238" height="50" rx="12" fill="#0f172a" fill-opacity="0.88" stroke="#38bdf8" stroke-width="2" />
+    <text x="119" y="34" text-anchor="middle" fill="#f8fafc" font-size="25" font-weight="700">F = q(E + v × B)</text>
+  </g>
+
+  <!-- Subtle bottom-right Larmor label -->
+  <text x="720" y="462" text-anchor="end" fill="#94a3b8" font-size="21" font-weight="600">r = mv⊥ / |qB|</text>
+</svg>

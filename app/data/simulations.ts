@@ -5,6 +5,7 @@ export type SimulationCategoryId =
   | "oscillations-waves"
   | "gravity-astronomy"
   | "fluids-thermodynamics"
+  | "electromagnetism"
   | "modern-physics";
 
 export interface SimulationCategory {
@@ -73,6 +74,18 @@ export const SIM_CATEGORIES: SimulationCategory[] = [
       "zh-TW": "浮力與密度平衡、氣體分子碰撞與熱力學狀態變化。",
     },
     icon: "lucide:droplets",
+  },
+  {
+    id: "electromagnetism",
+    title: {
+      en: "Electromagnetism",
+      "zh-TW": "電磁學",
+    },
+    description: {
+      en: "Charged particle motion, electric and magnetic fields, and Lorentz forces.",
+      "zh-TW": "帶電粒子在電場與磁場中的運動、羅侖茲力與漂移現象。",
+    },
+    icon: "lucide:magnet",
   },
   {
     id: "modern-physics",
@@ -376,6 +389,45 @@ export const SIMULATIONS: SimulationItem[] = [
       "壓力",
       "溫度",
       "熱力學",
+    ],
+  },
+
+  // Electromagnetism (1)
+  {
+    id: "lorentz-force",
+    title: {
+      en: "Lorentz Force Lab",
+      "zh-TW": "羅侖茲力實驗室",
+    },
+    description: {
+      en: "Explore charged particle trajectories in uniform electric and magnetic fields. Observe cyclotron orbits, helices, E × B drift, and velocity selectors.",
+      "zh-TW": "探索帶電粒子在均勻電場與磁場中的軌跡，觀察迴旋圓周、螺旋線、E × B 漂移與速度選擇器。",
+    },
+    image: "/images/sims/lorentz-force.svg",
+    to: "/Chapter/LorentzForce",
+    icon: "lucide:magnet",
+    category: "electromagnetism",
+    keywords: [
+      "lorentz",
+      "electromagnetism",
+      "magnetic field",
+      "electric field",
+      "cyclotron",
+      "helix",
+      "drift",
+      "velocity selector",
+      "larmor",
+      "charge",
+      "羅侖茲力",
+      "勞侖茲力",
+      "電磁學",
+      "磁場",
+      "電場",
+      "迴旋",
+      "螺旋",
+      "漂移",
+      "速度選擇器",
+      "帶電粒子",
     ],
   },
 
