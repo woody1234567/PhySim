@@ -1,0 +1,117 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+  <defs>
+    <linearGradient id="heq-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0b1120" />
+      <stop offset="55%" stop-color="#111c33" />
+      <stop offset="100%" stop-color="#090e1a" />
+    </linearGradient>
+    <pattern id="heq-grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#94a3b8" stroke-width="1" stroke-opacity="0.065" />
+    </pattern>
+    <linearGradient id="heq-water" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.52" />
+      <stop offset="100%" stop-color="#0284c7" stop-opacity="0.78" />
+    </linearGradient>
+    <linearGradient id="heq-ice" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f0f9ff" />
+      <stop offset="100%" stop-color="#bae6fd" />
+    </linearGradient>
+    <linearGradient id="heq-flame-out" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0%" stop-color="#ea580c" />
+      <stop offset="55%" stop-color="#f97316" />
+      <stop offset="100%" stop-color="#fde047" />
+    </linearGradient>
+    <linearGradient id="heq-flame-in" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0%" stop-color="#0ea5e9" />
+      <stop offset="100%" stop-color="#e0f2fe" />
+    </linearGradient>
+    <filter id="heq-glow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="5" result="blur" />
+      <feMerge>
+        <feMergeNode in="blur" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+    <marker id="heq-arrow" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#94a3b8" />
+    </marker>
+  </defs>
+
+  <!-- Background -->
+  <rect width="800" height="500" fill="url(#heq-bg)" />
+  <rect width="800" height="500" fill="url(#heq-grid)" />
+
+  <!-- Formula pill (top-left) -->
+  <rect x="38" y="34" width="290" height="52" rx="14" fill="#0f172a" fill-opacity="0.9" stroke="#f59e0b" stroke-opacity="0.5" stroke-width="2" />
+  <text x="183" y="67" text-anchor="middle" fill="#fef3c7" font-size="22" font-weight="700">Q = m s ΔT  ·  Q = m L</text>
+
+  <!-- Left: 3D-style Glass Beaker + Flame + Thermometer -->
+  <!-- Hotplate stand -->
+  <rect x="116" y="406" width="196" height="22" rx="6" fill="#334155" stroke="#64748b" stroke-width="2" />
+  <rect x="148" y="396" width="132" height="10" rx="3" fill="#ea580c" />
+
+  <!-- Bunsen / Burner Flames -->
+  <path d="M 186 396 C 180 370, 200 356, 214 338 C 228 356, 248 370, 242 396 Z" fill="url(#heq-flame-out)" filter="url(#heq-glow)" />
+  <path d="M 200 396 C 198 378, 208 366, 214 356 C 220 366, 230 378, 228 396 Z" fill="url(#heq-flame-in)" />
+
+  <!-- Beaker liquid -->
+  <rect x="132" y="242" width="164" height="148" rx="4" fill="url(#heq-water)" />
+  <!-- Floating ice cubes -->
+  <rect x="150" y="226" width="40" height="36" rx="6" transform="rotate(-8 170 244)" fill="url(#heq-ice)" fill-opacity="0.9" stroke="#e0f2fe" stroke-width="2" />
+  <rect x="206" y="232" width="36" height="32" rx="6" transform="rotate(11 224 248)" fill="url(#heq-ice)" fill-opacity="0.88" stroke="#e0f2fe" stroke-width="2" />
+
+  <!-- Boiling bubbles -->
+  <circle cx="166" cy="354" r="6" fill="#e0f2fe" fill-opacity="0.7" />
+  <circle cx="212" cy="332" r="8" fill="#e0f2fe" fill-opacity="0.75" />
+  <circle cx="250" cy="306" r="5" fill="#e0f2fe" fill-opacity="0.65" />
+  <circle cx="192" cy="292" r="6" fill="#e0f2fe" fill-opacity="0.7" />
+
+  <!-- Rising steam wisps -->
+  <path d="M 182 198 C 170 176, 196 154, 184 128" fill="none" stroke="#e2e8f0" stroke-width="4" stroke-linecap="round" stroke-opacity="0.55" />
+  <path d="M 224 206 C 238 180, 212 156, 226 122" fill="none" stroke="#e2e8f0" stroke-width="4" stroke-linecap="round" stroke-opacity="0.45" />
+  <path d="M 258 192 C 246 168, 268 148, 256 124" fill="none" stroke="#e2e8f0" stroke-width="3.5" stroke-linecap="round" stroke-opacity="0.4" />
+
+  <!-- Beaker glass outline -->
+  <path d="M 124 176 L 128 386 Q 128 394 138 394 L 290 394 Q 300 394 300 386 L 304 176" fill="none" stroke="#cbd5e1" stroke-width="5" stroke-linecap="round" />
+  <line x1="118" y1="176" x2="310" y2="176" stroke="#e2e8f0" stroke-width="5" stroke-linecap="round" />
+
+  <!-- Thermometer beside beaker -->
+  <rect x="330" y="138" width="22" height="218" rx="11" fill="#1e293b" stroke="#94a3b8" stroke-width="3" />
+  <circle cx="341" cy="364" r="18" fill="#ef4444" stroke="#94a3b8" stroke-width="3" />
+  <rect x="336" y="218" width="10" height="140" rx="5" fill="#ef4444" />
+  <text x="341" y="122" text-anchor="middle" fill="#fda4af" font-size="20" font-weight="700">T</text>
+
+  <!-- Right: 5-Stage Heating Curve T(Q) -->
+  <rect x="396" y="88" width="366" height="332" rx="16" fill="#0f172a" fill-opacity="0.88" stroke="#334155" stroke-width="2" />
+
+  <!-- Axes -->
+  <line x1="438" y1="364" x2="736" y2="364" stroke="#94a3b8" stroke-width="3" marker-end="url(#heq-arrow)" />
+  <line x1="438" y1="364" x2="438" y2="118" stroke="#94a3b8" stroke-width="3" marker-end="url(#heq-arrow)" />
+
+  <!-- 5-Stage Heating Curve Path -->
+  <!-- 1: Solid (-20 -> 0), 2: Melting plateau (0), 3: Liquid (0 -> 100), 4: Boiling plateau (100), 5: Vapor (>100) -->
+  <polyline
+    points="446,342 478,308 534,308 584,186 688,186 720,136"
+    fill="none"
+    stroke="#f97316"
+    stroke-width="6"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    filter="url(#heq-glow)"
+  />
+
+  <!-- Plateau dashed reference lines -->
+  <line x1="438" y1="308" x2="534" y2="308" stroke="#38bdf8" stroke-width="2" stroke-dasharray="6 5" />
+  <line x1="438" y1="186" x2="688" y2="186" stroke="#fbbf24" stroke-width="2" stroke-dasharray="6 5" />
+
+  <!-- Plateau labels -->
+  <text x="506" y="294" text-anchor="middle" fill="#7dd3fc" font-size="20" font-weight="700">0°C (mLf)</text>
+  <text x="636" y="170" text-anchor="middle" fill="#fde68a" font-size="20" font-weight="700">100°C (mLv)</text>
+
+  <!-- Axis titles -->
+  <text x="588" y="400" text-anchor="middle" fill="#cbd5e1" font-size="21" font-weight="700">Heat Q (kJ)</text>
+  <text x="416" y="142" text-anchor="middle" fill="#cbd5e1" font-size="21" font-weight="700">T</text>
+
+  <!-- Bottom Banner Label -->
+  <text x="400" y="464" text-anchor="middle" fill="#cbd5e1" font-size="20" font-weight="600" letter-spacing="1.2">SPECIFIC HEAT &amp; PHASE CHANGE</text>
+</svg>

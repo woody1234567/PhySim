@@ -1,5 +1,7 @@
 # 熱平衡、比熱與相變化（加熱曲線）
 
+> **狀態：已實作** — [`app/pages/Chapter/HeatEquilibriumSpecificHeat.vue`](../../app/pages/Chapter/HeatEquilibriumSpecificHeat.vue)
+
 - **適用階段**：國中理化、高中物理／化學（必修熱學與能量）
 - **核心概念**：
   $$Q = m s \Delta T, \qquad Q = m L \quad (\text{熔化熱／汽化熱})$$
