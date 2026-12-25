@@ -14,10 +14,10 @@ All `.glb` mesh files in this directory are free assets sourced from [Polyfork](
 | `oak-barrel.glb` | Oak Barrel by Polyfork | 666 | https://polyfork.dev/asset/oak-barrel-b65311 | `Incline.vue`, `Buoyancy.vue` |
 | `cannonball.glb` | Cannonball by Polyfork | 338 | https://polyfork.dev/asset/cannonball-f87cdc | `Pendulum.vue`, `Projectile.vue`, `BowlSimulation.vue`, `Buoyancy.vue`, `collision.vue` |
 | `brass-and-glass-railing.glb` | Brass and Glass Railing Run by Polyfork | 504 | https://polyfork.dev/asset/brass-and-glass-railing-e6a84e | `Pendulum.vue`, `BowlSimulation.vue`, `collision.vue`, `SimpleHarmonicMotion.vue` |
-| `globe-lamp.glb` | Globe Lamp by Polyfork | 486 | https://polyfork.dev/asset/globe-lamp-346cb6 | `Pendulum.vue`, `BowlSimulation.vue`, `IdealGasSimulation.vue`, `Buoyancy.vue`, `collision.vue`, `RutherfordScattering.vue`, `AngularMomentumConservation.vue` |
+| `globe-lamp.glb` | Globe Lamp by Polyfork | 486 | https://polyfork.dev/asset/globe-lamp-346cb6 | `Pendulum.vue`, `BowlSimulation.vue`, `IdealGasSimulation.vue`, `Buoyancy.vue`, `collision.vue`, `RutherfordScattering.vue`, `AngularMomentumConservation.vue`, `AtwoodMachinePulleys.vue` |
 | `display-plinth.glb` | Display Plinth by Polyfork | 172 | https://polyfork.dev/asset/display-plinth-7360f7 | `Pendulum.vue`, `BowlSimulation.vue`, `collision.vue`, `SimpleHarmonicMotion.vue`, `RutherfordScattering.vue` |
 | `station-clock-post.glb` | Station Clock Post by Polyfork | 880 | https://polyfork.dev/asset/station-clock-post-eaaf63 | `Pendulum.vue` |
-| `teaching-board.glb` | Teaching Board by Polyfork | 382 | https://polyfork.dev/asset/teaching-board-7ba611 | `Pendulum.vue`, `BowlSimulation.vue`, `IdealGasSimulation.vue`, `Buoyancy.vue`, `collision.vue`, `SimpleHarmonicMotion.vue`, `RutherfordScattering.vue`, `RollingMomentOfInertia.vue`, `AngularMomentumConservation.vue` |
+| `teaching-board.glb` | Teaching Board by Polyfork | 382 | https://polyfork.dev/asset/teaching-board-7ba611 | `Pendulum.vue`, `BowlSimulation.vue`, `IdealGasSimulation.vue`, `Buoyancy.vue`, `collision.vue`, `SimpleHarmonicMotion.vue`, `RutherfordScattering.vue`, `RollingMomentOfInertia.vue`, `AngularMomentumConservation.vue`, `AtwoodMachinePulleys.vue` |
 | `marble-inlay-floor-tile.glb` | Marble Inlay Floor Tile by Polyfork | 368 | https://polyfork.dev/asset/marble-inlay-floor-tile-12f451 | `Pendulum.vue`, `BowlSimulation.vue`, `collision.vue` |
 | `granite-plaza-bench.glb` | Granite Plaza Bench by Polyfork | 406 | https://polyfork.dev/asset/granite-plaza-bench-bd4b97 | `Pendulum.vue`, `PhysicsDoppler.vue`, `BowlSimulation.vue`, `collision.vue` |
 | `ambulance-van.glb` | Ambulance Van by Polyfork | 1,656 | https://polyfork.dev/asset/ambulance-van-29919a | `PhysicsDoppler.vue` |
@@ -36,11 +36,11 @@ All `.glb` mesh files in this directory are free assets sourced from [Polyfork](
 | `nav-beacon.glb` | Nav Beacon by Polyfork | 556 | https://polyfork.dev/asset/nav-beacon-1211c9 | `ThreeBodySimulation.vue`, `RutherfordScattering.vue` |
 | `celestial-beacon.glb` | Celestial Beacon by Polyfork | 782 | https://polyfork.dev/asset/celestial-beacon-1cea46 | `ThreeBodySimulation.vue`, `RutherfordScattering.vue` |
 | `lab-floor-tile.glb` | Lab Floor Tile by Polyfork | 118 | https://polyfork.dev/asset/lab-floor-tile-ad0da8 | `IdealGasSimulation.vue`, `SimpleHarmonicMotion.vue`, `RutherfordScattering.vue` |
-| `lab-bench.glb` | Lab Bench by Polyfork | 594 | https://polyfork.dev/asset/lab-bench-740e7b | `IdealGasSimulation.vue`, `SimpleHarmonicMotion.vue`, `RutherfordScattering.vue`, `AngularMomentumConservation.vue` |
+| `lab-bench.glb` | Lab Bench by Polyfork | 594 | https://polyfork.dev/asset/lab-bench-740e7b | `IdealGasSimulation.vue`, `SimpleHarmonicMotion.vue`, `RutherfordScattering.vue`, `AngularMomentumConservation.vue`, `AtwoodMachinePulleys.vue` |
 | `oscilloscope-bench-station.glb` | Oscilloscope Bench Station by Polyfork | 740 | https://polyfork.dev/asset/oscilloscope-bench-station-495b09 | `IdealGasSimulation.vue`, `SimpleHarmonicMotion.vue`, `RutherfordScattering.vue`, `AngularMomentumConservation.vue` |
 | `gauge-and-valve-panel.glb` | Gauge and valve panel by Polyfork | 750 | https://polyfork.dev/asset/gauge-and-valve-panel-f2164c | `IdealGasSimulation.vue`, `SimpleHarmonicMotion.vue`, `RutherfordScattering.vue` |
 | `medical-gas-cylinder.glb` | Medical Gas Cylinder by Polyfork | 522 | https://polyfork.dev/asset/medical-gas-cylinder-a2d6a7 | `IdealGasSimulation.vue`, `RutherfordScattering.vue` |
-| `lab-stool.glb` | Lab Stool by Polyfork | 642 | https://polyfork.dev/asset/lab-stool-022713 | `IdealGasSimulation.vue`, `SimpleHarmonicMotion.vue`, `RutherfordScattering.vue` |
+| `lab-stool.glb` | Lab Stool by Polyfork | 642 | https://polyfork.dev/asset/lab-stool-022713 | `IdealGasSimulation.vue`, `SimpleHarmonicMotion.vue`, `RutherfordScattering.vue`, `AtwoodMachinePulleys.vue` |
 | `mooring-buoy.glb` | Mooring Buoy by Polyfork | 1,130 | https://polyfork.dev/asset/mooring-buoy-41c141 | `Buoyancy.vue` |
 | `rubber-duck.glb` | Rubber Duck by Polyfork | 600 | https://polyfork.dev/asset/rubber-duck-e41831 | `Buoyancy.vue` |
 | `lifebuoy-on-a-post.glb` | Lifebuoy on a Post by Polyfork | 837 | https://polyfork.dev/asset/lifebuoy-on-a-post-57421b | `Buoyancy.vue` |

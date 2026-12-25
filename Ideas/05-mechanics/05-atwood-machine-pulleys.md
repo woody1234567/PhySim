@@ -1,5 +1,7 @@
 # 滑輪系統與阿特伍德機（張力與加速度）
 
+> **狀態：已實作** — [`app/pages/Chapter/AtwoodMachinePulleys.vue`](../../app/pages/Chapter/AtwoodMachinePulleys.vue)
+
 - **適用階段**：國中理化、高中物理（必修／選修牛頓力學）
 - **核心概念**：
   $$a = \frac{m_2 - m_1}{m_1 + m_2} g, \qquad T = \frac{2 m_1 m_2}{m_1 + m_2} g$$

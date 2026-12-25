@@ -115,7 +115,42 @@ export const SIM_CATEGORIES: SimulationCategory[] = [
 ];
 
 export const SIMULATIONS: SimulationItem[] = [
-  // Classical Mechanics (10)
+  // Classical Mechanics (11)
+  {
+    id: "atwood-machine-pulleys",
+    title: {
+      en: "Atwood Machine & Pulley Systems",
+      "zh-TW": "滑輪系統與阿特伍德機",
+    },
+    description: {
+      en: "Switch between Atwood machine, tabletop drag with friction, 2:1 movable pulley, and 3:1 compound tackle. Compare tension T, weights mg, acceleration, and mechanical advantage.",
+      "zh-TW": "切換阿特伍德機、桌面摩擦拖曳、2:1 單動滑輪與 3:1 複合滑輪組，透過 3D 隔離體受力箭頭即時比較張力 T、重力 mg、加速度與省力倍率。",
+    },
+    image: "/images/sims/atwood-machine-pulleys.svg",
+    to: "/Chapter/AtwoodMachinePulleys",
+    icon: "lucide:arrow-down-up",
+    category: "mechanics",
+    keywords: [
+      "atwood machine",
+      "pulley",
+      "tension",
+      "newton second law",
+      "free body diagram",
+      "movable pulley",
+      "mechanical advantage",
+      "friction",
+      "阿特伍德機",
+      "滑輪",
+      "定滑輪",
+      "動滑輪",
+      "滑輪組",
+      "張力",
+      "加速度",
+      "牛頓第二定律",
+      "隔離體",
+      "省力",
+    ],
+  },
   {
     id: "angular-momentum-conservation",
     title: {

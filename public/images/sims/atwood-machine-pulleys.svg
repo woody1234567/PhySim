@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+  <defs>
+    <linearGradient id="atwood-machine-pulleys-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0b1120" />
+      <stop offset="55%" stop-color="#0f172a" />
+      <stop offset="100%" stop-color="#080d1a" />
+    </linearGradient>
+    <pattern id="atwood-machine-pulleys-grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#94a3b8" stroke-width="1" stroke-opacity="0.07" />
+    </pattern>
+    <filter id="atwood-machine-pulleys-glow" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="4" result="blur" />
+      <feMerge>
+        <feMergeNode in="blur" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+    <marker id="atwood-machine-pulleys-arr-sky" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8" />
+    </marker>
+    <marker id="atwood-machine-pulleys-arr-rose" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#f43f5e" />
+    </marker>
+    <marker id="atwood-machine-pulleys-arr-emerald" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#34d399" />
+    </marker>
+  </defs>
+
+  <rect width="800" height="500" fill="url(#atwood-machine-pulleys-bg)" />
+  <rect width="800" height="500" fill="url(#atwood-machine-pulleys-grid)" />
+
+  <!-- Overhead Gantry Support Beam -->
+  <line x1="250" y1="62" x2="550" y2="62" stroke="#475569" stroke-width="14" stroke-linecap="round" />
+  <line x1="400" y1="62" x2="400" y2="146" stroke="#64748b" stroke-width="10" stroke-linecap="round" />
+
+  <!-- Rope Segments -->
+  <line x1="336" y1="146" x2="336" y2="232" stroke="#fde68a" stroke-width="4.5" />
+  <line x1="464" y1="146" x2="464" y2="324" stroke="#fde68a" stroke-width="4.5" />
+  <path d="M 336 146 A 64 64 0 0 1 464 146" fill="none" stroke="#fde68a" stroke-width="4.5" />
+
+  <!-- Pulley Wheel -->
+  <circle cx="400" cy="146" r="64" fill="#1e293b" stroke="#94a3b8" stroke-width="8" filter="url(#atwood-machine-pulleys-glow)" />
+  <line x1="344" y1="146" x2="456" y2="146" stroke="#fbbf24" stroke-width="4" />
+  <line x1="400" y1="90" x2="400" y2="202" stroke="#fbbf24" stroke-width="4" />
+  <circle cx="400" cy="146" r="14" fill="#0f172a" stroke="#e2e8f0" stroke-width="3" />
+
+  <!-- Left Mass m1 (lighter, rising) -->
+  <rect x="304" y="232" width="64" height="58" rx="8" fill="#0284c7" stroke="#bae6fd" stroke-width="2.5" filter="url(#atwood-machine-pulleys-glow)" />
+  <text x="336" y="268" text-anchor="middle" fill="#f8fafc" font-size="22" font-weight="700">m₁</text>
+
+  <!-- FBD on m1 -->
+  <line x1="336" y1="226" x2="336" y2="164" stroke="#38bdf8" stroke-width="4.5" marker-end="url(#atwood-machine-pulleys-arr-sky)" />
+  <text x="316" y="190" text-anchor="end" fill="#7dd3fc" font-size="22" font-weight="700" font-style="italic">T</text>
+  <line x1="336" y1="294" x2="336" y2="342" stroke="#f43f5e" stroke-width="4.5" marker-end="url(#atwood-machine-pulleys-arr-rose)" />
+  <text x="316" y="340" text-anchor="end" fill="#fda4af" font-size="20" font-weight="700" font-style="italic">m₁g</text>
+  <line x1="274" y1="280" x2="274" y2="226" stroke="#34d399" stroke-width="4.5" marker-end="url(#atwood-machine-pulleys-arr-emerald)" />
+  <text x="256" y="256" text-anchor="end" fill="#6ee7b7" font-size="22" font-weight="700" font-style="italic">a</text>
+
+  <!-- Right Mass m2 (heavier, falling) -->
+  <rect x="424" y="324" width="80" height="72" rx="10" fill="#ea580c" stroke="#fed7aa" stroke-width="2.5" filter="url(#atwood-machine-pulleys-glow)" />
+  <text x="464" y="368" text-anchor="middle" fill="#fff7ed" font-size="24" font-weight="700">m₂</text>
+
+  <!-- FBD on m2 -->
+  <line x1="464" y1="318" x2="464" y2="256" stroke="#38bdf8" stroke-width="4.5" marker-end="url(#atwood-machine-pulleys-arr-sky)" />
+  <text x="484" y="280" text-anchor="start" fill="#7dd3fc" font-size="22" font-weight="700" font-style="italic">T</text>
+  <line x1="464" y1="400" x2="464" y2="444" stroke="#f43f5e" stroke-width="5" marker-end="url(#atwood-machine-pulleys-arr-rose)" />
+  <text x="484" y="438" text-anchor="start" fill="#fda4af" font-size="20" font-weight="700" font-style="italic">m₂g</text>
+  <line x1="534" y1="332" x2="534" y2="390" stroke="#34d399" stroke-width="4.5" marker-end="url(#atwood-machine-pulleys-arr-emerald)" />
+  <text x="552" y="368" text-anchor="start" fill="#6ee7b7" font-size="22" font-weight="700" font-style="italic">a</text>
+
+  <!-- Formula pills -->
+  <rect x="34" y="34" width="212" height="52" rx="14" fill="#1e293b" fill-opacity="0.92" stroke="#10b981" stroke-opacity="0.5" stroke-width="2" />
+  <text x="140" y="67" text-anchor="middle" fill="#a7f3d0" font-size="20" font-weight="700">a = (m₂−m₁)g / Σm</text>
+
+  <rect x="554" y="34" width="212" height="52" rx="14" fill="#1e293b" fill-opacity="0.92" stroke="#38bdf8" stroke-opacity="0.5" stroke-width="2" />
+  <text x="660" y="67" text-anchor="middle" fill="#bae6fd" font-size="20" font-weight="700">T = 2m₁m₂g / Σm</text>
+
+  <!-- Bottom title -->
+  <text x="400" y="468" text-anchor="middle" fill="#cbd5e1" font-size="19" font-weight="600" letter-spacing="1.2">ATWOOD MACHINE &amp; PULLEY SYSTEMS</text>
+</svg>

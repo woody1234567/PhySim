@@ -37,7 +37,7 @@
    - [x] [垂直圓周運動（雲霄飛車／繩繫小球）](./05-mechanics/02-vertical-circular-motion.md) — 已實作：[`VerticalCircularMotion.vue`](../app/pages/Chapter/VerticalCircularMotion.vue)
    - [x] [轉動慣量與斜面滾動賽跑](./05-mechanics/03-rolling-moment-of-inertia.md) — 已實作：[`RollingMomentOfInertia.vue`](../app/pages/Chapter/RollingMomentOfInertia.vue)
    - [x] [角動量守恆（旋轉圓盤與滑冰者效應）](./05-mechanics/04-angular-momentum-conservation.md) — 已實作：[`AngularMomentumConservation.vue`](../app/pages/Chapter/AngularMomentumConservation.vue)
-   - [ ] [滑輪系統與阿特伍德機（張力與加速度）](./05-mechanics/05-atwood-machine-pulleys.md)
+   - [x] [滑輪系統與阿特伍德機（張力與加速度）](./05-mechanics/05-atwood-machine-pulleys.md) — 已實作：[`AtwoodMachinePulleys.vue`](../app/pages/Chapter/AtwoodMachinePulleys.vue)
 6. [06 - 流體與熱力學（Fluids & Thermodynamics）](./06-fluids-and-thermodynamics/README.md)
    - [ ] [熱平衡、比熱與相變化（加熱曲線）](./06-fluids-and-thermodynamics/01-heat-equilibrium-specific-heat.md)
    - [ ] [卡諾熱機與 PV 循環圖](./06-fluids-and-thermodynamics/02-carnot-heat-engine.md)
@@ -56,6 +56,6 @@
 
 目前 8 大分類、共 **33 項企劃**：
 
-- 已實作：**19** 項
-- 待實作（高中核心）：**10** 項（`01`–`07`）
+- 已實作：**20** 項
+- 待實作（高中核心）：**9** 項（`01`–`07`）
 - 待實作（進階延伸）：**4** 項（`08-advanced-topics`）
