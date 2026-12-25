@@ -23,7 +23,7 @@
    - [x] [雙波源干涉（水波槽）](./03-waves-and-sound/02-two-source-interference.md) — 已實作：[`TwoSourceInterference.vue`](../app/pages/Chapter/TwoSourceInterference.vue)
 4. [04 - 近代物理（Modern Physics）](./04-modern-physics/README.md)
    - [x] [光電效應](./04-modern-physics/01-photoelectric-effect.md) — 已實作：[`PhotoelectricEffect.vue`](../app/pages/Chapter/PhotoelectricEffect.vue)
-   - [ ] [波耳氫原子能階躍遷](./04-modern-physics/02-bohr-hydrogen-atom.md)
+   - [x] [波耳氫原子能階躍遷](./04-modern-physics/02-bohr-hydrogen-atom.md) — 已實作：[`BohrHydrogenAtom.vue`](../app/pages/Chapter/BohrHydrogenAtom.vue)
 5. [05 - 國中力學基礎與進階（Mechanics）](./05-mechanics/README.md)
    - [ ] [力矩與槓桿平衡（翹翹板）](./05-mechanics/01-torque-and-lever.md)
    - [ ] [垂直圓周運動（雲霄飛車／繩繫小球）](./05-mechanics/02-vertical-circular-motion.md)

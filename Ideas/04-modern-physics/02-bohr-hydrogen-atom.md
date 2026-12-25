@@ -1,4 +1,6 @@
-# 波耳氫原子能階躍遷
+# 波耳氫原子能階躍遷 ✅ 已完成
+
+> 已實作頁面：[`app/pages/Chapter/BohrHydrogenAtom.vue`](../../app/pages/Chapter/BohrHydrogenAtom.vue)（路由：`/Chapter/BohrHydrogenAtom`）
 
 - **適用階段**：高中物理（近代物理）
 - **核心概念**：
