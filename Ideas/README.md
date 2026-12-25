@@ -20,7 +20,7 @@
    - [x] [折射定律與全反射（斯乃爾定律）](./02-optics/01-snells-law.md) — 已實作：[`SnellsLaw.vue`](../app/pages/Chapter/SnellsLaw.vue)
    - [x] [薄透鏡與面鏡成像](./02-optics/02-thin-lens.md) — 已實作：[`ThinLens.vue`](../app/pages/Chapter/ThinLens.vue)
    - [x] [楊氏雙狹縫干涉](./02-optics/03-double-slit-interference.md) — 已實作：[`DoubleSlitInterference.vue`](../app/pages/Chapter/DoubleSlitInterference.vue)
-   - [ ] [單狹縫繞射與繞射光柵](./02-optics/04-single-slit-diffraction.md)
+   - [x] [單狹縫繞射與繞射光柵](./02-optics/04-single-slit-diffraction.md) — 已實作：[`SingleSlitDiffraction.vue`](../app/pages/Chapter/SingleSlitDiffraction.vue)
    - [ ] [三稜鏡色散與彩虹成因](./02-optics/05-prism-dispersion-rainbow.md)
 3. [03 - 波動與聲學（Waves & Sound）](./03-waves-and-sound/README.md)
    - [x] [波的疊加與駐波（弦振動／氣柱共鳴）](./03-waves-and-sound/01-standing-waves.md) — 已實作：[`StandingWaves.vue`](../app/pages/Chapter/StandingWaves.vue)
@@ -56,6 +56,6 @@
 
 目前 8 大分類、共 **33 項企劃**：
 
-- 已實作：**15** 項
-- 待實作（高中核心）：**14** 項（`01`–`07`）
+- 已實作：**16** 項
+- 待實作（高中核心）：**13** 項（`01`–`07`）
 - 待實作（進階延伸）：**4** 項（`08-advanced-topics`）

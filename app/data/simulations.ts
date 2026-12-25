@@ -729,7 +729,49 @@ export const SIMULATIONS: SimulationItem[] = [
     ],
   },
 
-  // Optics (5)
+  // Optics (6)
+  {
+    id: "single-slit-diffraction",
+    title: {
+      en: "Single-Slit Diffraction & Grating",
+      "zh-TW": "單狹縫繞射與繞射光柵",
+    },
+    description: {
+      en: "Compare single-slit diffraction, double-slit interference, and N-slit gratings (N = 3–50) with Huygens wavelets, white-light dispersion, and a 2λL/a vs λL/a width ruler.",
+      "zh-TW": "並置比較單狹縫繞射、雙狹縫干涉與多縫繞射光柵（N = 3–50），呈現惠更斯波前、白光光譜色散與 2λL/a vs λL/a 亮帶寬度量尺。",
+    },
+    image: "/images/sims/single-slit-diffraction.svg",
+    to: "/Chapter/SingleSlitDiffraction",
+    icon: "lucide:scan-barcode",
+    category: "optics",
+    keywords: [
+      "single slit",
+      "diffraction",
+      "grating",
+      "diffraction grating",
+      "sinc",
+      "huygens",
+      "central maximum",
+      "dark fringe",
+      "double slit",
+      "white light dispersion",
+      "spectrum",
+      "wave optics",
+      "optics",
+      "單狹縫",
+      "繞射",
+      "繞射光柵",
+      "光柵",
+      "中央亮帶",
+      "暗紋",
+      "惠更斯",
+      "雙狹縫",
+      "白光色散",
+      "光譜",
+      "波動光學",
+      "光學",
+    ],
+  },
   {
     id: "thin-film-interference",
     title: {

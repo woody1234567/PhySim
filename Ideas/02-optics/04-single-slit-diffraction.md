@@ -1,5 +1,7 @@
 # 單狹縫繞射與繞射光柵
 
+> **狀態：已實作** — [`app/pages/Chapter/SingleSlitDiffraction.vue`](../../app/pages/Chapter/SingleSlitDiffraction.vue)
+
 - **適用階段**：高中物理（選修物理 III 波動光學）
 - **核心概念**：
   $$a \sin\theta = m\lambda \quad (m = \pm 1, \pm 2, \dots \text{，單狹縫暗紋})$$
