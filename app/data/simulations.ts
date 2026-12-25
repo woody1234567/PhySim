@@ -107,8 +107,8 @@ export const SIM_CATEGORIES: SimulationCategory[] = [
       "zh-TW": "近代與原子物理",
     },
     description: {
-      en: "Atomic structure and charged-particle scattering under Coulomb forces.",
-      "zh-TW": "原子核結構與庫侖斥力作用下的帶電粒子散射。",
+      en: "Atomic structure, quantum light emission, and charged-particle scattering.",
+      "zh-TW": "原子核結構、量子光電效應與庫侖斥力作用下的帶電粒子散射。",
     },
     icon: "lucide:atom",
   },
@@ -485,7 +485,44 @@ export const SIMULATIONS: SimulationItem[] = [
     ],
   },
 
-  // Modern & Atomic Physics (1)
+  // Modern & Atomic Physics (2)
+  {
+    id: "photoelectric-effect",
+    title: {
+      en: "Photoelectric Effect",
+      "zh-TW": "光電效應",
+    },
+    description: {
+      en: "Explore photon emission, work functions, stopping potential, and live I-V and Kmax-f curves in a 3D quartz phototube.",
+      "zh-TW": "在 3D 石英真空光電管中調整波長、光強度、金屬功函數與偏壓，觀察光子撞擊、截止電壓與即時 I-V / Kmax-f 曲線。",
+    },
+    image: "/images/sims/photoelectric-effect.svg",
+    to: "/Chapter/PhotoelectricEffect",
+    icon: "lucide:zap",
+    category: "modern-physics",
+    keywords: [
+      "photoelectric",
+      "photon",
+      "electron",
+      "work function",
+      "stopping potential",
+      "einstein",
+      "planck",
+      "quantum",
+      "uv",
+      "threshold",
+      "光電效應",
+      "光子",
+      "光電子",
+      "功函數",
+      "截止電壓",
+      "截止頻率",
+      "愛因斯坦",
+      "普朗克",
+      "近代物理",
+      "紫外光",
+    ],
+  },
   {
     id: "rutherford",
     title: {

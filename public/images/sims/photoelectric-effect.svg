@@ -1,0 +1,132 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+  <defs>
+    <linearGradient id="pe-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#07101f" />
+      <stop offset="55%" stop-color="#0b172e" />
+      <stop offset="100%" stop-color="#060c18" />
+    </linearGradient>
+    <pattern id="pe-grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#94a3b8" stroke-width="1" stroke-opacity="0.07" />
+    </pattern>
+    <linearGradient id="pe-tube" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#94a3b8" stop-opacity="0.18" />
+      <stop offset="28%" stop-color="#e2e8f0" stop-opacity="0.06" />
+      <stop offset="80%" stop-color="#38bdf8" stop-opacity="0.08" />
+      <stop offset="100%" stop-color="#cbd5e1" stop-opacity="0.18" />
+    </linearGradient>
+    <linearGradient id="pe-cathode" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#64748b" />
+      <stop offset="50%" stop-color="#e2e8f0" />
+      <stop offset="100%" stop-color="#94a3b8" />
+    </linearGradient>
+    <linearGradient id="pe-beam" x1="0.8" y1="0" x2="0.1" y2="1">
+      <stop offset="0%" stop-color="#a855f7" stop-opacity="0.48" />
+      <stop offset="100%" stop-color="#7c3aed" stop-opacity="0.08" />
+    </linearGradient>
+    <radialGradient id="pe-electron-glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#e0f2fe" />
+      <stop offset="40%" stop-color="#22d3ee" />
+      <stop offset="100%" stop-color="#0284c7" stop-opacity="0" />
+    </radialGradient>
+    <radialGradient id="pe-hit-glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#f5d0fe" stop-opacity="0.95" />
+      <stop offset="45%" stop-color="#a855f7" stop-opacity="0.55" />
+      <stop offset="100%" stop-color="#7c3aed" stop-opacity="0" />
+    </radialGradient>
+    <filter id="pe-glow" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="5" result="blur" />
+      <feMerge>
+        <feMergeNode in="blur" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+    <marker id="pe-arr-e" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#67e8f9" />
+    </marker>
+    <marker id="pe-arr-field" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#34d399" fill-opacity="0.65" />
+    </marker>
+  </defs>
+
+  <!-- Background -->
+  <rect width="800" height="500" fill="url(#pe-bg)" />
+  <rect width="800" height="500" fill="url(#pe-grid)" />
+  <rect x="36" y="36" width="728" height="428" rx="12" fill="none" stroke="#475569" stroke-width="2" stroke-opacity="0.4" />
+
+  <!-- Subtle Vacuum Quartz Tube -->
+  <rect x="116" y="136" width="568" height="228" rx="114" fill="url(#pe-tube)" stroke="#64748b" stroke-width="2.5" stroke-opacity="0.55" />
+  <line x1="210" y1="152" x2="590" y2="152" stroke="#f8fafc" stroke-width="2" stroke-opacity="0.16" stroke-linecap="round" />
+
+  <!-- External Circuit Wires -->
+  <path d="M 152 250 L 76 250 L 76 410 L 330 410" fill="none" stroke="#475569" stroke-width="5" stroke-linejoin="round" />
+  <path d="M 648 250 L 724 250 L 724 410 L 470 410" fill="none" stroke="#475569" stroke-width="5" stroke-linejoin="round" />
+  <!-- DC Source / Ammeter box -->
+  <rect x="330" y="384" width="140" height="52" rx="10" fill="#0f172a" stroke="#38bdf8" stroke-width="2" />
+  <text x="400" y="418" text-anchor="middle" fill="#38bdf8" font-size="22" font-weight="700">V · μA</text>
+
+  <!-- Incident UV Photon Beam Cone -->
+  <polygon points="349,71 375,99 194,304 194,190" fill="url(#pe-beam)" />
+
+  <!-- Photon Lamp Housing -->
+  <g transform="translate(376, 72) rotate(47)">
+    <rect x="-24" y="-26" width="48" height="36" rx="8" fill="#334155" stroke="#94a3b8" stroke-width="2" />
+    <rect x="-20" y="8" width="40" height="8" rx="3" fill="#c084fc" />
+  </g>
+
+  <!-- Photon Wave Packets -->
+  <g filter="url(#pe-glow)" fill="none" stroke="#d8b4fe" stroke-width="3.2" stroke-linecap="round">
+    <path d="M 332 108 Q 316 116 320 130 Q 324 144 306 150 Q 290 156 294 170" />
+    <path d="M 278 182 Q 262 190 266 204 Q 270 218 252 224 Q 236 230 240 244" />
+    <path d="M 358 118 Q 344 130 348 144 Q 352 158 336 168" stroke="#a855f7" stroke-opacity="0.85" />
+    <path d="M 310 198 Q 296 210 300 224 Q 304 238 288 248" stroke="#a855f7" stroke-opacity="0.85" />
+  </g>
+
+  <!-- Impact Glow on Cathode -->
+  <circle cx="194" cy="246" r="38" fill="url(#pe-hit-glow)" />
+
+  <!-- Cathode (Emitter Plate) -->
+  <rect x="166" y="178" width="28" height="144" rx="8" fill="url(#pe-cathode)" stroke="#f59e0b" stroke-width="3" />
+  <!-- Anode (Collector Plate) -->
+  <rect x="606" y="178" width="28" height="144" rx="8" fill="#475569" stroke="#38bdf8" stroke-width="2.5" />
+
+  <!-- Subtle Electric Field Arrows -->
+  <g stroke="#34d399" stroke-opacity="0.45" stroke-width="2" stroke-dasharray="6 6">
+    <line x1="560" y1="205" x2="435" y2="205" marker-end="url(#pe-arr-field)" />
+    <line x1="560" y1="295" x2="435" y2="295" marker-end="url(#pe-arr-field)" />
+  </g>
+
+  <!-- Photoelectron Trails and Particles -->
+  <g filter="url(#pe-glow)">
+    <path d="M 206 226 Q 360 196 542 212" fill="none" stroke="#22d3ee" stroke-width="3" stroke-opacity="0.72" marker-end="url(#pe-arr-e)" />
+    <path d="M 208 250 Q 370 250 568 250" fill="none" stroke="#67e8f9" stroke-width="3.4" stroke-opacity="0.85" marker-end="url(#pe-arr-e)" />
+    <path d="M 206 276 Q 350 302 496 286" fill="none" stroke="#38bdf8" stroke-width="2.8" stroke-opacity="0.65" marker-end="url(#pe-arr-e)" />
+  </g>
+
+  <g class="pe-electrons">
+    <circle cx="318" cy="212" r="20" fill="url(#pe-electron-glow)" />
+    <circle cx="318" cy="212" r="7" fill="#e0f2fe" />
+    <circle cx="430" cy="250" r="24" fill="url(#pe-electron-glow)" />
+    <circle cx="430" cy="250" r="8" fill="#e0f2fe" />
+    <circle cx="534" cy="250" r="19" fill="url(#pe-electron-glow)" />
+    <circle cx="534" cy="250" r="6.5" fill="#e0f2fe" />
+    <circle cx="386" cy="291" r="18" fill="url(#pe-electron-glow)" />
+    <circle cx="386" cy="291" r="6" fill="#bae6fd" />
+  </g>
+
+  <!-- Key Labels -->
+  <text x="180" y="160" text-anchor="middle" fill="#fde68a" font-size="22" font-weight="700">W₀</text>
+  <text x="620" y="160" text-anchor="middle" fill="#7dd3fc" font-size="22" font-weight="700">e⁻</text>
+  <text x="468" y="88" fill="#e9d5ff" font-size="24" font-weight="700">hf</text>
+
+  <!-- Formula Pill (Top-Left) -->
+  <g transform="translate(56, 56)">
+    <rect width="234" height="50" rx="12" fill="#0f172a" fill-opacity="0.9" stroke="#22d3ee" stroke-width="2" />
+    <text x="117" y="33" text-anchor="middle" fill="#f8fafc" font-size="23" font-weight="700">Kₘₐₓ = hf − W₀</text>
+  </g>
+
+  <!-- Threshold Equation (Top-Right) -->
+  <g transform="translate(580, 56)">
+    <rect width="164" height="46" rx="12" fill="#0f172a" fill-opacity="0.82" stroke="#a855f7" stroke-width="2" />
+    <text x="82" y="31" text-anchor="middle" fill="#e9d5ff" font-size="21" font-weight="700">hf₀ = W₀</text>
+  </g>
+</svg>
