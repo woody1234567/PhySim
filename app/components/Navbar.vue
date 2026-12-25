@@ -31,9 +31,6 @@
             </button>
           </li>
           <li>
-            <NuxtLink to="/about">{{ t.nav.contact }}</NuxtLink>
-          </li>
-          <li>
             <button
               type="button"
               class="flex items-center gap-2"
@@ -82,9 +79,6 @@
         </li>
         <li>
           <NuxtLink to="/about">{{ t.nav.about }}</NuxtLink>
-        </li>
-        <li>
-          <NuxtLink to="/about">{{ t.nav.contact }}</NuxtLink>
         </li>
       </ul>
 
