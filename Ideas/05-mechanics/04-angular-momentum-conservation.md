@@ -1,5 +1,7 @@
 # 角動量守恆（旋轉圓盤與滑冰者效應）
 
+> **狀態：已實作** — [`app/pages/Chapter/AngularMomentumConservation.vue`](../../app/pages/Chapter/AngularMomentumConservation.vue)
+
 - **適用階段**：高中物理（選修力學／轉動）、大學普通物理
 - **核心概念**：
   $$L = I \omega = \text{const}, \qquad K_{\text{rot}} = \frac{1}{2} I \omega^2 = \frac{L^2}{2I}$$

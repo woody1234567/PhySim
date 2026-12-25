@@ -7,5 +7,5 @@ PhySim 的經典力學第一階段主題（力矩與槓桿平衡、垂直圓周�
 - [x] [力矩與槓桿平衡（翹翹板）](./01-torque-and-lever.md) — 已實作：[`TorqueLever.vue`](../../app/pages/Chapter/TorqueLever.vue)
 - [x] [垂直圓周運動（雲霄飛車／繩繫小球）](./02-vertical-circular-motion.md) — 已實作：[`VerticalCircularMotion.vue`](../../app/pages/Chapter/VerticalCircularMotion.vue)
 - [x] [轉動慣量與斜面滾動賽跑](./03-rolling-moment-of-inertia.md) — 已實作：[`RollingMomentOfInertia.vue`](../../app/pages/Chapter/RollingMomentOfInertia.vue)
-- [ ] [角動量守恆（旋轉圓盤與滑冰者效應）](./04-angular-momentum-conservation.md)
+- [x] [角動量守恆（旋轉圓盤與滑冰者效應）](./04-angular-momentum-conservation.md) — 已實作：[`AngularMomentumConservation.vue`](../../app/pages/Chapter/AngularMomentumConservation.vue)
 - [ ] [滑輪系統與阿特伍德機（張力與加速度）](./05-atwood-machine-pulleys.md)

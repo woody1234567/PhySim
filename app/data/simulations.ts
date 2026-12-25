@@ -115,7 +115,40 @@ export const SIM_CATEGORIES: SimulationCategory[] = [
 ];
 
 export const SIMULATIONS: SimulationItem[] = [
-  // Classical Mechanics (9)
+  // Classical Mechanics (10)
+  {
+    id: "angular-momentum-conservation",
+    title: {
+      en: "Angular Momentum Conservation",
+      "zh-TW": "角動量守恆（旋轉圓盤與滑冰者效應）",
+    },
+    description: {
+      en: "Slide masses radially to watch ω surge while L = Iω remains constant, or drop a second disc to compare conserved L against internal work and coupling heat loss.",
+      "zh-TW": "拖曳配重半徑觀察縮臂後 ω 飆升而 L = Iω 守恆，或釋放上方圓盤耦合碰撞，即時拆解內力作功與動能增減。",
+    },
+    image: "/images/sims/angular-momentum-conservation.svg",
+    to: "/Chapter/AngularMomentumConservation",
+    icon: "lucide:orbit",
+    category: "mechanics",
+    keywords: [
+      "angular momentum",
+      "conservation",
+      "moment of inertia",
+      "ice skater effect",
+      "turntable",
+      "rotational kinetic energy",
+      "external torque",
+      "inelastic coupling",
+      "角動量守恆",
+      "角動量",
+      "轉動慣量",
+      "滑冰者效應",
+      "旋轉圓盤",
+      "角速度",
+      "外力矩",
+      "轉動動能",
+    ],
+  },
   {
     id: "rolling-moment-of-inertia",
     title: {
