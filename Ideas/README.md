@@ -19,7 +19,7 @@
    - [x] [薄透鏡與面鏡成像](./02-optics/02-thin-lens.md) — 已實作：[`ThinLens.vue`](../app/pages/Chapter/ThinLens.vue)
    - [x] [楊氏雙狹縫干涉](./02-optics/03-double-slit-interference.md) — 已實作：[`DoubleSlitInterference.vue`](../app/pages/Chapter/DoubleSlitInterference.vue)
 3. [03 - 波動與聲學（Waves & Sound）](./03-waves-and-sound/README.md)
-   - [ ] [波的疊加與駐波（弦振動／氣柱共鳴）](./03-waves-and-sound/01-standing-waves.md)
+   - [x] [波的疊加與駐波（弦振動／氣柱共鳴）](./03-waves-and-sound/01-standing-waves.md) — 已實作：[`StandingWaves.vue`](../app/pages/Chapter/StandingWaves.vue)
    - [ ] [雙波源干涉（水波槽）](./03-waves-and-sound/02-two-source-interference.md)
 4. [04 - 近代物理（Modern Physics）](./04-modern-physics/README.md)
    - [x] [光電效應](./04-modern-physics/01-photoelectric-effect.md) — 已實作：[`PhotoelectricEffect.vue`](../app/pages/Chapter/PhotoelectricEffect.vue)

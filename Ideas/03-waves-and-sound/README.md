@@ -4,5 +4,5 @@
 
 ## 主題列表
 
-- [ ] [波的疊加與駐波（弦振動／氣柱共鳴）](./01-standing-waves.md)
+- [x] [波的疊加與駐波（弦振動／氣柱共鳴）](./01-standing-waves.md) — 已實作：[`StandingWaves.vue`](../../app/pages/Chapter/StandingWaves.vue)
 - [ ] [雙波源干涉（水波槽）](./02-two-source-interference.md)

@@ -1,4 +1,6 @@
-# 波的疊加與駐波（弦振動／氣柱共鳴）
+# 波的疊加與駐波（弦振動／氣柱共鳴） ✅ 已完成
+
+> 已實作頁面：[`app/pages/Chapter/StandingWaves.vue`](../../app/pages/Chapter/StandingWaves.vue)（路由：`/Chapter/StandingWaves`）
 
 - **適用階段**：國中理化、高中物理
 - **核心概念**：

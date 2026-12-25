@@ -239,7 +239,7 @@ export const SIMULATIONS: SimulationItem[] = [
     ],
   },
 
-  // Oscillations & Waves (3)
+  // Oscillations & Waves (4)
   {
     id: "pendulum",
     title: {
@@ -297,6 +297,47 @@ export const SIMULATIONS: SimulationItem[] = [
     icon: "lucide:waves",
     category: "oscillations-waves",
     keywords: ["doppler", "sound", "wave", "frequency", "都卜勒", "聲波", "頻率"],
+  },
+  {
+    id: "standing-waves",
+    title: {
+      en: "Wave Superposition & Standing Waves",
+      "zh-TW": "波的疊加與駐波",
+    },
+    description: {
+      en: "Decompose standing waves into opposing traveling waves across fixed strings, open pipes, and closed pipes with Web Audio pitch synthesis.",
+      "zh-TW": "拆解反向行進波疊加形成駐波的過程，支援兩端固定弦、開管與閉管氣柱共鳴，並提供 Web Audio 即時音高播放。",
+    },
+    image: "/images/sims/standing-waves.svg",
+    to: "/Chapter/StandingWaves",
+    icon: "lucide:audio-waveform",
+    category: "oscillations-waves",
+    keywords: [
+      "standing wave",
+      "superposition",
+      "harmonic",
+      "overtone",
+      "resonance",
+      "string vibration",
+      "air column",
+      "open pipe",
+      "closed pipe",
+      "node",
+      "antinode",
+      "sound",
+      "駐波",
+      "波的疊加",
+      "諧波",
+      "泛音",
+      "基頻",
+      "氣柱共鳴",
+      "弦振動",
+      "開管",
+      "閉管",
+      "波節",
+      "波腹",
+      "聲波",
+    ],
   },
 
   // Gravity & Astronomy (2)
