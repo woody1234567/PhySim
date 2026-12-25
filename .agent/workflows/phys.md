@@ -121,11 +121,11 @@ The component must include:
 1. Three.js 3D rendering
 2. Cannon-es physics simulation
 3. OrbitControls with smooth camera updates
-4. Two-column layout:
-   - Left: 3D simulation canvas (flex-grow)
-   - Right: fixed sidebar (user-resizable)
+4. Responsive layout (follow `.agent/skills/physim-responsive/SKILL.md`):
+   - **Desktop (`lg` / `≥ 1024px`)**: Two-column side-by-side layout — 3D simulation canvas (flex-1) on the left, resizable sidebar on the right with all 3 panels visible
+   - **Mobile & Tablet (`< lg` / `< 1024px`)**: Vertical stacked layout — 3D simulation canvas on top (`h-[46dvh] min-h-[280px] max-h-[440px]`, `touch-none`), tabbed controls below (`Controls` / `Charts` / `Data`)
 
-5. Sidebar is always visible and cannot be hidden
+5. Sidebar (desktop) / Tabbed controls (mobile) are always visible and cannot be hidden
 6. Three collapsible DaisyUI panels (in this exact top-to-bottom order):
    - Control Panel
    - Chart Panel (Analysis Charts — live real-time)
@@ -141,21 +141,34 @@ The component must include:
 14. UI styled using DaisyUI
 15. Icons rendered via Nuxt Icon (`<Icon />`) — never raw inline SVG icon paths or uninstalled UI library buttons
 16. Help Modal with `<MathLatex />` physics explanation and CC BY 4.0 3D asset credits
+17. Bilingual **English (`en`) & Traditional Chinese (`zh-TW`)** i18n support via `useI18n()` (follow `.agent/skills/physim-i18n/SKILL.md`)
+18. Responsive stacked layout with mobile Tab switching (`Controls` / `Charts` / `Data`), anti-overlap flex overlays, touch-friendly controls, and `activeMobileTab` Chart.js resize handling (follow `.agent/skills/physim-responsive/SKILL.md`)
 
 ---
 
 ## Layout and Sidebar Resizing Rules (STRICT)
 
-- Sidebar width is controlled by a draggable vertical divider
-- Cursor must be `col-resize`
-- Minimum sidebar width: 260px
-- Maximum sidebar width:
-  - Static cap: 600px
-  - Dynamic cap: `window.innerWidth - minimumCanvasWidth`
+Follow `.agent/skills/physim-responsive/SKILL.md` for full template and script patterns (modeled on `app/pages/Chapter/Projectile.vue`).
 
-- Minimum canvas width: 300px
+- Use `min-h-[calc(100dvh-4rem)] lg:h-[calc(100dvh-4rem)]` on the outer wrapper so the page fits cleanly below the sticky `Navbar`
+- **Desktop (`lg` / `≥ 1024px`)**:
+  - Sidebar width is controlled by a draggable vertical divider (`hidden lg:flex`, cursor `col-resize`)
+  - Pass width via CSS variable (`:style="{ '--sidebar-w': sidebarWidth + 'px' }"`) consumed by `lg:w-[var(--sidebar-w)]` (never bind inline `style.width`)
+  - Minimum sidebar width: 260px
+  - Maximum sidebar width:
+    - Static cap: 600px
+    - Dynamic cap: `window.innerWidth - minimumCanvasWidth`
+  - Minimum canvas width: 320px
+  - Guard `startResize` / `onResize` / `clampSidebarWidth` with `window.innerWidth >= 1024`
+- **Mobile & Tablet (`< lg` / `< 1024px`)**:
+  - Vertical stack (`flex-col lg:flex-row`) with `touch-none` on `<canvas>`
+  - 3-tab bar (`role="tablist"`, `grid-cols-3 lg:hidden`) switching `activeMobileTab` (`"control" | "chart" | "data"`) using `<Icon name="lucide:..." />`
+  - Hide duplicate `collapse-title` and toggle checkbox below `lg` (`collapse-open lg:collapse-arrow`), and use touch-friendly control sizing (`range-sm lg:range-xs`, `select-sm lg:select-xs`, `btn-sm lg:btn-xs`)
+  - Trigger `nextTick()` + `chartInstance.resize()` + `updateChart()` when switching to the `chart` tab
+- Canvas overlays must use unified flex containers (top bar and bottom bar) so HUD, quick actions, notices, and legends never overlap on narrow viewports
+- Help modal must be viewport-safe (`w-[94vw] max-w-2xl p-4 sm:p-6`, `max-h-[68dvh]` scroll body, `overflow-x-auto` on `<MathLatex />` blocks)
 
-During resizing:
+During desktop resizing:
 
 ```
 canvas width + sidebar width + resizer width ≤ window.innerWidth
@@ -164,7 +177,7 @@ canvas width + sidebar width + resizer width ≤ window.innerWidth
 If the user drags beyond allowed bounds:
 
 - Clamp sidebar width automatically
-- Canvas adjusts via flex-grow
+- Canvas adjusts via `lg:flex-1`
 - Layout must never overflow the viewport
 
 ---
@@ -354,10 +367,21 @@ if (import.meta.client)
 
 ---
 
+## Bilingual i18n Requirement (`en` / `zh-TW`)
+
+All generated pages and simulation components **must** support both English (`en`) and Traditional Chinese (`zh-TW`) using the existing `useI18n()` composable (see `.agent/skills/physim-i18n/SKILL.md`).
+
+- Do **not** hardcode single-language UI copy. Define reactive `isZh` / `ui` dictionaries via `computed()` keyed by `locale.value`.
+- Localize all panel titles, parameter labels, buttons, tooltips, loading/fallback notices, Live Data labels, Help Modal explanations, and Chart.js / canvas labels.
+- Add `watch(locale, ...)` to refresh imperative Chart.js dataset labels, axis titles, and custom `<canvas>` text immediately on language toggle.
+- Use standard Traditional Chinese physics terminology (e.g., 簡諧運動、動量守恆、阻尼係數、摩擦係數) and keep `<MathLatex />` formulas in standard math notation.
+
+---
+
 ## Optional Chapter Registration Checklist
 
 When creating a **new chapter page** under `app/pages/Chapter/<Name>.vue` (not just a standalone component snippet):
 
 - Generate a matching `800×500` SVG schematic under `public/images/sims/<slug>.svg` following `.agent/skills/sim-thumbnail/SKILL.md` and validate it with `node .agent/skills/sim-thumbnail/scripts/validate-svg.mjs`.
-- Register the page in `app/pages/index.vue` (`simulations` array) and `app/components/Navbar.vue` (`chapters` array with a `lucide:*` icon).
-- Run `pnpm build` to verify TypeScript, Vue SFC compilation, and Nitro bundling.
+- Register the page in `app/data/simulations.ts` under the appropriate domain `category` with bilingual `title` / `description` (`en` and `zh-TW`), a `lucide:*` icon, and bilingual search `keywords` (this automatically updates both the homepage domain sections and `SimSearchModal.vue`).
+- Run `pnpm build` (or `./node_modules/.bin/nuxt build`) to verify TypeScript, Vue SFC compilation, and Nitro bundling.

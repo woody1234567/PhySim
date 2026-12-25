@@ -90,17 +90,28 @@ Confirm:
 
 Fix any reported issues and re-run until the command exits with code `0`.
 
-### 5. Wire into `app/pages/index.vue`
+### 5. Wire into `app/data/simulations.ts`
 
-Update (or add) the entry in `simulations` inside
-[index.vue](../../../app/pages/index.vue):
+Update (or add) the entry in `SIMULATIONS` inside
+[`app/data/simulations.ts`](../../../app/data/simulations.ts) with bilingual
+`en` / `zh-TW` fields (following `.agent/skills/physim-i18n/SKILL.md`):
 
-```js
+```ts
 {
-  title: "<Title>",
-  description: "<Short description>",
+  id: "<slug>",
+  title: {
+    en: "<English Title>",
+    "zh-TW": "<繁體中文標題>",
+  },
+  description: {
+    en: "<Short English description>",
+    "zh-TW": "<簡短繁體中文說明>",
+  },
   image: "/images/sims/<slug>.svg",
   to: "/Chapter/<PageName>",
+  icon: "lucide:<icon-name>",
+  category: "<category-id>",
+  keywords: ["<english terms>", "<中文關鍵字>"],
 }
 ```
 
