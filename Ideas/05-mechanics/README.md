@@ -10,6 +10,6 @@ PhySim 的經典力學第一階段主題（力矩與槓桿平衡、垂直圓周�
 - [x] [角動量守恆（旋轉圓盤與滑冰者效應）](./04-angular-momentum-conservation.md) — 已實作：[`AngularMomentumConservation.vue`](../../app/pages/Chapter/AngularMomentumConservation.vue)
 - [x] [滑輪系統與阿特伍德機（張力與加速度）](./05-atwood-machine-pulleys.md) — 已實作：[`AtwoodMachinePulleys.vue`](../../app/pages/Chapter/AtwoodMachinePulleys.vue)
 - [x] [等速圓周運動：錐動擺與傾斜彎道](./06-conical-pendulum-banked-curve.md) — 已實作：[`ConicalPendulumBankedCurve.vue`](../../app/pages/Chapter/ConicalPendulumBankedCurve.vue)
-- [ ] [電梯視重與非慣性座標系（假想力）](./07-elevator-apparent-weight.md)
+- [x] [電梯視重與非慣性座標系（假想力）](./07-elevator-apparent-weight.md) — 已實作：[`ElevatorApparentWeight.vue`](../../app/pages/Chapter/ElevatorApparentWeight.vue)
 - [ ] [靜力平衡：梯子靠牆與摩擦臨界傾角](./08-static-equilibrium-ladder.md)
 - [ ] [功能定理與彈簧高低軌道](./09-work-energy-spring-track.md)

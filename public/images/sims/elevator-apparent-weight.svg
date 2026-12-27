@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+  <defs>
+    <linearGradient id="elevator-apparent-weight-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0b1120" />
+      <stop offset="55%" stop-color="#0f172a" />
+      <stop offset="100%" stop-color="#080d1a" />
+    </linearGradient>
+    <pattern id="elevator-apparent-weight-grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#94a3b8" stroke-width="1" stroke-opacity="0.07" />
+    </pattern>
+    <filter id="elevator-apparent-weight-glow" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="4" result="blur" />
+      <feMerge>
+        <feMergeNode in="blur" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+    <marker id="elevator-apparent-weight-arr-emerald" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#34d399" />
+    </marker>
+    <marker id="elevator-apparent-weight-arr-rose" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#f43f5e" />
+    </marker>
+    <marker id="elevator-apparent-weight-arr-amber" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#fbbf24" />
+    </marker>
+    <marker id="elevator-apparent-weight-arr-sky" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8" />
+    </marker>
+  </defs>
+
+  <rect width="800" height="500" fill="url(#elevator-apparent-weight-bg)" />
+  <rect width="800" height="500" fill="url(#elevator-apparent-weight-grid)" />
+
+  <!-- Shaft guide rails -->
+  <line x1="215" y1="32" x2="215" y2="438" stroke="#334155" stroke-width="6" />
+  <line x1="585" y1="32" x2="585" y2="438" stroke="#334155" stroke-width="6" />
+
+  <!-- Hoist Cable -->
+  <line x1="400" y1="24" x2="400" y2="98" stroke="#94a3b8" stroke-width="5" />
+
+  <!-- Elevator Acceleration Vector (a) outside cabin -->
+  <line x1="628" y1="300" x2="628" y2="180" stroke="#38bdf8" stroke-width="5.5" marker-end="url(#elevator-apparent-weight-arr-sky)" filter="url(#elevator-apparent-weight-glow)" />
+  <text x="648" y="246" fill="#7dd3fc" font-size="26" font-weight="700" font-style="italic">a</text>
+
+  <!-- Glass Elevator Cabin -->
+  <rect x="240" y="98" width="320" height="304" rx="12" fill="#38bdf8" fill-opacity="0.08" stroke="#64748b" stroke-width="6" />
+  <rect x="240" y="388" width="320" height="16" rx="4" fill="#475569" />
+  <rect x="240" y="94" width="320" height="14" rx="4" fill="#475569" />
+
+  <!-- Hanging Spring Scale (left) -->
+  <path d="M 284 108 L 284 134 L 274 142 L 294 154 L 274 166 L 294 178 L 274 190 L 284 198 L 284 214" fill="none" stroke="#fbbf24" stroke-width="3.5" stroke-linejoin="round" />
+  <rect x="268" y="214" width="32" height="28" rx="4" fill="#f59e0b" stroke="#fde68a" stroke-width="2" />
+
+  <!-- Simple Pendulum (right) -->
+  <line x1="510" y1="108" x2="536" y2="230" stroke="#cbd5e1" stroke-width="3" />
+  <circle cx="536" cy="234" r="14" fill="#a855f7" stroke="#e9d5ff" stroke-width="2.5" filter="url(#elevator-apparent-weight-glow)" />
+  <line x1="510" y1="108" x2="510" y2="238" stroke="#64748b" stroke-width="2" stroke-dasharray="5 5" />
+
+  <!-- Bathroom Scale -->
+  <rect x="348" y="366" width="104" height="22" rx="5" fill="#e2e8f0" stroke="#38bdf8" stroke-width="2.5" />
+
+  <!-- Passenger Silhouette -->
+  <circle cx="400" cy="204" r="22" fill="#38bdf8" stroke="#bae6fd" stroke-width="2.5" />
+  <rect x="378" y="232" width="44" height="72" rx="14" fill="#0284c7" stroke="#bae6fd" stroke-width="2.5" />
+  <rect x="382" y="304" width="14" height="62" rx="5" fill="#0369a1" />
+  <rect x="404" y="304" width="14" height="62" rx="5" fill="#0369a1" />
+
+  <!-- Force Vectors on Passenger -->
+  <!-- Normal Force N (upward) -->
+  <line x1="400" y1="262" x2="400" y2="146" stroke="#34d399" stroke-width="5.5" marker-end="url(#elevator-apparent-weight-arr-emerald)" filter="url(#elevator-apparent-weight-glow)" />
+  <text x="420" y="164" fill="#6ee7b7" font-size="24" font-weight="700" font-style="italic">N</text>
+
+  <!-- Gravity mg (downward) -->
+  <line x1="364" y1="276" x2="364" y2="354" stroke="#f43f5e" stroke-width="5" marker-end="url(#elevator-apparent-weight-arr-rose)" />
+  <text x="344" y="346" text-anchor="end" fill="#fda4af" font-size="22" font-weight="700" font-style="italic">mg</text>
+
+  <!-- Fictitious Force -ma (downward, dashed amber) -->
+  <line x1="436" y1="276" x2="436" y2="344" stroke="#fbbf24" stroke-width="4.5" stroke-dasharray="6 4" marker-end="url(#elevator-apparent-weight-arr-amber)" />
+  <text x="454" y="338" fill="#fde68a" font-size="21" font-weight="700" font-style="italic">−ma</text>
+
+  <!-- Formula pills -->
+  <rect x="34" y="34" width="166" height="50" rx="14" fill="#1e293b" fill-opacity="0.92" stroke="#10b981" stroke-opacity="0.55" stroke-width="2" />
+  <text x="117" y="66" text-anchor="middle" fill="#a7f3d0" font-size="22" font-weight="700">N = m(g + a)</text>
+
+  <rect x="600" y="34" width="166" height="50" rx="14" fill="#1e293b" fill-opacity="0.92" stroke="#fbbf24" stroke-opacity="0.55" stroke-width="2" />
+  <text x="683" y="66" text-anchor="middle" fill="#fde68a" font-size="21" font-weight="700">F_fict = −ma</text>
+
+  <!-- Bottom title -->
+  <text x="400" y="468" text-anchor="middle" fill="#cbd5e1" font-size="19" font-weight="600" letter-spacing="1.2">ELEVATOR APPARENT WEIGHT</text>
+</svg>

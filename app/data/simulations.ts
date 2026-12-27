@@ -115,7 +115,45 @@ export const SIM_CATEGORIES: SimulationCategory[] = [
 ];
 
 export const SIMULATIONS: SimulationItem[] = [
-  // Classical Mechanics (12)
+  // Classical Mechanics (13)
+  {
+    id: "elevator-apparent-weight",
+    title: {
+      en: "Elevator Apparent Weight & Fictitious Force",
+      "zh-TW": "電梯視重與非慣性座標系（假想力）",
+    },
+    description: {
+      en: "Compare ground inertial and elevator non-inertial frames (fictitious force -ma) inside a 3D glass elevator with a live bathroom scale, spring scale, and effective-gravity pendulum.",
+      "zh-TW": "在 3D 透明電梯廂內結合體重計、彈簧秤與單擺，切換地面慣性座標系與電梯非慣性座標系（假想力 -ma），即時觀察超重、失重與等效重力變化。",
+    },
+    image: "/images/sims/elevator-apparent-weight.svg",
+    to: "/Chapter/ElevatorApparentWeight",
+    icon: "lucide:arrow-up-down",
+    category: "mechanics",
+    keywords: [
+      "elevator",
+      "apparent weight",
+      "fictitious force",
+      "non-inertial frame",
+      "inertial frame",
+      "weightlessness",
+      "free fall",
+      "normal force",
+      "effective gravity",
+      "spring scale",
+      "pendulum",
+      "電梯",
+      "視重",
+      "假想力",
+      "慣性力",
+      "非慣性座標系",
+      "超重",
+      "失重",
+      "自由落體",
+      "正向力",
+      "等效重力",
+    ],
+  },
   {
     id: "conical-pendulum-banked-curve",
     title: {
