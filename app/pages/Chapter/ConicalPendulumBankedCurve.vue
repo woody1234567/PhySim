@@ -1323,9 +1323,43 @@ function setLinePoints(line: THREE.Line | null, a: THREE.Vector3, b: THREE.Vecto
 // Track elevation at radial distance r
 function getTrackSurfaceY(r: number): number {
   const R = radius.value;
-  const innerR = Math.max(1.5, R - TRACK_WIDTH / 2);
+  const innerR = Math.max(2.0, R - TRACK_WIDTH / 2);
   const theta = (thetaDeg.value * Math.PI) / 180;
-  return Math.max(0, (r - innerR) * Math.tan(theta));
+  return Math.max(0, (r - innerR) * Math.tan(theta)) + 0.03;
+}
+
+const carBasisMatrix = new THREE.Matrix4();
+const carForwardVec = new THREE.Vector3();
+const carUpVec = new THREE.Vector3();
+const carRightVec = new THREE.Vector3();
+
+function alignCarToBankedSurface(
+  holder: THREE.Group,
+  forwardFlat: THREE.Vector3,
+  radialInFlat: THREE.Vector3,
+  bankAngleRad: number,
+  yawOffset = 0,
+) {
+  carForwardVec.copy(forwardFlat).normalize();
+  // Normal pointing upward and tilted inward by bankAngleRad
+  carUpVec
+    .copy(radialInFlat)
+    .normalize()
+    .multiplyScalar(Math.sin(bankAngleRad))
+    .add(new THREE.Vector3(0, Math.cos(bankAngleRad), 0))
+    .normalize();
+  // Right-handed basis: forward (+X) × up (+Y) = right (+Z)
+  carRightVec.crossVectors(carForwardVec, carUpVec).normalize();
+  // Re-orthogonalize forward against up and right (handles yawOffset or skid heading cleanly)
+  carForwardVec.crossVectors(carUpVec, carRightVec).normalize();
+
+  carBasisMatrix.makeBasis(carForwardVec, carUpVec, carRightVec);
+  holder.quaternion.setFromRotationMatrix(carBasisMatrix);
+
+  if (yawOffset !== 0) {
+    const yawQuat = new THREE.Quaternion().setFromAxisAngle(carUpVec, yawOffset);
+    holder.quaternion.premultiply(yawQuat);
+  }
 }
 
 function getActorCarPosition(angle: number, rOverride?: number): THREE.Vector3 {
@@ -2085,22 +2119,21 @@ function updateVisualState() {
       radialInDir = new THREE.Vector3(-Math.cos(orbitAngle), 0, -Math.sin(orbitAngle));
       actorRoot.position.copy(pos);
 
-      // Rotate car to face tangent + tilt inward by bank angle theta
-      carHolder.rotation.order = "YXZ";
-      const yaw = Math.atan2(-tangentDir.z, tangentDir.x);
-      carHolder.rotation.set(-p.theta, yaw, 0);
+      // Align car flush with the banked road surface (left/outer side higher, right/inner side lower)
+      alignCarToBankedSurface(carHolder, tangentDir, radialInDir, p.theta);
     } else {
       pos = skidPos.clone();
-      tangentDir = skidVel.clone().normalize();
+      tangentDir =
+        skidVel.lengthSq() > 1e-4
+          ? skidVel.clone().normalize()
+          : new THREE.Vector3(-Math.sin(orbitAngle), 0, Math.cos(orbitAngle));
       const rFlat = new THREE.Vector3(pos.x, 0, pos.z);
       radialInDir = rFlat.lengthSq() > 0.01 ? rFlat.normalize().negate() : new THREE.Vector3(-1, 0, 0);
       actorRoot.position.copy(pos);
-      carHolder.rotation.order = "YXZ";
-      carHolder.rotation.set(
-        skidState.value === "inward" ? -p.theta : -p.theta * 0.4,
-        skidHeading + (skidState.value === "outward" ? Math.min(0.65, skidTime * 0.45) : 0),
-        0,
-      );
+
+      const skidForward = new THREE.Vector3(Math.cos(skidHeading), 0, -Math.sin(skidHeading));
+      const yawSlip = skidState.value === "outward" ? Math.min(0.65, skidTime * 0.45) : 0;
+      alignCarToBankedSurface(carHolder, skidForward, radialInDir, p.theta, yawSlip);
     }
 
     if (radiusLine) {
