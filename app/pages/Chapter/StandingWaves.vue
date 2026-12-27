@@ -369,8 +369,8 @@
       <div class="flex-grow lg:overflow-y-auto p-2 sm:p-3 lg:p-2 space-y-2">
         <!-- 1. CONTROL PANEL -->
         <div
-          class="collapse collapse-open lg:collapse-arrow bg-base-100 shadow-sm rounded-box border border-base-300"
-          :class="activeMobileTab === 'control' ? 'block' : 'hidden lg:block'"
+          class="collapse lg:collapse-arrow bg-base-100 shadow-sm rounded-box border border-base-300"
+          :class="activeMobileTab === 'control' ? 'grid' : 'hidden lg:grid'"
         >
           <input type="checkbox" checked class="hidden lg:block" />
           <div
@@ -670,8 +670,8 @@
 
         <!-- 2. CHART PANEL -->
         <div
-          class="collapse collapse-open lg:collapse-arrow bg-base-100 shadow-sm rounded-box border border-base-300"
-          :class="activeMobileTab === 'chart' ? 'block' : 'hidden lg:block'"
+          class="collapse lg:collapse-arrow bg-base-100 shadow-sm rounded-box border border-base-300"
+          :class="activeMobileTab === 'chart' ? 'grid' : 'hidden lg:grid'"
         >
           <input type="checkbox" checked class="hidden lg:block" />
           <div
@@ -710,8 +710,8 @@
 
         <!-- 3. LIVE DATA PANEL -->
         <div
-          class="collapse collapse-open lg:collapse-arrow bg-base-100 shadow-sm rounded-box border border-base-300"
-          :class="activeMobileTab === 'data' ? 'block' : 'hidden lg:block'"
+          class="collapse lg:collapse-arrow bg-base-100 shadow-sm rounded-box border border-base-300"
+          :class="activeMobileTab === 'data' ? 'grid' : 'hidden lg:grid'"
         >
           <input type="checkbox" checked class="hidden lg:block" />
           <div

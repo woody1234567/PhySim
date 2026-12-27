@@ -21,7 +21,7 @@
         >
           <!-- Search Input -->
           <div
-            class="flex items-center gap-3 px-4 py-3 border-b border-base-300"
+            class="flex items-center gap-3 px-4 py-3 border-b border-base-300 shrink-0"
           >
             <Icon
               name="lucide:search"
@@ -56,7 +56,7 @@
 
           <!-- Category Filter Chips -->
           <div
-            class="flex items-center gap-2 px-4 py-2.5 border-b border-base-200 overflow-x-auto"
+            class="flex flex-wrap items-center gap-2 px-4 py-2.5 border-b border-base-200 shrink-0"
           >
             <button
               type="button"
@@ -86,7 +86,7 @@
           </div>
 
           <!-- Results List -->
-          <div ref="listRef" class="overflow-y-auto p-2 flex-1">
+          <div ref="listRef" class="overflow-y-auto p-2 flex-1 min-h-0">
             <!-- Quick Pages (when viewing All) -->
             <template v-if="filteredPages.length > 0 && selectedCategory === 'all'">
               <div

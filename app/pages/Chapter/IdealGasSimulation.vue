@@ -573,8 +573,8 @@
       <div class="flex-grow lg:overflow-y-auto p-2 sm:p-3 lg:p-2 space-y-2 custom-scrollbar">
         <!-- PANEL 1: Control Panel -->
         <div
-          class="collapse collapse-open lg:collapse-arrow bg-base-100 border border-base-300 rounded-box"
-          :class="activeMobileTab === 'control' ? 'block' : 'hidden lg:block'"
+          class="collapse lg:collapse-arrow bg-base-100 border border-base-300 rounded-box"
+          :class="activeMobileTab === 'control' ? 'grid' : 'hidden lg:grid'"
         >
           <input type="checkbox" checked class="hidden lg:block" />
           <div class="collapse-title hidden lg:flex text-sm font-bold uppercase tracking-wider items-center gap-2">
@@ -798,8 +798,8 @@
 
         <!-- PANEL 2: Analysis Charts (Live Real-Time) -->
         <div
-          class="collapse collapse-open lg:collapse-arrow bg-base-100 border border-base-300 rounded-box"
-          :class="activeMobileTab === 'chart' ? 'block' : 'hidden lg:block'"
+          class="collapse lg:collapse-arrow bg-base-100 border border-base-300 rounded-box"
+          :class="activeMobileTab === 'chart' ? 'grid' : 'hidden lg:grid'"
         >
           <input type="checkbox" checked class="hidden lg:block" />
           <div class="collapse-title hidden lg:flex text-sm font-bold uppercase tracking-wider items-center gap-2">
@@ -867,8 +867,8 @@
 
         <!-- PANEL 3: Live Data Panel -->
         <div
-          class="collapse collapse-open lg:collapse-arrow bg-base-100 border border-base-300 rounded-box"
-          :class="activeMobileTab === 'data' ? 'block' : 'hidden lg:block'"
+          class="collapse lg:collapse-arrow bg-base-100 border border-base-300 rounded-box"
+          :class="activeMobileTab === 'data' ? 'grid' : 'hidden lg:grid'"
         >
           <input type="checkbox" checked class="hidden lg:block" />
           <div class="collapse-title hidden lg:flex text-sm font-bold uppercase tracking-wider items-center gap-2">
