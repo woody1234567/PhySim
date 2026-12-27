@@ -1,0 +1,120 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500">
+  <defs>
+    <linearGradient id="mw-bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#050b16" />
+      <stop offset="60%" stop-color="#09162b" />
+      <stop offset="100%" stop-color="#0f1f3a" />
+    </linearGradient>
+    <pattern id="mw-grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#34d399" stroke-opacity="0.07" stroke-width="1" />
+    </pattern>
+    <filter id="mw-glow" x="-60%" y="-60%" width="220%" height="220%">
+      <feGaussianBlur stdDeviation="4" result="b" />
+      <feMerge>
+        <feMergeNode in="b" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+    <linearGradient id="mw-screen-bg" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#06141e" />
+      <stop offset="50%" stop-color="#09212a" />
+      <stop offset="100%" stop-color="#06141e" />
+    </linearGradient>
+  </defs>
+
+  <!-- Background and grid -->
+  <rect width="800" height="500" fill="url(#mw-bg)" />
+  <rect width="800" height="500" fill="url(#mw-grid)" />
+
+  <!-- Top-left formula pill -->
+  <rect x="34" y="28" width="290" height="48" rx="14" fill="#0f172a" fill-opacity="0.9" stroke="#34d399" stroke-opacity="0.5" stroke-width="1.5" />
+  <text x="52" y="59" fill="#d1fae5" font-size="22" font-weight="700" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+    λ = h / √(2meV)
+  </text>
+
+  <!-- Top-right badge -->
+  <rect x="572" y="28" width="194" height="48" rx="14" fill="#0f172a" fill-opacity="0.9" stroke="#f59e0b" stroke-opacity="0.55" stroke-width="1.5" />
+  <text x="669" y="59" text-anchor="middle" fill="#fcd34d" font-size="22" font-weight="700" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+    e⁻ Double Slit
+  </text>
+
+  <!-- Electron Gun -->
+  <g id="mw-gun" transform="translate(52, 224)">
+    <rect x="0" y="18" width="84" height="44" rx="8" fill="#334155" stroke="#94a3b8" stroke-width="2" />
+    <rect x="84" y="28" width="24" height="24" rx="4" fill="#64748b" stroke="#cbd5e1" stroke-width="1.5" />
+    <circle cx="114" cy="40" r="8" fill="#34d399" filter="url(#mw-glow)" />
+    <text x="48" y="96" text-anchor="middle" fill="#94a3b8" font-size="20" font-weight="600" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+      Gun
+    </text>
+  </g>
+
+  <!-- Incoming electron stream -->
+  <g id="mw-beam" fill="#34d399" filter="url(#mw-glow)">
+    <circle cx="196" cy="264" r="4.5" />
+    <circle cx="228" cy="256" r="4.5" />
+    <circle cx="260" cy="271" r="4.5" />
+    <circle cx="292" cy="264" r="4.5" />
+  </g>
+
+  <!-- Wavefront interference arcs between slits (x=316) and screen (x=612) -->
+  <g id="mw-waves" fill="none" stroke="#22d3ee" stroke-width="2.2">
+    <!-- Upper slit (316, 214) -->
+    <path d="M 316 172 A 42 42 0 0 1 316 256" opacity="0.45" />
+    <path d="M 316 124 A 90 90 0 0 1 316 304" opacity="0.38" />
+    <path d="M 316 74 A 140 140 0 0 1 316 354" opacity="0.28" />
+    <path d="M 316 24 A 190 190 0 0 1 316 404" opacity="0.18" />
+    <path d="M 316 -26 A 240 240 0 0 1 316 454" opacity="0.12" />
+    <!-- Lower slit (316, 314) -->
+    <path d="M 316 272 A 42 42 0 0 1 316 356" opacity="0.45" />
+    <path d="M 316 224 A 90 90 0 0 1 316 404" opacity="0.38" />
+    <path d="M 316 174 A 140 140 0 0 1 316 454" opacity="0.28" />
+    <path d="M 316 124 A 190 190 0 0 1 316 504" opacity="0.18" />
+  </g>
+
+  <!-- Double-Slit Barrier -->
+  <g id="mw-slits">
+    <rect x="308" y="102" width="16" height="92" rx="3" fill="#0f172a" stroke="#64748b" stroke-width="2" />
+    <rect x="308" y="232" width="16" height="64" rx="3" fill="#0f172a" stroke="#64748b" stroke-width="2" />
+    <rect x="308" y="334" width="16" height="94" rx="3" fill="#0f172a" stroke="#64748b" stroke-width="2" />
+    <text x="316" y="458" text-anchor="middle" fill="#67e8f9" font-size="22" font-weight="700" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+      d
+    </text>
+  </g>
+
+  <!-- Fluorescent Phosphor Screen -->
+  <g id="mw-screen">
+    <rect x="610" y="96" width="136" height="334" rx="10" fill="url(#mw-screen-bg)" stroke="#334155" stroke-width="3" />
+    <!-- Bright interference fringe bands + discrete hit dots -->
+    <g id="mw-fringes" fill="#34d399" filter="url(#mw-glow)">
+      <!-- Central max (y=263) -->
+      <rect x="622" y="246" width="54" height="34" rx="6" opacity="0.42" />
+      <circle cx="634" cy="256" r="3.2" />
+      <circle cx="652" cy="264" r="3.5" />
+      <circle cx="664" cy="254" r="3.0" />
+      <circle cx="644" cy="272" r="3.3" />
+      <circle cx="658" cy="268" r="2.8" />
+      <!-- +1 / -1 maxima (y=198, y=328) -->
+      <rect x="622" y="184" width="54" height="28" rx="6" opacity="0.30" />
+      <circle cx="638" cy="196" r="3.0" />
+      <circle cx="656" cy="202" r="3.2" />
+      <circle cx="648" cy="190" r="2.8" />
+      <rect x="622" y="314" width="54" height="28" rx="6" opacity="0.30" />
+      <circle cx="636" cy="326" r="3.0" />
+      <circle cx="660" cy="322" r="3.1" />
+      <circle cx="648" cy="334" r="2.8" />
+      <!-- +2 / -2 maxima (y=136, y=390) -->
+      <rect x="622" y="124" width="54" height="22" rx="6" opacity="0.18" />
+      <circle cx="642" cy="134" r="2.8" />
+      <circle cx="658" cy="138" r="2.6" />
+      <rect x="622" y="378" width="54" height="22" rx="6" opacity="0.18" />
+      <circle cx="638" cy="388" r="2.7" />
+      <circle cx="654" cy="392" r="2.6" />
+    </g>
+
+    <!-- |psi|^2 envelope curve on right half of screen -->
+    <path d="M 684 106 Q 684 134 708 136 Q 684 142 684 166 Q 684 194 726 198 Q 684 202 684 230 Q 684 258 738 263 Q 684 268 684 296 Q 684 324 726 328 Q 684 332 684 360 Q 684 386 708 390 Q 684 394 684 420" fill="none" stroke="#fcd34d" stroke-width="3" />
+    <text x="678" y="458" text-anchor="middle" fill="#fcd34d" font-size="22" font-weight="700" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+      |ψ(y)|²
+    </text>
+  </g>
+</svg>

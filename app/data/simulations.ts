@@ -1387,7 +1387,41 @@ export const SIMULATIONS: SimulationItem[] = [
     ],
   },
 
-  // Modern & Atomic Physics (4)
+  // Modern & Atomic Physics (5)
+  {
+    id: "matter-wave-double-slit",
+    title: {
+      en: "Matter Wave Double-Slit",
+      "zh-TW": "物質波與電子雙狹縫干涉",
+    },
+    description: {
+      en: "Fire electrons, protons, neutrons, or micro-beads one by one through a 3D double slit, toggle the which-way detector, and watch |ψ|² interference fringes emerge from random dots.",
+      "zh-TW": "像經典日立實驗一樣逐顆發射電子、質子、中子與微觀小球，即時切換偷看路徑探測器，見證隨機亮點逐步累積出 |ψ|² 干涉條紋與波粒二象性。",
+    },
+    image: "/images/sims/matter-wave-double-slit.svg",
+    to: "/Chapter/MatterWaveDoubleSlit",
+    icon: "lucide:waves",
+    category: "modern-physics",
+    keywords: [
+      "matter wave",
+      "de broglie",
+      "electron",
+      "double slit",
+      "interference",
+      "wave particle duality",
+      "hitachi",
+      "which way",
+      "quantum",
+      "物質波",
+      "德布羅意",
+      "電子雙狹縫",
+      "雙狹縫",
+      "干涉",
+      "波粒二象性",
+      "機率波",
+      "近代物理",
+    ],
+  },
   {
     id: "special-relativity-light-clock",
     title: {

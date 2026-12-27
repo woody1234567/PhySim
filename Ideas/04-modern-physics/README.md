@@ -7,4 +7,4 @@
 - [x] [光電效應](./01-photoelectric-effect.md) — 已實作：[`PhotoelectricEffect.vue`](../../app/pages/Chapter/PhotoelectricEffect.vue)
 - [x] [波耳氫原子能階躍遷](./02-bohr-hydrogen-atom.md) — 已實作：[`BohrHydrogenAtom.vue`](../../app/pages/Chapter/BohrHydrogenAtom.vue)
 - [x] [狹義相對論：光鐘、時間膨脹與長度收縮](./03-special-relativity-light-clock.md) — 已實作：[`SpecialRelativityLightClock.vue`](../../app/pages/Chapter/SpecialRelativityLightClock.vue)
-- [ ] [物質波與電子雙狹縫干涉（德布羅意波長）](./04-matter-wave-double-slit.md)
+- [x] [物質波與電子雙狹縫干涉（德布羅意波長）](./04-matter-wave-double-slit.md) — 已實作：[`MatterWaveDoubleSlit.vue`](../../app/pages/Chapter/MatterWaveDoubleSlit.vue)

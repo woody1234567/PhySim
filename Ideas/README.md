@@ -31,7 +31,7 @@
    - [x] [光電效應](./04-modern-physics/01-photoelectric-effect.md) — 已實作：[`PhotoelectricEffect.vue`](../app/pages/Chapter/PhotoelectricEffect.vue)
    - [x] [波耳氫原子能階躍遷](./04-modern-physics/02-bohr-hydrogen-atom.md) — 已實作：[`BohrHydrogenAtom.vue`](../app/pages/Chapter/BohrHydrogenAtom.vue)
    - [x] [狹義相對論：光鐘、時間膨脹與長度收縮](./04-modern-physics/03-special-relativity-light-clock.md) — 已實作：[`SpecialRelativityLightClock.vue`](../app/pages/Chapter/SpecialRelativityLightClock.vue)
-   - [ ] [物質波與電子雙狹縫干涉（德布羅意波長）](./04-modern-physics/04-matter-wave-double-slit.md)
+   - [x] [物質波與電子雙狹縫干涉（德布羅意波長）](./04-modern-physics/04-matter-wave-double-slit.md) — 已實作：[`MatterWaveDoubleSlit.vue`](../app/pages/Chapter/MatterWaveDoubleSlit.vue)
 5. [05 - 國中力學基礎與進階（Mechanics）](./05-mechanics/README.md)
    - [x] [力矩與槓桿平衡（翹翹板）](./05-mechanics/01-torque-and-lever.md) — 已實作：[`TorqueLever.vue`](../app/pages/Chapter/TorqueLever.vue)
    - [x] [垂直圓周運動（雲霄飛車／繩繫小球）](./05-mechanics/02-vertical-circular-motion.md) — 已實作：[`VerticalCircularMotion.vue`](../app/pages/Chapter/VerticalCircularMotion.vue)
@@ -56,6 +56,6 @@
 
 目前 8 大分類、共 **33 項企劃**：
 
-- 已實作：**28** 項
-- 待實作（高中核心）：**1** 項（`01`–`07`）
+- 已實作：**29** 項
+- 待實作（高中核心）：**0** 項（`01`–`07` 全部完成！）
 - 待實作（進階延伸）：**4** 項（`08-advanced-topics`）
