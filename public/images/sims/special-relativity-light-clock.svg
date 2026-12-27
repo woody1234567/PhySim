@@ -1,0 +1,140 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500">
+  <defs>
+    <linearGradient id="sr-bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#040914" />
+      <stop offset="55%" stop-color="#0a162d" />
+      <stop offset="100%" stop-color="#111d3a" />
+    </linearGradient>
+    <pattern id="sr-grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#38bdf8" stroke-opacity="0.08" stroke-width="1" />
+    </pattern>
+    <filter id="sr-glow-cyan" x="-60%" y="-60%" width="220%" height="220%">
+      <feGaussianBlur stdDeviation="5" result="b" />
+      <feMerge>
+        <feMergeNode in="b" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+    <filter id="sr-glow-amber" x="-60%" y="-60%" width="220%" height="220%">
+      <feGaussianBlur stdDeviation="5" result="b" />
+      <feMerge>
+        <feMergeNode in="b" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+    <radialGradient id="sr-earth" cx="35%" cy="35%" r="65%">
+      <stop offset="0%" stop-color="#38bdf8" />
+      <stop offset="60%" stop-color="#0284c7" />
+      <stop offset="100%" stop-color="#1e3a8a" />
+    </radialGradient>
+    <marker id="sr-arrow-v" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#34d399" />
+    </marker>
+  </defs>
+
+  <!-- Background and Grid -->
+  <rect width="800" height="500" fill="url(#sr-bg)" />
+  <rect width="800" height="500" fill="url(#sr-grid)" />
+
+  <!-- Subtle stars -->
+  <g fill="#e0f2fe" opacity="0.65">
+    <circle cx="64" cy="96" r="1.5" />
+    <circle cx="192" cy="54" r="2" />
+    <circle cx="348" cy="78" r="1.2" />
+    <circle cx="512" cy="48" r="1.8" />
+    <circle cx="648" cy="88" r="1.4" />
+    <circle cx="742" cy="64" r="2" />
+    <circle cx="722" cy="186" r="1.5" />
+    <circle cx="118" cy="426" r="1.6" />
+    <circle cx="288" cy="452" r="1.4" />
+    <circle cx="688" cy="436" r="1.8" />
+    <circle cx="430" cy="442" r="1.2" />
+  </g>
+
+  <!-- Top-left formula pill -->
+  <rect x="34" y="28" width="290" height="48" rx="14" fill="#0f172a" fill-opacity="0.88" stroke="#38bdf8" stroke-opacity="0.45" stroke-width="1.5" />
+  <text x="52" y="59" fill="#e0f2fe" font-size="22" font-weight="700" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+    γ = 1 / √(1 − v²/c²)
+  </text>
+
+  <!-- Top-right preset badge -->
+  <rect x="574" y="28" width="192" height="48" rx="14" fill="#0f172a" fill-opacity="0.88" stroke="#f59e0b" stroke-opacity="0.55" stroke-width="1.5" />
+  <text x="670" y="59" text-anchor="middle" fill="#fcd34d" font-size="22" font-weight="700" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+    0.866c · γ = 2.0
+  </text>
+
+  <!-- LEFT: Stationary Earth Light Clock -->
+  <g transform="translate(88, 128)">
+    <!-- Miniature Earth -->
+    <circle cx="26" cy="136" r="36" fill="url(#sr-earth)" stroke="#7dd3fc" stroke-opacity="0.4" stroke-width="2" />
+    <ellipse cx="18" cy="126" rx="14" ry="8" fill="#22c55e" opacity="0.85" />
+    <ellipse cx="38" cy="146" rx="10" ry="7" fill="#22c55e" opacity="0.8" />
+
+    <!-- Parallel Mirrors -->
+    <rect x="92" y="28" width="96" height="14" rx="5" fill="#cbd5e1" stroke="#38bdf8" stroke-width="2" />
+    <rect x="92" y="232" width="96" height="14" rx="5" fill="#cbd5e1" stroke="#38bdf8" stroke-width="2" />
+    <!-- Vertical photon path -->
+    <line x1="140" y1="42" x2="140" y2="232" stroke="#22d3ee" stroke-width="4" stroke-dasharray="8 6" filter="url(#sr-glow-cyan)" />
+    <circle cx="140" cy="112" r="10" fill="#ffffff" stroke="#22d3ee" stroke-width="4" filter="url(#sr-glow-cyan)" />
+
+    <!-- Label -->
+    <text x="108" y="286" text-anchor="middle" fill="#67e8f9" font-size="24" font-weight="700" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+      cΔt₀
+    </text>
+    <text x="108" y="318" text-anchor="middle" fill="#94a3b8" font-size="20" font-weight="600" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+      REST
+    </text>
+  </g>
+
+  <!-- Subtle divider -->
+  <line x1="306" y1="126" x2="306" y2="452" stroke="#334155" stroke-width="1.5" stroke-dasharray="6 6" />
+
+  <!-- RIGHT: Moving Spaceship Light Clock + Exact Pythagorean Right Triangle (0.866c) -->
+  <g id="sr-ship-triangle">
+    <!-- Right triangle translucent fill -->
+    <polygon points="390,344 390,198 642,198" fill="#c084fc" fill-opacity="0.18" />
+
+    <!-- Dashed rest-length ghost frame around contracted ship -->
+    <rect x="572" y="168" width="174" height="202" rx="14" fill="none" stroke="#94a3b8" stroke-width="2" stroke-dasharray="7 5" opacity="0.55" />
+
+    <!-- Triangle legs -->
+    <line x1="390" y1="344" x2="390" y2="198" stroke="#22d3ee" stroke-width="3.5" />
+    <line x1="390" y1="198" x2="642" y2="198" stroke="#34d399" stroke-width="3.5" marker-end="url(#sr-arrow-v)" />
+    <line x1="390" y1="344" x2="642" y2="198" stroke="#e879f9" stroke-width="4.5" filter="url(#sr-glow-amber)" />
+
+    <!-- Right-angle symbol at B=(390,198) -->
+    <polyline points="410,198 410,218 390,218" fill="none" stroke="#f8fafc" stroke-width="2.5" />
+
+    <!-- Contracted spaceship hull at right end -->
+    <rect x="610" y="176" width="66" height="186" rx="12" fill="#e2e8f0" fill-opacity="0.18" stroke="#fbbf24" stroke-width="2.5" />
+    <!-- Top and bottom moving mirrors -->
+    <rect x="616" y="186" width="54" height="12" rx="4" fill="#cbd5e1" stroke="#f59e0b" stroke-width="2" />
+    <rect x="616" y="344" width="54" height="12" rx="4" fill="#cbd5e1" stroke="#f59e0b" stroke-width="2" />
+    <!-- Exhaust flame pointing left -->
+    <polygon points="610,256 574,269 610,282" fill="#38bdf8" opacity="0.85" />
+    <!-- Nose cone pointing right -->
+    <polygon points="676,228 708,269 676,310" fill="#cbd5e1" opacity="0.88" />
+
+    <!-- Moving diagonal photon at start/mid/end -->
+    <circle cx="390" cy="344" r="7" fill="#fbbf24" opacity="0.65" />
+    <circle cx="516" cy="271" r="10" fill="#ffffff" stroke="#fbbf24" stroke-width="4" filter="url(#sr-glow-amber)" />
+    <circle cx="642" cy="198" r="7" fill="#e879f9" opacity="0.85" />
+
+    <!-- Triangle Labels (kept safely inside margins) -->
+    <text x="516" y="180" text-anchor="middle" fill="#6ee7b7" font-size="24" font-weight="700" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+      vΔt / 2
+    </text>
+    <text x="356" y="278" text-anchor="middle" fill="#67e8f9" font-size="22" font-weight="700" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+      H
+    </text>
+    <text x="530" y="318" text-anchor="middle" fill="#f0abfc" font-size="24" font-weight="700" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+      cΔt / 2
+    </text>
+    <text x="658" y="408" text-anchor="middle" fill="#fcd34d" font-size="22" font-weight="700" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+      L = L₀ / γ
+    </text>
+    <text x="456" y="408" text-anchor="middle" fill="#94a3b8" font-size="20" font-weight="600" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+      Δt = γΔt₀
+    </text>
+  </g>
+</svg>

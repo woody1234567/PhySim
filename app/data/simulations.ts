@@ -1387,7 +1387,43 @@ export const SIMULATIONS: SimulationItem[] = [
     ],
   },
 
-  // Modern & Atomic Physics (3)
+  // Modern & Atomic Physics (4)
+  {
+    id: "special-relativity-light-clock",
+    title: {
+      en: "Special Relativity: Light Clock",
+      "zh-TW": "狹義相對論：光鐘、時間膨脹與長度收縮",
+    },
+    description: {
+      en: "Compare stationary and relativistic light clocks side by side, toggle Earth vs spaceship frames, unfold the Pythagorean right triangle, and visualize length contraction and γ(v/c).",
+      "zh-TW": "並排比較靜止與高速運動的 3D 光鐘，切換地球／飛船觀察者參考座標系，即時展開畢氏直角三角形、長度收縮與勞倫茲因子 γ(v/c) 曲線。",
+    },
+    image: "/images/sims/special-relativity-light-clock.svg",
+    to: "/Chapter/SpecialRelativityLightClock",
+    icon: "lucide:rocket",
+    category: "modern-physics",
+    keywords: [
+      "special relativity",
+      "light clock",
+      "time dilation",
+      "length contraction",
+      "lorentz factor",
+      "gamma",
+      "einstein",
+      "pythagorean",
+      "spaceship",
+      "reference frame",
+      "狹義相對論",
+      "相對論",
+      "光鐘",
+      "時間膨脹",
+      "長度收縮",
+      "勞倫茲因子",
+      "愛因斯坦",
+      "參考座標系",
+      "近代物理",
+    ],
+  },
   {
     id: "bohr-hydrogen-atom",
     title: {
