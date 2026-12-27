@@ -115,7 +115,40 @@ export const SIM_CATEGORIES: SimulationCategory[] = [
 ];
 
 export const SIMULATIONS: SimulationItem[] = [
-  // Classical Mechanics (11)
+  // Classical Mechanics (12)
+  {
+    id: "conical-pendulum-banked-curve",
+    title: {
+      en: "Conical Pendulum & Banked Curve",
+      "zh-TW": "錐動擺與傾斜彎道",
+    },
+    description: {
+      en: "Switch between conical pendulum, frictionless banked curve, and flat/banked curve with static friction. Inspect live 3D force components (mg, N, T, f_s), tangent skidding, and safe-speed curves.",
+      "zh-TW": "切換錐動擺、無摩擦傾斜公路與有摩擦水平／傾斜彎道，即時檢視 3D 隔離體受力與分力投影（mg、N、T、f_s），並觀察超速打滑與安全速率曲線。",
+    },
+    image: "/images/sims/conical-pendulum-banked-curve.svg",
+    to: "/Chapter/ConicalPendulumBankedCurve",
+    icon: "lucide:compass",
+    category: "mechanics",
+    keywords: [
+      "conical pendulum",
+      "banked curve",
+      "uniform circular motion",
+      "centripetal force",
+      "static friction",
+      "normal force",
+      "tension",
+      "skid",
+      "錐動擺",
+      "傾斜彎道",
+      "等速圓周運動",
+      "向心力",
+      "靜摩擦力",
+      "正向力",
+      "張力",
+      "打滑",
+    ],
+  },
   {
     id: "atwood-machine-pulleys",
     title: {

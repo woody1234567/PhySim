@@ -1,0 +1,112 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500">
+  <defs>
+    <linearGradient id="conical-banked-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0f172a" />
+      <stop offset="55%" stop-color="#172554" />
+      <stop offset="100%" stop-color="#0c4a6e" />
+    </linearGradient>
+    <pattern id="conical-banked-grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#38bdf8" stroke-opacity="0.08" stroke-width="1" />
+    </pattern>
+    <radialGradient id="conical-banked-bob" cx="35%" cy="35%" r="65%">
+      <stop offset="0%" stop-color="#e2e8f0" />
+      <stop offset="50%" stop-color="#64748b" />
+      <stop offset="100%" stop-color="#1e293b" />
+    </radialGradient>
+    <marker id="conical-banked-arr-red" markerWidth="10" markerHeight="10" refX="7" refY="3.5" orient="auto">
+      <path d="M0,0 L8,3.5 L0,7 Z" fill="#ef4444" />
+    </marker>
+    <marker id="conical-banked-arr-green" markerWidth="10" markerHeight="10" refX="7" refY="3.5" orient="auto">
+      <path d="M0,0 L8,3.5 L0,7 Z" fill="#10b981" />
+    </marker>
+    <marker id="conical-banked-arr-amber" markerWidth="10" markerHeight="10" refX="7" refY="3.5" orient="auto">
+      <path d="M0,0 L8,3.5 L0,7 Z" fill="#f59e0b" />
+    </marker>
+    <marker id="conical-banked-arr-purple" markerWidth="10" markerHeight="10" refX="7" refY="3.5" orient="auto">
+      <path d="M0,0 L8,3.5 L0,7 Z" fill="#a855f7" />
+    </marker>
+  </defs>
+
+  <!-- Background -->
+  <rect width="800" height="500" fill="url(#conical-banked-bg)" />
+  <rect width="800" height="500" fill="url(#conical-banked-grid)" />
+
+  <!-- Formula Pill (Top Center) -->
+  <g transform="translate(260, 26)">
+    <rect width="280" height="48" rx="24" fill="#0f172a" fill-opacity="0.82" stroke="#38bdf8" stroke-opacity="0.55" stroke-width="2" />
+    <text x="140" y="32" text-anchor="middle" fill="#e0f2fe" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="24" font-weight="700">
+      tan θ = v² / (gR)
+    </text>
+  </g>
+
+  <!-- Subtle Center Divider -->
+  <line x1="398" y1="98" x2="398" y2="452" stroke="#94a3b8" stroke-opacity="0.28" stroke-width="2" stroke-dasharray="6 8" />
+
+  <!-- LEFT HALF: CONICAL PENDULUM -->
+  <g id="conical-banked-left">
+    <!-- Swept cone surface -->
+    <polygon points="210,126 112,350 308,350" fill="#38bdf8" fill-opacity="0.11" stroke="#38bdf8" stroke-opacity="0.3" stroke-width="1.5" />
+    <!-- Vertical axis -->
+    <line x1="210" y1="126" x2="210" y2="350" stroke="#94a3b8" stroke-width="2.5" stroke-dasharray="7 6" />
+    <!-- Horizontal circular orbit ellipse -->
+    <ellipse cx="210" cy="350" rx="98" ry="26" fill="none" stroke="#fef08a" stroke-width="3" stroke-dasharray="8 6" />
+    <!-- Radius R line -->
+    <line x1="210" y1="350" x2="308" y2="350" stroke="#e2e8f0" stroke-width="2.5" />
+    <text x="258" y="340" text-anchor="middle" fill="#fef08a" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="22" font-weight="700">R</text>
+    <!-- Angle arc theta -->
+    <path d="M 210 182 A 56 56 0 0 1 232 177" fill="none" stroke="#38bdf8" stroke-width="3" />
+    <text x="228" y="206" fill="#7dd3fc" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="22" font-weight="700">θ</text>
+    <!-- String -->
+    <line x1="210" y1="126" x2="308" y2="350" stroke="#e2e8f0" stroke-width="4" />
+    <!-- Pivot -->
+    <circle cx="210" cy="126" r="9" fill="#f59e0b" stroke="#fff7ed" stroke-width="2" />
+    <!-- Bob -->
+    <circle cx="308" cy="350" r="18" fill="url(#conical-banked-bob)" stroke="#f8fafc" stroke-width="2" />
+    <!-- Tension vector T -->
+    <line x1="308" y1="350" x2="262" y2="245" stroke="#10b981" stroke-width="5" marker-end="url(#conical-banked-arr-green)" />
+    <text x="292" y="274" fill="#6ee7b7" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="22" font-weight="700">T</text>
+    <!-- Gravity vector mg -->
+    <line x1="308" y1="350" x2="308" y2="426" stroke="#ef4444" stroke-width="5" marker-end="url(#conical-banked-arr-red)" />
+    <text x="322" y="422" fill="#fca5a5" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="22" font-weight="700">mg</text>
+    <!-- Centripetal vector Fc -->
+    <line x1="308" y1="350" x2="236" y2="350" stroke="#a855f7" stroke-width="4.5" marker-end="url(#conical-banked-arr-purple)" />
+    <text x="242" y="384" fill="#d8b4fe" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="20" font-weight="700">Fc</text>
+  </g>
+
+  <!-- RIGHT HALF: BANKED CURVE CROSS-SECTION -->
+  <g id="conical-banked-right">
+    <!-- Ground base line -->
+    <line x1="444" y1="398" x2="754" y2="398" stroke="#94a3b8" stroke-width="2.5" stroke-dasharray="6 5" />
+    <!-- Banked road wedge -->
+    <polygon points="444,398 744,398 744,248" fill="#334155" stroke="#94a3b8" stroke-width="2.5" />
+    <!-- Asphalt highlight -->
+    <line x1="444" y1="398" x2="744" y2="248" stroke="#e2e8f0" stroke-width="6" stroke-linecap="round" />
+    <!-- Angle arc theta -->
+    <path d="M 516 398 A 72 72 0 0 0 508 366" fill="none" stroke="#38bdf8" stroke-width="3" />
+    <text x="526" y="384" fill="#7dd3fc" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="22" font-weight="700">θ</text>
+    <!-- Car block tilted along slope (atan(150/300) = 26.565 deg) -->
+    <g transform="translate(604, 318) rotate(-26.565)">
+      <rect x="-42" y="-34" width="84" height="30" rx="8" fill="#e11d48" stroke="#ffe4e6" stroke-width="2.5" />
+      <rect x="-24" y="-52" width="48" height="22" rx="6" fill="#be123c" stroke="#ffe4e6" stroke-width="2" />
+      <circle cx="-24" cy="-2" r="9" fill="#0f172a" stroke="#e2e8f0" stroke-width="2" />
+      <circle cx="24" cy="-2" r="9" fill="#0f172a" stroke="#e2e8f0" stroke-width="2" />
+    </g>
+    <!-- Center of mass dot -->
+    <circle cx="596" cy="304" r="5" fill="#f8fafc" />
+    <!-- Normal vector N (perpendicular to slope) -->
+    <line x1="596" y1="304" x2="544" y2="200" stroke="#10b981" stroke-width="5" marker-end="url(#conical-banked-arr-green)" />
+    <text x="522" y="198" fill="#6ee7b7" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="22" font-weight="700">N</text>
+    <!-- Projection dashed lines for N -->
+    <line x1="544" y1="200" x2="596" y2="200" stroke="#10b981" stroke-opacity="0.7" stroke-width="2" stroke-dasharray="5 5" />
+    <line x1="596" y1="200" x2="596" y2="304" stroke="#10b981" stroke-opacity="0.7" stroke-width="2" stroke-dasharray="5 5" />
+    <!-- Static friction vector fs (down slope) -->
+    <line x1="596" y1="304" x2="518" y2="343" stroke="#f59e0b" stroke-width="5" marker-end="url(#conical-banked-arr-amber)" />
+    <text x="488" y="330" fill="#fcd34d" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="22" font-weight="700">fs</text>
+    <!-- Gravity vector mg -->
+    <line x1="596" y1="304" x2="596" y2="386" stroke="#ef4444" stroke-width="5" marker-end="url(#conical-banked-arr-red)" />
+    <text x="612" y="388" fill="#fca5a5" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="22" font-weight="700">mg</text>
+    <!-- Centripetal vector Fc (horizontal left) -->
+    <line x1="596" y1="304" x2="496" y2="304" stroke="#a855f7" stroke-width="4.5" marker-end="url(#conical-banked-arr-purple)" />
+    <text x="466" y="294" fill="#d8b4fe" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="20" font-weight="700">Fc</text>
+  </g>
+</svg>
