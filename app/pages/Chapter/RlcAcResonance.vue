@@ -1200,7 +1200,7 @@ function initThree() {
 
   scene = new THREE.Scene();
   scene.background = new THREE.Color("#07101f");
-  scene.fog = new THREE.Fog("#07101f", 22, 52);
+  scene.fog = new THREE.Fog("#07101f", 24, 58);
 
   const w = Math.max(1, canvasContainer.value.clientWidth);
   const h = Math.max(1, canvasContainer.value.clientHeight);
@@ -1222,7 +1222,7 @@ function initThree() {
   controls.enableDamping = true;
   controls.dampingFactor = 0.08;
   controls.minDistance = 4.5;
-  controls.maxDistance = 26;
+  controls.maxDistance = 28;
   controls.maxPolarAngle = Math.PI * 0.49;
 
   // Lighting
@@ -1272,23 +1272,68 @@ function initThree() {
 
 function buildCircuitAssembly() {
   if (!scene) return;
-  const boardY = 1.68;
+  const boardTopY = 1.0;
+  const boardThickness = 0.14;
+  const boardZ = 0.35;
+  const boardWidth = 6.8;
+  const boardDepth = 3.4;
 
-  // Insulating circuit breadboard slab resting on the lab bench
-  const boardGeo = new THREE.BoxGeometry(6.8, 0.12, 3.4);
+  // Dedicated grounded insulating circuit table resting on floor (y = 0)
+  const boardGeo = new THREE.BoxGeometry(boardWidth, boardThickness, boardDepth);
   const boardMat = new THREE.MeshStandardMaterial({
     color: "#111f36",
     roughness: 0.5,
     metalness: 0.25,
   });
   const board = new THREE.Mesh(boardGeo, boardMat);
-  board.position.set(0, boardY, 0.35);
+  board.position.set(0, boardTopY - boardThickness / 2, boardZ);
   board.castShadow = true;
   board.receiveShadow = true;
   scene.add(board);
 
+  // Subtle rim trim around the circuit table
+  const trim = new THREE.Mesh(
+    new THREE.BoxGeometry(boardWidth + 0.06, 0.03, boardDepth + 0.06),
+    new THREE.MeshStandardMaterial({ color: "#334155", roughness: 0.35, metalness: 0.7 }),
+  );
+  trim.position.set(0, boardTopY - 0.015, boardZ);
+  scene.add(trim);
+
+  // Four sturdy metallic legs with floor feet down to y = 0
+  const legMat = new THREE.MeshStandardMaterial({
+    color: "#1e293b",
+    roughness: 0.45,
+    metalness: 0.65,
+  });
+  const legHeight = boardTopY - boardThickness;
+  const legGeo = new THREE.CylinderGeometry(0.08, 0.095, legHeight, 12);
+  const footGeo = new THREE.CylinderGeometry(0.16, 0.18, 0.05, 12);
+  for (const dx of [-2.95, 2.95]) {
+    for (const dz of [-1.28, 1.28]) {
+      const leg = new THREE.Mesh(legGeo, legMat);
+      leg.position.set(dx, legHeight / 2, boardZ + dz);
+      leg.castShadow = true;
+      leg.receiveShadow = true;
+      scene.add(leg);
+
+      const foot = new THREE.Mesh(footGeo, legMat);
+      foot.position.set(dx, 0.025, boardZ + dz);
+      foot.receiveShadow = true;
+      scene.add(foot);
+    }
+  }
+
+  // Static physics collider matching the foreground circuit table
+  physicsWorld?.addBody(
+    new CANNON.Body({
+      type: CANNON.Body.STATIC,
+      shape: new CANNON.Box(new CANNON.Vec3(boardWidth / 2, boardTopY / 2, boardDepth / 2)),
+      position: new CANNON.Vec3(0, boardTopY / 2, boardZ),
+    }),
+  );
+
   // Wire loop path around the 4 components
-  const loopY = boardY + 0.36;
+  const loopY = boardTopY + 0.32;
   const xL = -2.4;
   const xR = 2.4;
   const zF = 1.35;
@@ -1340,7 +1385,7 @@ function buildCircuitAssembly() {
 
   // 1. AC Source (Left side)
   const srcGroup = new THREE.Group();
-  srcGroup.position.set(xL, boardY + 0.06, 0.35);
+  srcGroup.position.set(xL, boardTopY, 0.35);
   const srcBody = new THREE.Mesh(
     new THREE.BoxGeometry(0.95, 0.9, 1.15),
     new THREE.MeshStandardMaterial({ color: "#1e293b", roughness: 0.45, metalness: 0.55 }),
@@ -1483,7 +1528,7 @@ function buildCircuitAssembly() {
 function buildPhasorDiagram() {
   if (!scene) return;
   phasorGroup = new THREE.Group();
-  phasorGroup.position.set(-2.35, 3.85, -2.0);
+  phasorGroup.position.set(-2.15, 3.15, -1.65);
 
   // Translucent dial backdrop
   const dial = new THREE.Mesh(
@@ -1540,7 +1585,7 @@ function buildPhasorDiagram() {
 function buildImpedanceTriangle() {
   if (!scene) return;
   triangleGroup = new THREE.Group();
-  triangleGroup.position.set(1.9, 2.75, -2.0);
+  triangleGroup.position.set(0.95, 2.25, -1.65);
 
   triLineR = new THREE.Line(
     new THREE.BufferGeometry(),
@@ -1588,12 +1633,14 @@ async function loadPolyforkAssets() {
     }
   };
 
+  // Scale background lab furniture proportionally so it never swallows or blocks the circuit table.
+  // Note: lab-bench.glb raw aspect is [2.0, 1.414, 0.65], so targetLength 3.4 gives height ~2.4 m.
   const results = await Promise.allSettled([
-    tryLoad("/models/polyfork/lab-bench.glb", { targetLength: 9.0, alignBottomToZero: true }, [9.0, 1.68, 4.2], 0x334155),
-    tryLoad("/models/polyfork/oscilloscope-bench-station.glb", { targetHeight: 1.5, alignBottomToZero: true }, [1.6, 1.5, 1.2], 0x1e293b),
-    tryLoad("/models/polyfork/teaching-board.glb", { targetHeight: 3.1, alignBottomToZero: true }, [3.8, 3.1, 0.3], 0x1e293b),
-    tryLoad("/models/polyfork/globe-lamp.glb", { targetHeight: 1.6, alignBottomToZero: true }, [0.5, 1.6, 0.5], 0xfde68a),
-    tryLoad("/models/polyfork/lab-stool.glb", { targetHeight: 1.1, alignBottomToZero: true }, [0.7, 1.1, 0.7], 0x475569),
+    tryLoad("/models/polyfork/lab-bench.glb", { targetLength: 3.4, alignBottomToZero: true }, [3.4, 2.4, 1.1], 0x334155),
+    tryLoad("/models/polyfork/oscilloscope-bench-station.glb", { targetLength: 1.7, alignBottomToZero: true }, [1.7, 0.65, 0.46], 0x1e293b),
+    tryLoad("/models/polyfork/teaching-board.glb", { targetLength: 5.4, alignBottomToZero: true }, [5.4, 2.07, 0.32], 0x1e293b),
+    tryLoad("/models/polyfork/globe-lamp.glb", { targetHeight: 2.9, alignBottomToZero: true }, [0.65, 2.9, 0.65], 0xfde68a),
+    tryLoad("/models/polyfork/lab-stool.glb", { targetHeight: 0.95, alignBottomToZero: true }, [0.7, 0.95, 0.7], 0x475569),
   ]);
 
   if (!scene || !physicsWorld) {
@@ -1603,38 +1650,57 @@ async function loadPolyforkAssets() {
 
   const bench = results[0]?.status === "fulfilled" ? results[0].value : null;
   if (bench) {
-    bench.object.position.set(0, 0, 0);
+    const benchX = 5.4;
+    const benchZ = -4.8;
+    const benchRotY = -0.35;
+    bench.object.position.set(benchX, 0, benchZ);
+    bench.object.rotation.y = benchRotY;
     scene.add(bench.object);
     const benchBody = new CANNON.Body({
       type: CANNON.Body.STATIC,
       shape: new CANNON.Box(bench.halfExtents),
-      position: new CANNON.Vec3(0, bench.halfExtents.y, 0),
+      position: new CANNON.Vec3(benchX, bench.halfExtents.y, benchZ),
     });
+    benchBody.quaternion.setFromEuler(0, benchRotY, 0);
     physicsWorld.addBody(benchBody);
   }
 
   const scope = results[1]?.status === "fulfilled" ? results[1].value : null;
   if (scope) {
-    scope.object.position.set(-4.1, 1.68, -0.4);
-    scope.object.rotation.y = Math.PI * 0.18;
+    const scopeX = -5.6;
+    const scopeZ = -4.4;
+    const scopeRotY = 0.42;
+    const standHeight = 0.95;
+    const stand = new THREE.Mesh(
+      new THREE.BoxGeometry(2.0, standHeight, 0.9),
+      new THREE.MeshStandardMaterial({ color: "#152238", roughness: 0.55, metalness: 0.35 }),
+    );
+    stand.position.set(scopeX, standHeight / 2, scopeZ);
+    stand.rotation.y = scopeRotY;
+    stand.receiveShadow = true;
+    stand.castShadow = true;
+    scene.add(stand);
+
+    scope.object.position.set(scopeX, standHeight, scopeZ);
+    scope.object.rotation.y = scopeRotY;
     scene.add(scope.object);
   }
 
   const board = results[2]?.status === "fulfilled" ? results[2].value : null;
   if (board) {
-    board.object.position.set(0, 0, -4.6);
+    board.object.position.set(0, 1.3, -6.4);
     scene.add(board.object);
   }
 
   const lamp = results[3]?.status === "fulfilled" ? results[3].value : null;
   if (lamp) {
-    lamp.object.position.set(4.15, 1.68, -0.8);
+    lamp.object.position.set(-7.2, 0, -3.2);
     scene.add(lamp.object);
   }
 
   const stool = results[4]?.status === "fulfilled" ? results[4].value : null;
   if (stool) {
-    stool.object.position.set(-3.2, 0, 2.75);
+    stool.object.position.set(4.3, 0, -3.2);
     scene.add(stool.object);
   }
 
@@ -1938,8 +2004,8 @@ function resetCameraView() {
   if (!camera || !controls) return;
   const aspect = camera.aspect || 1;
   const aspectScale = aspect < 1.2 ? Math.min(2.2, 1.2 / Math.max(0.45, aspect)) : 1;
-  camera.position.set(0.4, 5.4, Math.min(controls.maxDistance * 0.9, 9.2 * aspectScale));
-  controls.target.set(0, 2.55, -0.4);
+  camera.position.set(0.5, 4.4, Math.min(controls.maxDistance * 0.9, 9.5 * aspectScale));
+  controls.target.set(0, 2.05, -0.35);
   controls.update();
 }
 

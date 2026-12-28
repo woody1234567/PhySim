@@ -1014,9 +1014,19 @@ let frameCounter = 0;
 const loadedModels: NormalizedPolyforkModel[] = [];
 const { loadPolyforkModel, createFallbackModel } = usePolyforkModel();
 
+// Scene layout constants (foreground apparatus clear of background lab props)
+const CAP_CENTER_Y = 2.25;
+const PED_TOP_Y = 1.0;
+const PED_THICKNESS = 0.16;
+const PED_CENTER_X = -0.2;
+const PED_WIDTH = 6.6;
+const PED_DEPTH = 3.0;
+const SCREEN_X = 4.6;
+
 // Dynamic 3D objects
 let topPlate: THREE.Mesh | null = null;
 let botPlate: THREE.Mesh | null = null;
+let botPlatePost: THREE.Mesh | null = null;
 let dielectricSlab: THREE.Mesh | null = null;
 let fieldArrows: THREE.ArrowHelper[] = [];
 let topCharges: THREE.Mesh[] = [];
@@ -1073,7 +1083,7 @@ function initThree() {
 
   scene = new THREE.Scene();
   scene.background = new THREE.Color("#07101f");
-  scene.fog = new THREE.Fog("#07101f", 22, 52);
+  scene.fog = new THREE.Fog("#07101f", 24, 58);
 
   const w = Math.max(1, canvasContainer.value.clientWidth);
   const h = Math.max(1, canvasContainer.value.clientHeight);
@@ -1095,7 +1105,7 @@ function initThree() {
   controls.enableDamping = true;
   controls.dampingFactor = 0.08;
   controls.minDistance = 4.5;
-  controls.maxDistance = 26;
+  controls.maxDistance = 28;
   controls.maxPolarAngle = Math.PI * 0.49;
 
   scene.add(new THREE.HemisphereLight("#c7ddff", "#1a2234", 0.9));
@@ -1128,17 +1138,65 @@ function initThree() {
 
 function buildCapacitorScene() {
   if (!scene) return;
-  const centerY = 3.0;
+  const centerY = CAP_CENTER_Y;
 
-  // Insulating base pedestal
+  // Dedicated insulating optical table base resting cleanly on floor (y = 0)
+  const pedMat = new THREE.MeshStandardMaterial({ color: "#111f36", roughness: 0.5, metalness: 0.3 });
+  const legMat = new THREE.MeshStandardMaterial({ color: "#1e293b", roughness: 0.45, metalness: 0.65 });
+  const pedY = PED_TOP_Y - PED_THICKNESS / 2;
   const ped = new THREE.Mesh(
-    new THREE.BoxGeometry(5.6, 0.16, 3.0),
-    new THREE.MeshStandardMaterial({ color: "#111f36", roughness: 0.55, metalness: 0.25 }),
+    new THREE.BoxGeometry(PED_WIDTH, PED_THICKNESS, PED_DEPTH),
+    pedMat,
   );
-  ped.position.set(0, 1.72, 0);
+  ped.position.set(PED_CENTER_X, pedY, 0);
   ped.receiveShadow = true;
   ped.castShadow = true;
   scene.add(ped);
+
+  // Subtle rim trim on optical table for clear depth separation
+  const pedTrim = new THREE.Mesh(
+    new THREE.BoxGeometry(PED_WIDTH + 0.06, 0.03, PED_DEPTH + 0.06),
+    new THREE.MeshStandardMaterial({ color: "#334155", roughness: 0.35, metalness: 0.7 }),
+  );
+  pedTrim.position.set(PED_CENTER_X, PED_TOP_Y - 0.015, 0);
+  scene.add(pedTrim);
+
+  // Four sturdy table legs down to y = 0
+  const legHeight = PED_TOP_Y - PED_THICKNESS;
+  const legGeo = new THREE.CylinderGeometry(0.08, 0.095, legHeight, 12);
+  const footGeo = new THREE.CylinderGeometry(0.16, 0.18, 0.05, 12);
+  for (const dx of [-2.85, 2.85]) {
+    for (const dz of [-1.12, 1.12]) {
+      const leg = new THREE.Mesh(legGeo, legMat);
+      leg.position.set(PED_CENTER_X + dx, legHeight / 2, dz);
+      leg.castShadow = true;
+      leg.receiveShadow = true;
+      scene.add(leg);
+
+      const foot = new THREE.Mesh(footGeo, legMat);
+      foot.position.set(PED_CENTER_X + dx, 0.025, dz);
+      foot.receiveShadow = true;
+      scene.add(foot);
+    }
+  }
+
+  // Insulating support post connecting lower plate to optical table
+  botPlatePost = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.1, 0.14, 1.0, 14),
+    new THREE.MeshStandardMaterial({ color: "#334155", roughness: 0.45, metalness: 0.3 }),
+  );
+  botPlatePost.position.set(0, PED_TOP_Y + 0.2, 0);
+  botPlatePost.castShadow = true;
+  scene.add(botPlatePost);
+
+  // Static collider matching the optical table surface
+  physicsWorld?.addBody(
+    new CANNON.Body({
+      type: CANNON.Body.STATIC,
+      shape: new CANNON.Box(new CANNON.Vec3(PED_WIDTH / 2, PED_TOP_Y / 2, PED_DEPTH / 2)),
+      position: new CANNON.Vec3(PED_CENTER_X, PED_TOP_Y / 2, 0),
+    }),
+  );
 
   // Metal plates
   const plateMatTop = new THREE.MeshStandardMaterial({
@@ -1213,13 +1271,14 @@ function buildCapacitorScene() {
     }
   }
 
-  // Battery indicator (visible in connected mode)
+  // Battery indicator (resting cleanly on pedestal top in connected/CRT modes)
   batteryGroup = new THREE.Group();
-  batteryGroup.position.set(-2.35, 2.2, 1.0);
+  batteryGroup.position.set(-2.35, PED_TOP_Y + 0.375, 1.18);
   const battBody = new THREE.Mesh(
     new THREE.BoxGeometry(0.55, 0.75, 0.4),
     new THREE.MeshStandardMaterial({ color: "#1e293b", roughness: 0.4, metalness: 0.5 }),
   );
+  battBody.castShadow = true;
   const battCap = new THREE.Mesh(
     new THREE.BoxGeometry(0.56, 0.14, 0.41),
     new THREE.MeshStandardMaterial({ color: "#f59e0b", emissive: "#b45309", emissiveIntensity: 0.4 }),
@@ -1231,23 +1290,55 @@ function buildCapacitorScene() {
   // CRT Electron Gun + Beam + Fluorescent Screen
   beamGroup = new THREE.Group();
 
-  // Electron gun cylinder (left)
+  // Electron gun cylinder (left) mounted to the optical table
+  const gunX = -2.95;
   const gun = new THREE.Mesh(
     new THREE.CylinderGeometry(0.22, 0.28, 0.8, 16),
     new THREE.MeshStandardMaterial({ color: "#334155", metalness: 0.75, roughness: 0.3 }),
   );
   gun.rotation.z = Math.PI / 2;
-  gun.position.set(-2.65, centerY, 0);
+  gun.position.set(gunX, centerY, 0);
+  gun.castShadow = true;
   beamGroup.add(gun);
 
-  // Phosphor screen (right)
-  const screenX = 4.6;
+  const gunMountHeight = centerY - 0.18 - PED_TOP_Y;
+  const gunMount = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.08, 0.12, gunMountHeight, 12),
+    legMat,
+  );
+  gunMount.position.set(gunX, PED_TOP_Y + gunMountHeight / 2, 0);
+  gunMount.castShadow = true;
+  beamGroup.add(gunMount);
+
+  // Phosphor screen (right) with grounded floor stand
+  const screenX = SCREEN_X;
+  const screenFrameHeight = 2.8;
   const screenFrame = new THREE.Mesh(
-    new THREE.BoxGeometry(0.14, 2.8, 2.2),
+    new THREE.BoxGeometry(0.14, screenFrameHeight, 2.2),
     new THREE.MeshStandardMaterial({ color: "#0f172a", roughness: 0.35, metalness: 0.6 }),
   );
   screenFrame.position.set(screenX, centerY, 0);
+  screenFrame.castShadow = true;
   beamGroup.add(screenFrame);
+
+  const screenBottomY = centerY - screenFrameHeight / 2;
+  const screenStandH = Math.max(0.1, screenBottomY - 0.08);
+  const screenStand = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.09, 0.12, screenStandH, 12),
+    legMat,
+  );
+  screenStand.position.set(screenX, 0.08 + screenStandH / 2, 0);
+  screenStand.castShadow = true;
+  beamGroup.add(screenStand);
+
+  const screenBase = new THREE.Mesh(
+    new THREE.BoxGeometry(0.8, 0.08, 1.8),
+    legMat,
+  );
+  screenBase.position.set(screenX, 0.04, 0);
+  screenBase.receiveShadow = true;
+  screenBase.castShadow = true;
+  beamGroup.add(screenBase);
 
   const screenFace = new THREE.Mesh(
     new THREE.PlaneGeometry(1.96, 2.52),
@@ -1312,12 +1403,14 @@ async function loadPolyforkAssets() {
     }
   };
 
+  // Scale background lab furniture proportionally so it never swallows or blocks the foreground apparatus.
+  // Note: lab-bench.glb raw aspect is [2.0, 1.414, 0.65], so targetLength 3.4 gives height ~2.4 m.
   const results = await Promise.allSettled([
-    tryLoad("/models/polyfork/lab-bench.glb", { targetLength: 10.5, alignBottomToZero: true }, [10.5, 1.64, 4.2], 0x334155),
-    tryLoad("/models/polyfork/oscilloscope-bench-station.glb", { targetHeight: 1.45, alignBottomToZero: true }, [1.5, 1.45, 1.1], 0x1e293b),
-    tryLoad("/models/polyfork/teaching-board.glb", { targetHeight: 3.1, alignBottomToZero: true }, [3.8, 3.1, 0.3], 0x1e293b),
-    tryLoad("/models/polyfork/globe-lamp.glb", { targetHeight: 1.5, alignBottomToZero: true }, [0.5, 1.5, 0.5], 0xfde68a),
-    tryLoad("/models/polyfork/lab-stool.glb", { targetHeight: 1.1, alignBottomToZero: true }, [0.7, 1.1, 0.7], 0x475569),
+    tryLoad("/models/polyfork/lab-bench.glb", { targetLength: 3.4, alignBottomToZero: true }, [3.4, 2.4, 1.1], 0x334155),
+    tryLoad("/models/polyfork/oscilloscope-bench-station.glb", { targetLength: 1.7, alignBottomToZero: true }, [1.7, 0.65, 0.46], 0x1e293b),
+    tryLoad("/models/polyfork/teaching-board.glb", { targetLength: 5.2, alignBottomToZero: true }, [5.2, 2.0, 0.31], 0x1e293b),
+    tryLoad("/models/polyfork/globe-lamp.glb", { targetHeight: 2.9, alignBottomToZero: true }, [0.65, 2.9, 0.65], 0xfde68a),
+    tryLoad("/models/polyfork/lab-stool.glb", { targetHeight: 0.95, alignBottomToZero: true }, [0.7, 0.95, 0.7], 0x475569),
   ]);
 
   if (!scene || !physicsWorld) {
@@ -1327,39 +1420,57 @@ async function loadPolyforkAssets() {
 
   const bench = results[0]?.status === "fulfilled" ? results[0].value : null;
   if (bench) {
-    bench.object.position.set(0.5, 0, 0);
+    const benchX = 5.4;
+    const benchZ = -5.0;
+    const benchRotY = -0.35;
+    bench.object.position.set(benchX, 0, benchZ);
+    bench.object.rotation.y = benchRotY;
     scene.add(bench.object);
-    physicsWorld.addBody(
-      new CANNON.Body({
-        type: CANNON.Body.STATIC,
-        shape: new CANNON.Box(bench.halfExtents),
-        position: new CANNON.Vec3(0.5, bench.halfExtents.y, 0),
-      }),
-    );
+    const benchBody = new CANNON.Body({
+      type: CANNON.Body.STATIC,
+      shape: new CANNON.Box(bench.halfExtents),
+      position: new CANNON.Vec3(benchX, bench.halfExtents.y, benchZ),
+    });
+    benchBody.quaternion.setFromEuler(0, benchRotY, 0);
+    physicsWorld.addBody(benchBody);
   }
 
   const scope = results[1]?.status === "fulfilled" ? results[1].value : null;
   if (scope) {
-    scope.object.position.set(-4.3, 1.64, -1.1);
-    scope.object.rotation.y = Math.PI * 0.2;
+    const scopeX = -5.6;
+    const scopeZ = -4.6;
+    const scopeRotY = 0.42;
+    const standHeight = 0.95;
+    const stand = new THREE.Mesh(
+      new THREE.BoxGeometry(2.0, standHeight, 0.9),
+      new THREE.MeshStandardMaterial({ color: "#152238", roughness: 0.55, metalness: 0.35 }),
+    );
+    stand.position.set(scopeX, standHeight / 2, scopeZ);
+    stand.rotation.y = scopeRotY;
+    stand.receiveShadow = true;
+    stand.castShadow = true;
+    scene.add(stand);
+
+    scope.object.position.set(scopeX, standHeight, scopeZ);
+    scope.object.rotation.y = scopeRotY;
     scene.add(scope.object);
   }
 
   const board = results[2]?.status === "fulfilled" ? results[2].value : null;
   if (board) {
-    board.object.position.set(0.4, 0, -4.6);
+    board.object.position.set(0.0, 1.1, -6.4);
     scene.add(board.object);
   }
 
   const lamp = results[3]?.status === "fulfilled" ? results[3].value : null;
   if (lamp) {
-    lamp.object.position.set(5.2, 1.64, -1.2);
+    lamp.object.position.set(-7.2, 0, -3.4);
     scene.add(lamp.object);
   }
 
   const stool = results[4]?.status === "fulfilled" ? results[4].value : null;
   if (stool) {
-    stool.object.position.set(-3.2, 0, 2.8);
+    stool.object.position.set(4.3, 0, -3.4);
     scene.add(stool.object);
   }
 
@@ -1368,7 +1479,7 @@ async function loadPolyforkAssets() {
 }
 
 function updateDynamicVisuals() {
-  const centerY = 3.0;
+  const centerY = CAP_CENTER_Y;
   const visualD = 0.45 + (plateDistCm.value / 6.0) * 1.45;
   const halfD = visualD / 2;
   const areaScale = Math.sqrt(plateAreaCm2.value / 250);
@@ -1378,6 +1489,13 @@ function updateDynamicVisuals() {
     botPlate.position.y = centerY - halfD - 0.07;
     topPlate.scale.set(areaScale, 1, areaScale);
     botPlate.scale.set(areaScale, 1, areaScale);
+  }
+
+  if (botPlatePost) {
+    const botBottomY = centerY - halfD - 0.14;
+    const postH = Math.max(0.04, botBottomY - PED_TOP_Y);
+    botPlatePost.scale.set(1, postH, 1);
+    botPlatePost.position.y = PED_TOP_Y + postH / 2;
   }
 
   if (dielectricSlab) {
@@ -1429,11 +1547,11 @@ function updateDynamicVisuals() {
     if (showBeam) {
       const b = beam.value;
       const plateHalfLen = 1.6 * areaScale;
-      const screenX = 4.6;
+      const screenX = SCREEN_X;
       const yScale = halfD / Math.max(0.001, b.halfD);
 
       beamPoints = [];
-      beamPoints.push(new THREE.Vector3(-2.3, centerY, 0));
+      beamPoints.push(new THREE.Vector3(-2.55, centerY, 0));
       const xStart = -plateHalfLen;
       const steps = 28;
       const xLimit = b.hitPlate ? (b.xHit / PLATE_LENGTH_M) * (plateHalfLen * 2) + xStart : plateHalfLen;
@@ -1688,8 +1806,8 @@ function resetCameraView() {
   if (!camera || !controls) return;
   const aspect = camera.aspect || 1;
   const aspectScale = aspect < 1.2 ? Math.min(2.2, 1.2 / Math.max(0.45, aspect)) : 1;
-  camera.position.set(1.2, 4.9, Math.min(controls.maxDistance * 0.9, 9.5 * aspectScale));
-  controls.target.set(0.6, 2.8, 0);
+  camera.position.set(1.0, 3.8, Math.min(controls.maxDistance * 0.9, 9.2 * aspectScale));
+  controls.target.set(0.5, CAP_CENTER_Y - 0.1, 0);
   controls.update();
 }
 
