@@ -9,5 +9,5 @@
 - [x] [點電荷電場線與等位線](./03-point-charge-electric-field.md) — 已實作：[`ElectricField.vue`](../../app/pages/Chapter/ElectricField.vue)
 - [x] [載流導線與螺線管磁場（安培右手定則）](./04-magnetic-field-of-currents.md) — 已實作：[`MagneticFieldOfCurrents.vue`](../../app/pages/Chapter/MagneticFieldOfCurrents.vue)
 - [x] [直流電路與串並聯（歐姆定律／電功率）](./05-ohms-law-circuits.md) — 已實作：[`OhmsLawCircuits.vue`](../../app/pages/Chapter/OhmsLawCircuits.vue)
-- [ ] [RLC 交流串聯共振與阻抗](./06-rlc-ac-resonance.md)
-- [ ] [平行板電容器與帶電粒子偏轉（示波器原理）](./07-parallel-plate-capacitor.md)
+- [x] [RLC 交流串聯共振與阻抗](./06-rlc-ac-resonance.md) — 已實作：[`RlcAcResonance.vue`](../../app/pages/Chapter/RlcAcResonance.vue)
+- [x] [平行板電容器與帶電粒子偏轉（示波器原理）](./07-parallel-plate-capacitor.md) — 已實作：[`ParallelPlateCapacitor.vue`](../../app/pages/Chapter/ParallelPlateCapacitor.vue)

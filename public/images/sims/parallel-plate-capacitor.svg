@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500">
+  <defs>
+    <linearGradient id="cap-bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#07101f" />
+      <stop offset="55%" stop-color="#0d1b33" />
+      <stop offset="100%" stop-color="#142646" />
+    </linearGradient>
+    <pattern id="cap-grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#1e3a5f" stroke-opacity="0.35" stroke-width="1" />
+    </pattern>
+    <linearGradient id="cap-plate" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#cbd5e1" />
+      <stop offset="100%" stop-color="#64748b" />
+    </linearGradient>
+    <filter id="cap-glow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="4" result="blur" />
+      <feMerge>
+        <feMergeNode in="blur" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+    <marker id="cap-arrow-e" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#38bdf8" />
+    </marker>
+  </defs>
+
+  <rect width="800" height="500" fill="url(#cap-bg)" />
+  <rect width="800" height="500" fill="url(#cap-grid)" />
+
+  <!-- Formula pill -->
+  <rect x="44" y="34" width="335" height="52" rx="14" fill="#0f172a" fill-opacity="0.82" stroke="#38bdf8" stroke-opacity="0.35" stroke-width="1.5" />
+  <text x="64" y="68" fill="#e2e8f0" font-size="22" font-weight="700" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">C = κε₀A / d   •   E = V / d</text>
+
+  <!-- Dielectric slab (left half inserted) -->
+  <rect x="190" y="182" width="150" height="160" rx="6" fill="#a78bfa" fill-opacity="0.28" stroke="#c4b5fd" stroke-width="2" stroke-dasharray="6 4" />
+  <text x="236" y="218" fill="#ddd6fe" font-size="22" font-weight="700" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">κ</text>
+
+  <!-- Top and bottom parallel plates -->
+  <rect x="190" y="156" width="300" height="24" rx="5" fill="url(#cap-plate)" stroke="#fb7185" stroke-width="2" />
+  <rect x="190" y="344" width="300" height="24" rx="5" fill="url(#cap-plate)" stroke="#38bdf8" stroke-width="2" />
+
+  <!-- Charge markers -->
+  <text x="220" y="144" fill="#fb7185" font-size="26" font-weight="700" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">+   +   +   +   +</text>
+  <text x="222" y="402" fill="#38bdf8" font-size="28" font-weight="700" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">−   −   −   −   −</text>
+
+  <!-- Uniform E-field arrows -->
+  <line x1="255" y1="186" x2="255" y2="332" stroke="#38bdf8" stroke-width="2.5" stroke-opacity="0.65" marker-end="url(#cap-arrow-e)" />
+  <line x1="325" y1="186" x2="325" y2="332" stroke="#38bdf8" stroke-width="2.5" stroke-opacity="0.65" marker-end="url(#cap-arrow-e)" />
+  <line x1="395" y1="186" x2="395" y2="332" stroke="#38bdf8" stroke-width="2.5" stroke-opacity="0.85" marker-end="url(#cap-arrow-e)" />
+  <line x1="455" y1="186" x2="455" y2="332" stroke="#38bdf8" stroke-width="2.5" stroke-opacity="0.85" marker-end="url(#cap-arrow-e)" />
+
+  <!-- Electron gun -->
+  <rect x="64" y="242" width="70" height="40" rx="8" fill="#334155" stroke="#94a3b8" stroke-width="2" />
+  <text x="78" y="269" fill="#e2e8f0" font-size="22" font-weight="700" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">e⁻</text>
+
+  <!-- Deflected electron beam (straight -> parabola -> tangent to screen) -->
+  <path d="M 134 262 L 190 262 Q 340 262 490 206 L 700 128"
+        fill="none" stroke="#34d399" stroke-width="5.5" stroke-linecap="round" filter="url(#cap-glow)" />
+
+  <!-- Virtual backward tangent to plate center (340, 262) -->
+  <line x1="340" y1="262" x2="490" y2="206" stroke="#fbbf24" stroke-width="3" stroke-dasharray="8 6" />
+  <circle cx="340" cy="262" r="6" fill="#fbbf24" />
+
+  <!-- Fluorescent CRT screen -->
+  <rect x="700" y="96" width="22" height="320" rx="6" fill="#064e3b" stroke="#34d399" stroke-width="2.5" />
+  <circle cx="700" cy="128" r="10" fill="#86efac" filter="url(#cap-glow)" />
+
+  <text x="530" y="148" fill="#fbbf24" font-size="22" font-weight="700" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">v₀ →</text>
+  <text x="615" y="392" fill="#86efac" font-size="20" font-weight="700" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">CRT</text>
+</svg>

@@ -1,6 +1,6 @@
 # RLC 交流串聯共振與阻抗
 
-> **狀態：待實作**
+> **狀態：已實作（[`RlcAcResonance.vue`](../../app/pages/Chapter/RlcAcResonance.vue)）**
 
 - **適用階段**：高中選修物理（電磁現象與交流電）
 - **核心概念**：

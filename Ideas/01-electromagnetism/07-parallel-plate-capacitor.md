@@ -1,6 +1,6 @@
 # 平行板電容器與帶電粒子偏轉（示波器原理）
 
-> **狀態：待實作**
+> **狀態：已實作（[`ParallelPlateCapacitor.vue`](../../app/pages/Chapter/ParallelPlateCapacitor.vue)）**
 
 - **適用階段**：高中選修物理（靜電學與電容）
 - **核心概念**：
