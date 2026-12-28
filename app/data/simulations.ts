@@ -115,7 +115,74 @@ export const SIM_CATEGORIES: SimulationCategory[] = [
 ];
 
 export const SIMULATIONS: SimulationItem[] = [
-  // Classical Mechanics (13)
+  // Classical Mechanics (15)
+  {
+    id: "work-energy-spring-track",
+    title: {
+      en: "Work-Energy Theorem & Spring Hill Track",
+      "zh-TW": "功能定理與彈簧高低軌道",
+    },
+    description: {
+      en: "Launch a crate from a compressed spring along an undulating 3D track with smooth and rough friction zones. Watch live K, Ug, Us, and heat loss bars alongside energy conservation.",
+      "zh-TW": "釋放壓縮彈簧發射木箱滑過光滑與粗糙起伏 3D 軌道，即時觀察動能、重力位能、彈力位能與摩擦熱損微粒，驗證功能定理與總能量守恆。",
+    },
+    image: "/images/sims/work-energy-spring-track.svg",
+    to: "/Chapter/WorkEnergySpringTrack",
+    icon: "lucide:zap",
+    category: "mechanics",
+    keywords: [
+      "work energy theorem",
+      "spring",
+      "elastic potential energy",
+      "kinetic energy",
+      "gravitational potential energy",
+      "friction heat loss",
+      "conservation of energy",
+      "hill track",
+      "功能定理",
+      "彈簧",
+      "彈力位能",
+      "重力位能",
+      "動能",
+      "摩擦力作功",
+      "熱損",
+      "能量守恆",
+      "高低軌道",
+    ],
+  },
+  {
+    id: "static-equilibrium-ladder",
+    title: {
+      en: "Static Equilibrium: Leaning Ladder",
+      "zh-TW": "靜力平衡：梯子靠牆與摩擦臨界傾角",
+    },
+    description: {
+      en: "Climb a 3D wooden ladder leaning against a smooth or rough wall. Inspect force vectors (Mg, mg, N₁, N₂, fₛ₁, fₛ₂), moment arms, critical slip angles, and trigger rigid-body collapse.",
+      "zh-TW": "在 3D 場景調整梯子傾角、攀爬高度與地面／牆面靜摩擦係數，即時檢視所有作用力向量與力臂虛線，比較 fₛ₁ 與上限 μ₁N₁ 並一鍵模擬滑倒。",
+    },
+    image: "/images/sims/static-equilibrium-ladder.svg",
+    to: "/Chapter/StaticEquilibriumLadder",
+    icon: "lucide:scale",
+    category: "mechanics",
+    keywords: [
+      "static equilibrium",
+      "ladder",
+      "torque",
+      "friction",
+      "critical angle",
+      "moment arm",
+      "normal force",
+      "slipping",
+      "靜力平衡",
+      "梯子靠牆",
+      "力矩",
+      "摩擦力",
+      "臨界傾角",
+      "靜摩擦係數",
+      "力臂",
+      "滑倒",
+    ],
+  },
   {
     id: "elevator-apparent-weight",
     title: {

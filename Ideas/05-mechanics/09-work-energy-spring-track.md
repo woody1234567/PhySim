@@ -1,6 +1,6 @@
 # 功能定理與彈簧高低軌道
 
-> **狀態：待實作**
+> **狀態：已實作（[`WorkEnergySpringTrack.vue`](../../app/pages/Chapter/WorkEnergySpringTrack.vue)）**
 
 - **適用階段**：高中必修／選修物理（功、能量與守恆定律）
 - **核心概念**：

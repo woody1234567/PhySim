@@ -46,9 +46,9 @@
    - [x] [角動量守恆（旋轉圓盤與滑冰者效應）](./05-mechanics/04-angular-momentum-conservation.md) — 已實作：[`AngularMomentumConservation.vue`](../app/pages/Chapter/AngularMomentumConservation.vue)
    - [x] [滑輪系統與阿特伍德機（張力與加速度）](./05-mechanics/05-atwood-machine-pulleys.md) — 已實作：[`AtwoodMachinePulleys.vue`](../app/pages/Chapter/AtwoodMachinePulleys.vue)
    - [x] [等速圓周運動：錐動擺與傾斜彎道](./05-mechanics/06-conical-pendulum-banked-curve.md) — 已實作：[`ConicalPendulumBankedCurve.vue`](../app/pages/Chapter/ConicalPendulumBankedCurve.vue)
-   - [ ] [電梯視重與非慣性座標系（假想力）](./05-mechanics/07-elevator-apparent-weight.md)
-   - [ ] [靜力平衡：梯子靠牆與摩擦臨界傾角](./05-mechanics/08-static-equilibrium-ladder.md)
-   - [ ] [功能定理與彈簧高低軌道](./05-mechanics/09-work-energy-spring-track.md)
+   - [x] [電梯視重與非慣性座標系（假想力）](./05-mechanics/07-elevator-apparent-weight.md) — 已實作：[`ElevatorApparentWeight.vue`](../app/pages/Chapter/ElevatorApparentWeight.vue)
+   - [x] [靜力平衡：梯子靠牆與摩擦臨界傾角](./05-mechanics/08-static-equilibrium-ladder.md) — 已實作：[`StaticEquilibriumLadder.vue`](../app/pages/Chapter/StaticEquilibriumLadder.vue)
+   - [x] [功能定理與彈簧高低軌道](./05-mechanics/09-work-energy-spring-track.md) — 已實作：[`WorkEnergySpringTrack.vue`](../app/pages/Chapter/WorkEnergySpringTrack.vue)
 6. [06 - 流體與熱力學（Fluids & Thermodynamics）](./06-fluids-and-thermodynamics/README.md)
    - [x] [熱平衡、比熱與相變化（加熱曲線）](./06-fluids-and-thermodynamics/01-heat-equilibrium-specific-heat.md) — 已實作：[`HeatEquilibriumSpecificHeat.vue`](../app/pages/Chapter/HeatEquilibriumSpecificHeat.vue)
    - [x] [卡諾熱機與 PV 循環圖](./06-fluids-and-thermodynamics/02-carnot-heat-engine.md) — 已實作：[`CarnotHeatEngine.vue`](../app/pages/Chapter/CarnotHeatEngine.vue)
@@ -70,6 +70,6 @@
 
 目前 8 大分類、共 **47 項企劃**：
 
-- 已實作：**30** 項
-- 待實作（高中核心）：**13** 項（`01`–`07` 新企劃）
+- 已實作：**33** 項
+- 待實作（高中核心）：**10** 項（`01`–`07` 新企劃）
 - 待實作（進階延伸）：**4** 項（`08-advanced-topics`）

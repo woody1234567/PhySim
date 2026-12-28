@@ -1,6 +1,6 @@
 # 靜力平衡：梯子靠牆與摩擦臨界傾角
 
-> **狀態：待實作**
+> **狀態：已實作（[`StaticEquilibriumLadder.vue`](../../app/pages/Chapter/StaticEquilibriumLadder.vue)）**
 
 - **適用階段**：高中選修物理（靜力平衡與力矩）
 - **核心概念**：
