@@ -2288,6 +2288,8 @@ let renderer: THREE.WebGLRenderer | null = null;
 let controls: OrbitControls | null = null;
 let animationFrameId = 0;
 
+const { loadPolyforkModel, createFallbackModel } = usePolyforkModel();
+
 const loadedModels: NormalizedPolyforkModel[] = [];
 
 // Dynamic Circuit Scene Groups
@@ -3297,85 +3299,88 @@ const loadPolyforkAssets = async () => {
   isLoadingAssets.value = true;
   let anyFallback = false;
 
-  const jobs = [
-    {
-      url: "/models/polyfork/oscilloscope-bench-station.glb",
-      targetHeight: 1.5,
-      pos: new THREE.Vector3(-4.6, -1.05, -2.5),
-      rotY: 0.48,
-      fallbackSize: [1.5, 1.4, 0.9] as [number, number, number],
-    },
-    {
-      url: "/models/polyfork/teaching-board.glb",
-      targetHeight: 2.3,
-      pos: new THREE.Vector3(0.0, -1.05, -3.9),
-      rotY: 0.0,
-      fallbackSize: [2.4, 2.2, 0.3] as [number, number, number],
-    },
-    {
-      url: "/models/polyfork/lab-bench.glb",
-      targetHeight: 1.0,
-      pos: new THREE.Vector3(4.8, -1.05, -2.7),
-      rotY: -0.4,
-      fallbackSize: [1.8, 1.0, 0.9] as [number, number, number],
-    },
-    {
-      url: "/models/polyfork/globe-lamp.glb",
-      targetHeight: 1.65,
-      pos: new THREE.Vector3(-4.9, -1.05, 1.6),
-      rotY: 0.2,
-      fallbackSize: [0.45, 1.6, 0.45] as [number, number, number],
-    },
-    {
-      url: "/models/polyfork/lab-stool.glb",
-      targetHeight: 0.72,
-      pos: new THREE.Vector3(4.3, -1.05, 1.3),
-      rotY: -0.35,
-      fallbackSize: [0.5, 0.72, 0.5] as [number, number, number],
-    },
-  ];
+  try {
+    const jobs = [
+      {
+        url: "/models/polyfork/oscilloscope-bench-station.glb",
+        targetHeight: 1.5,
+        pos: new THREE.Vector3(-4.6, -1.05, -2.5),
+        rotY: 0.48,
+        fallbackSize: [1.5, 1.4, 0.9] as [number, number, number],
+      },
+      {
+        url: "/models/polyfork/teaching-board.glb",
+        targetHeight: 2.3,
+        pos: new THREE.Vector3(0.0, -1.05, -3.9),
+        rotY: 0.0,
+        fallbackSize: [2.4, 2.2, 0.3] as [number, number, number],
+      },
+      {
+        url: "/models/polyfork/lab-bench.glb",
+        targetHeight: 1.0,
+        pos: new THREE.Vector3(4.8, -1.05, -2.7),
+        rotY: -0.4,
+        fallbackSize: [1.8, 1.0, 0.9] as [number, number, number],
+      },
+      {
+        url: "/models/polyfork/globe-lamp.glb",
+        targetHeight: 1.65,
+        pos: new THREE.Vector3(-4.9, -1.05, 1.6),
+        rotY: 0.2,
+        fallbackSize: [0.45, 1.6, 0.45] as [number, number, number],
+      },
+      {
+        url: "/models/polyfork/lab-stool.glb",
+        targetHeight: 0.72,
+        pos: new THREE.Vector3(4.3, -1.05, 1.3),
+        rotY: -0.35,
+        fallbackSize: [0.5, 0.72, 0.5] as [number, number, number],
+      },
+    ];
 
-  const results = await Promise.allSettled(
-    jobs.map((j) =>
-      loadPolyforkModel(j.url, {
-        targetHeight: j.targetHeight,
-        alignBottomToZero: true,
-        rotationY: j.rotY,
-      }),
-    ),
-  );
+    const results = await Promise.allSettled(
+      jobs.map((j) =>
+        loadPolyforkModel(j.url, {
+          targetHeight: j.targetHeight,
+          alignBottomToZero: true,
+          rotationY: j.rotY,
+        }),
+      ),
+    );
 
-  results.forEach((res, idx) => {
-    const j = jobs[idx];
-    if (!j || !scene) return;
-    let model: NormalizedPolyforkModel;
-    if (res.status === "fulfilled") {
-      model = res.value;
-    } else {
-      anyFallback = true;
-      model = usePolyforkModel().createFallbackModel(
-        j.fallbackSize[0],
-        j.fallbackSize[1],
-        j.fallbackSize[2],
-        0x334155,
-        true,
-      );
-    }
-    model.object.position.copy(j.pos);
-    scene.add(model.object);
-    loadedModels.push(model);
+    results.forEach((res, idx) => {
+      const j = jobs[idx];
+      if (!j || !scene) return;
+      let model: NormalizedPolyforkModel;
+      if (res.status === "fulfilled") {
+        model = res.value;
+      } else {
+        anyFallback = true;
+        model = createFallbackModel(
+          j.fallbackSize[0],
+          j.fallbackSize[1],
+          j.fallbackSize[2],
+          0x334155,
+          true,
+        );
+      }
+      model.object.position.copy(j.pos);
+      scene.add(model.object);
+      loadedModels.push(model);
 
-    if (world) {
-      const body = new CANNON.Body({ mass: 0 });
-      body.addShape(new CANNON.Box(model.halfExtents));
-      body.position.set(j.pos.x, j.pos.y + model.halfExtents.y, j.pos.z);
-      world.addBody(body);
-      physicsLabBodies.push(body);
-    }
-  });
+      if (world) {
+        const body = new CANNON.Body({ mass: 0 });
+        body.addShape(new CANNON.Box(model.halfExtents));
+        body.position.set(j.pos.x, j.pos.y + model.halfExtents.y, j.pos.z);
+        world.addBody(body);
+        physicsLabBodies.push(body);
+      }
+    });
 
-  assetFallbackUsed.value = anyFallback;
-  isLoadingAssets.value = false;
+    assetFallbackUsed.value = anyFallback;
+  } finally {
+    isLoadingAssets.value = false;
+  }
 };
 
 // Data Logging
@@ -3466,7 +3471,7 @@ const getChartConfig = () => {
     return {
       type: "bar" as const,
       data: {
-        labels,
+        labels: names,
         datasets: [
           {
             label: labels.dsPowerBar,
