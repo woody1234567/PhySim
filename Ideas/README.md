@@ -16,8 +16,8 @@
    - [x] [點電荷電場線與等位線](./01-electromagnetism/03-point-charge-electric-field.md) — 已實作：[`ElectricField.vue`](../app/pages/Chapter/ElectricField.vue)
    - [x] [載流導線與螺線管磁場（安培右手定則）](./01-electromagnetism/04-magnetic-field-of-currents.md) — 已實作：[`MagneticFieldOfCurrents.vue`](../app/pages/Chapter/MagneticFieldOfCurrents.vue)
    - [x] [直流電路與串並聯（歐姆定律／電功率）](./01-electromagnetism/05-ohms-law-circuits.md) — 已實作：[`OhmsLawCircuits.vue`](../app/pages/Chapter/OhmsLawCircuits.vue)
-   - [ ] [RLC 交流串聯共振與阻抗](./01-electromagnetism/06-rlc-ac-resonance.md)
-   - [ ] [平行板電容器與帶電粒子偏轉（示波器原理）](./01-electromagnetism/07-parallel-plate-capacitor.md)
+   - [x] [RLC 交流串聯共振與阻抗](./01-electromagnetism/06-rlc-ac-resonance.md) — 已實作：[`RlcAcResonance.vue`](../app/pages/Chapter/RlcAcResonance.vue)
+   - [x] [平行板電容器與帶電粒子偏轉（示波器原理）](./01-electromagnetism/07-parallel-plate-capacitor.md) — 已實作：[`ParallelPlateCapacitor.vue`](../app/pages/Chapter/ParallelPlateCapacitor.vue)
 2. [02 - 光學（Optics）](./02-optics/README.md)
    - [x] [折射定律與全反射（斯乃爾定律）](./02-optics/01-snells-law.md) — 已實作：[`SnellsLaw.vue`](../app/pages/Chapter/SnellsLaw.vue)
    - [x] [薄透鏡與面鏡成像](./02-optics/02-thin-lens.md) — 已實作：[`ThinLens.vue`](../app/pages/Chapter/ThinLens.vue)
@@ -37,8 +37,8 @@
    - [x] [波耳氫原子能階躍遷](./04-modern-physics/02-bohr-hydrogen-atom.md) — 已實作：[`BohrHydrogenAtom.vue`](../app/pages/Chapter/BohrHydrogenAtom.vue)
    - [x] [狹義相對論：光鐘、時間膨脹與長度收縮](./04-modern-physics/03-special-relativity-light-clock.md) — 已實作：[`SpecialRelativityLightClock.vue`](../app/pages/Chapter/SpecialRelativityLightClock.vue)
    - [x] [物質波與電子雙狹縫干涉（德布羅意波長）](./04-modern-physics/04-matter-wave-double-slit.md) — 已實作：[`MatterWaveDoubleSlit.vue`](../app/pages/Chapter/MatterWaveDoubleSlit.vue)
-   - [ ] [康普頓散射（光子的粒子性與動量）](./04-modern-physics/05-compton-scattering.md)
-   - [ ] [黑體輻射與維恩位移定律](./04-modern-physics/06-blackbody-radiation-wien.md)
+   - [x] [康普頓散射（光子的粒子性與動量）](./04-modern-physics/05-compton-scattering.md) — 已實作：[`ComptonScattering.vue`](../app/pages/Chapter/ComptonScattering.vue)
+   - [x] [黑體輻射與維恩位移定律](./04-modern-physics/06-blackbody-radiation-wien.md) — 已實作：[`BlackbodyRadiation.vue`](../app/pages/Chapter/BlackbodyRadiation.vue)
 5. [05 - 國中力學基礎與進階（Mechanics）](./05-mechanics/README.md)
    - [x] [力矩與槓桿平衡（翹翹板）](./05-mechanics/01-torque-and-lever.md) — 已實作：[`TorqueLever.vue`](../app/pages/Chapter/TorqueLever.vue)
    - [x] [垂直圓周運動（雲霄飛車／繩繫小球）](./05-mechanics/02-vertical-circular-motion.md) — 已實作：[`VerticalCircularMotion.vue`](../app/pages/Chapter/VerticalCircularMotion.vue)
@@ -70,6 +70,6 @@
 
 目前 8 大分類、共 **47 項企劃**：
 
-- 已實作：**33** 項
-- 待實作（高中核心）：**10** 項（`01`–`07` 新企劃）
+- 已實作：**37** 項
+- 待實作（高中核心）：**6** 項（`01`–`07` 新企劃）
 - 待實作（進階延伸）：**4** 項（`08-advanced-topics`）

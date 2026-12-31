@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500">
+  <defs>
+    <linearGradient id="cs-bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#060d1c" />
+      <stop offset="60%" stop-color="#0b1830" />
+      <stop offset="100%" stop-color="#112240" />
+    </linearGradient>
+    <pattern id="cs-grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#38bdf8" stroke-opacity="0.07" stroke-width="1" />
+    </pattern>
+    <filter id="cs-glow" x="-60%" y="-60%" width="220%" height="220%">
+      <feGaussianBlur stdDeviation="4" result="b" />
+      <feMerge>
+        <feMergeNode in="b" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+    <radialGradient id="cs-electron" cx="35%" cy="35%" r="65%">
+      <stop offset="0%" stop-color="#a7f3d0" />
+      <stop offset="55%" stop-color="#34d399" />
+      <stop offset="100%" stop-color="#047857" />
+    </radialGradient>
+    <marker id="cs-arrow-g" markerWidth="10" markerHeight="10" refX="7" refY="3.5" orient="auto">
+      <polygon points="0 0, 8 3.5, 0 7" fill="#34d399" />
+    </marker>
+    <marker id="cs-arrow-a" markerWidth="10" markerHeight="10" refX="7" refY="3.5" orient="auto">
+      <polygon points="0 0, 8 3.5, 0 7" fill="#f59e0b" />
+    </marker>
+    <marker id="cs-arrow-c" markerWidth="10" markerHeight="10" refX="7" refY="3.5" orient="auto">
+      <polygon points="0 0, 8 3.5, 0 7" fill="#38bdf8" />
+    </marker>
+  </defs>
+
+  <rect width="800" height="500" fill="url(#cs-bg)" />
+  <rect width="800" height="500" fill="url(#cs-grid)" />
+
+  <!-- Top-left formula pill -->
+  <rect x="34" y="28" width="332" height="48" rx="14" fill="#0f172a" fill-opacity="0.9" stroke="#38bdf8" stroke-opacity="0.55" stroke-width="1.5" />
+  <text x="54" y="59" fill="#e0f2fe" font-size="22" font-weight="700" font-family="ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif">Δλ = λC (1 − cos θ)</text>
+
+  <!-- Top-right badge -->
+  <rect x="556" y="28" width="210" height="48" rx="14" fill="#0f172a" fill-opacity="0.9" stroke="#f59e0b" stroke-opacity="0.55" stroke-width="1.5" />
+  <text x="661" y="59" text-anchor="middle" fill="#fcd34d" font-size="22" font-weight="700" font-family="ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif">pγ = p′γ + pe</text>
+
+  <!-- Polar scattering reference circle and horizontal axis -->
+  <circle cx="360" cy="278" r="158" fill="none" stroke="#38bdf8" stroke-opacity="0.22" stroke-width="2" />
+  <line x1="78" y1="278" x2="720" y2="278" stroke="#64748b" stroke-dasharray="9 7" stroke-width="2" />
+
+  <!-- Incident Photon wave packet -->
+  <path d="M 96.0 278.0 L 99.0 278.4 L 102.0 279.3 L 105.0 280.5 L 108.0 281.4 L 111.0 281.6 L 114.0 280.7 L 117.0 278.7 L 120.0 275.9 L 123.0 272.8 L 126.0 270.2 L 129.0 268.8 L 132.0 269.1 L 135.0 271.3 L 138.0 275.3 L 141.0 280.4 L 144.0 285.6 L 147.0 289.9 L 150.0 292.2 L 153.0 292.0 L 156.0 289.0 L 159.0 283.6 L 162.0 276.7 L 165.0 269.6 L 168.0 263.6 L 171.0 260.1 L 174.0 259.8 L 177.0 262.9 L 180.0 269.1 L 183.0 277.2 L 186.0 285.8 L 189.0 293.2 L 192.0 297.9 L 195.0 299.0 L 198.0 296.2 L 201.0 290.0 L 204.0 281.4 L 207.0 272.1 L 210.0 263.8 L 213.0 258.0 L 216.0 256.0 L 219.0 258.0 L 222.0 263.8 L 225.0 272.1 L 228.0 281.4 L 231.0 290.0 L 234.0 296.2 L 237.0 299.0 L 240.0 297.9 L 243.0 293.2 L 246.0 285.8 L 249.0 277.2 L 252.0 269.1 L 255.0 262.9 L 258.0 259.8 L 261.0 260.1 L 264.0 263.6 L 267.0 269.6 L 270.0 276.7 L 273.0 283.6 L 276.0 289.0 L 279.0 292.0 L 282.0 292.2 L 285.0 289.9 L 288.0 285.6 L 291.0 280.4 L 294.0 275.3 L 297.0 271.3 L 300.0 269.1 L 303.0 268.8 L 306.0 270.2 L 309.0 272.8 L 312.0 275.9 L 315.0 278.7 L 318.0 280.7 L 321.0 281.6 L 324.0 281.4 L 327.0 280.5 L 330.0 279.3 L 333.0 278.4 L 336.0 278.0" fill="none" stroke="#38bdf8" stroke-width="5" stroke-linecap="round" filter="url(#cs-glow)" />
+  <circle cx="336" cy="278" r="7" fill="#e0f2fe" filter="url(#cs-glow)" />
+  <text x="200" y="226" text-anchor="middle" fill="#7dd3fc" font-size="24" font-weight="700" font-family="ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif">γ (λ)</text>
+
+  <!-- Scattered Photon wave packet (longer wavelength, red-shifted) -->
+  <path d="M 376.0 266.0 L 378.8 264.1 L 381.9 262.4 L 385.2 261.1 L 388.7 259.9 L 392.1 258.7 L 395.4 257.3 L 398.5 255.8 L 401.3 253.8 L 403.8 251.3 L 405.8 248.3 L 407.4 244.8 L 408.7 240.9 L 409.7 236.6 L 410.6 232.1 L 411.5 227.7 L 412.6 223.5 L 414.1 219.8 L 416.0 216.7 L 418.5 214.3 L 421.6 212.8 L 425.5 212.1 L 429.9 212.2 L 434.9 213.0 L 440.3 214.3 L 445.9 215.9 L 451.5 217.5 L 456.9 218.8 L 461.8 219.5 L 466.2 219.5 L 469.7 218.5 L 472.5 216.4 L 474.3 213.2 L 475.4 208.9 L 475.7 203.7 L 475.4 197.8 L 474.8 191.4 L 474.0 184.9 L 473.4 178.5 L 473.1 172.5 L 473.4 167.3 L 474.4 163.1 L 476.3 159.9 L 479.2 158.0 L 482.9 157.2 L 487.5 157.4 L 492.7 158.5 L 498.4 160.3 L 504.4 162.3 L 510.4 164.5 L 516.2 166.3 L 521.6 167.6 L 526.4 168.2 L 530.4 167.8 L 533.7 166.4 L 536.2 163.9 L 537.9 160.5 L 539.0 156.3 L 539.5 151.5 L 539.8 146.3 L 540.0 140.9 L 540.3 135.7 L 540.8 130.8 L 541.8 126.4 L 543.2 122.7 L 545.2 119.7 L 547.8 117.4 L 550.9 115.8 L 554.4 114.7 L 558.2 114.0 L 562.2 113.5 L 566.3 113.1 L 570.2 112.6 L 574.0 111.8 L 577.5 110.7 L 580.6 109.2 L 583.5 107.2 L 586.0 104.9 L 588.3 102.3 L 590.5 99.5 L 592.7 96.7" fill="none" stroke="#f59e0b" stroke-width="5" stroke-linecap="round" filter="url(#cs-glow)" />
+  <circle cx="592.7" cy="96.7" r="7" fill="#fef3c7" filter="url(#cs-glow)" />
+  <text x="530" y="128" fill="#fcd34d" font-size="24" font-weight="700" font-family="ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif">γ′ (λ′ &gt; λ)</text>
+
+  <!-- Recoil electron trajectory -->
+  <line x1="360" y1="278" x2="546.5" y2="403.8" stroke="#34d399" stroke-width="4.5" marker-end="url(#cs-arrow-g)" filter="url(#cs-glow)" />
+  <circle cx="546.5" cy="403.8" r="12" fill="url(#cs-electron)" filter="url(#cs-glow)" />
+  <text x="568" y="438" fill="#6ee7b7" font-size="24" font-weight="700" font-family="ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif">e⁻ (Ke)</text>
+
+  <!-- Target electron at origin -->
+  <circle cx="360" cy="278" r="34" fill="#34d399" fill-opacity="0.16" />
+  <circle cx="360" cy="278" r="18" fill="url(#cs-electron)" stroke="#d1fae5" stroke-width="2" />
+
+  <!-- Angle arcs -->
+  <path d="M 442 278 A 82 82 0 0 0 424.6 227.5" fill="none" stroke="#f59e0b" stroke-width="3" />
+  <text x="456" y="250" fill="#fcd34d" font-size="24" font-weight="700" font-family="ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif">θ</text>
+
+  <path d="M 428 278 A 68 68 0 0 1 416.4 316.0" fill="none" stroke="#34d399" stroke-width="3" />
+  <text x="440" y="316" fill="#6ee7b7" font-size="24" font-weight="700" font-family="ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif">φ</text>
+
+  <!-- Mini momentum triangle card in bottom-left -->
+  <g transform="translate(46, 336)">
+    <rect x="0" y="0" width="214" height="122" rx="14" fill="#0f172a" fill-opacity="0.88" stroke="#334155" stroke-width="2" />
+    <line x1="26" y1="84" x2="180" y2="84" stroke="#38bdf8" stroke-width="4" marker-end="url(#cs-arrow-c)" />
+    <line x1="26" y1="84" x2="118" y2="30" stroke="#f59e0b" stroke-width="4" marker-end="url(#cs-arrow-a)" />
+    <line x1="118" y1="30" x2="180" y2="84" stroke="#34d399" stroke-width="4" marker-end="url(#cs-arrow-g)" />
+    <text x="104" y="108" text-anchor="middle" fill="#7dd3fc" font-size="20" font-weight="700" font-family="ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif">pγ</text>
+  </g>
+</svg>

@@ -1,6 +1,6 @@
 # 康普頓散射（光子的粒子性與動量）
 
-> **狀態：待實作**
+> **狀態：已實作**（[`ComptonScattering.vue`](../../app/pages/Chapter/ComptonScattering.vue)）
 
 - **適用階段**：高中選修物理（量子現象與近代物理）
 - **核心概念**：

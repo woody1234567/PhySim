@@ -8,5 +8,5 @@
 - [x] [波耳氫原子能階躍遷](./02-bohr-hydrogen-atom.md) — 已實作：[`BohrHydrogenAtom.vue`](../../app/pages/Chapter/BohrHydrogenAtom.vue)
 - [x] [狹義相對論：光鐘、時間膨脹與長度收縮](./03-special-relativity-light-clock.md) — 已實作：[`SpecialRelativityLightClock.vue`](../../app/pages/Chapter/SpecialRelativityLightClock.vue)
 - [x] [物質波與電子雙狹縫干涉（德布羅意波長）](./04-matter-wave-double-slit.md) — 已實作：[`MatterWaveDoubleSlit.vue`](../../app/pages/Chapter/MatterWaveDoubleSlit.vue)
-- [ ] [康普頓散射（光子的粒子性與動量）](./05-compton-scattering.md)
-- [ ] [黑體輻射與維恩位移定律](./06-blackbody-radiation-wien.md)
+- [x] [康普頓散射（光子的粒子性與動量）](./05-compton-scattering.md) — 已實作：[`ComptonScattering.vue`](../../app/pages/Chapter/ComptonScattering.vue)
+- [x] [黑體輻射與維恩位移定律](./06-blackbody-radiation-wien.md) — 已實作：[`BlackbodyRadiation.vue`](../../app/pages/Chapter/BlackbodyRadiation.vue)

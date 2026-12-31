@@ -1,6 +1,6 @@
 # 黑體輻射與維恩位移定律
 
-> **狀態：待實作**
+> **狀態：已實作**（[`BlackbodyRadiation.vue`](../../app/pages/Chapter/BlackbodyRadiation.vue)）
 
 - **適用階段**：高中選修物理（量子論起點與天文觀測）
 - **核心概念**：
