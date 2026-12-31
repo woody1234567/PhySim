@@ -1,6 +1,6 @@
 # 逃脫速率與衛星變軌（霍曼轉移軌道）
 
-> **狀態：待實作**
+> **狀態：已實作** — [`EscapeVelocityHohmann.vue`](../../app/pages/Chapter/EscapeVelocityHohmann.vue)
 
 - **適用階段**：高中選修物理（萬有引力與重力位能）
 - **核心概念**：

@@ -56,8 +56,8 @@
 7. [07 - 重力與天文（Gravity & Astronomy）](./07-gravity-and-astronomy/README.md)
    - [x] [克卜勒三大定律（橢圓軌道與等面積速率）](./07-gravity-and-astronomy/01-keplers-laws.md) — 已實作：[`KeplersLaws.vue`](../app/pages/Chapter/KeplersLaws.vue)
    - [x] [雙星系統與共同質心軌道](./07-gravity-and-astronomy/02-binary-stars-barycenter.md) — 已實作：[`BinaryStarsBarycenter.vue`](../app/pages/Chapter/BinaryStarsBarycenter.md)
-   - [ ] [逃脫速率與衛星變軌（霍曼轉移軌道）](./07-gravity-and-astronomy/03-escape-velocity-hohmann-transfer.md)
-   - [ ] [地球自轉與緯度重力／科氏力](./07-gravity-and-astronomy/04-earth-rotation-coriolis.md)
+   - [x] [逃脫速率與衛星變軌（霍曼轉移軌道）](./07-gravity-and-astronomy/03-escape-velocity-hohmann-transfer.md) — 已實作：[`EscapeVelocityHohmann.vue`](../app/pages/Chapter/EscapeVelocityHohmann.vue)
+   - [x] [地球自轉與緯度重力／科氏力](./07-gravity-and-astronomy/04-earth-rotation-coriolis.md) — 已實作：[`EarthRotationCoriolis.vue`](../app/pages/Chapter/EarthRotationCoriolis.vue)
 8. [08 - 進階與延伸主題（Advanced Topics）](./08-advanced-topics/README.md)
    - [ ] [RC 電路充放電與時間常數](./08-advanced-topics/05-rc-circuit.md)
    - [x] [偏振與馬呂斯定律（三偏振片悖論）](./08-advanced-topics/04-polarization-malus.md) — 已實作：[`PolarizationMalus.vue`](../app/pages/Chapter/PolarizationMalus.vue)
@@ -70,6 +70,6 @@
 
 目前 8 大分類、共 **47 項企劃**：
 
-- 已實作：**37** 項
-- 待實作（高中核心）：**6** 項（`01`–`07` 新企劃）
+- 已實作：**39** 項
+- 待實作（高中核心）：**4** 項（`01`–`07` 新企劃）
 - 待實作（進階延伸）：**4** 項（`08-advanced-topics`）

@@ -1,0 +1,109 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+  <defs>
+    <linearGradient id="erc-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#050a18" />
+      <stop offset="55%" stop-color="#0c152e" />
+      <stop offset="100%" stop-color="#040814" />
+    </linearGradient>
+    <pattern id="erc-grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#94a3b8" stroke-width="1" stroke-opacity="0.05" />
+    </pattern>
+    <radialGradient id="erc-atmo" cx="50%" cy="50%" r="50%">
+      <stop offset="62%" stop-color="#38bdf8" stop-opacity="0.3" />
+      <stop offset="100%" stop-color="#38bdf8" stop-opacity="0" />
+    </radialGradient>
+    <radialGradient id="erc-globe" cx="35%" cy="30%" r="72%">
+      <stop offset="0%" stop-color="#38bdf8" />
+      <stop offset="50%" stop-color="#0e4f86" />
+      <stop offset="100%" stop-color="#0a2540" />
+    </radialGradient>
+    <filter id="erc-glow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="3.5" result="blur" />
+      <feMerge>
+        <feMergeNode in="blur" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+    <marker id="erc-arrow-omega" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#c4b5fd" />
+    </marker>
+    <marker id="erc-arrow-cor" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#fb7185" />
+    </marker>
+    <marker id="erc-arrow-cf" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#c084fc" />
+    </marker>
+    <marker id="erc-arrow-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#34d399" />
+    </marker>
+    <marker id="erc-arrow-i" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8" />
+    </marker>
+    <marker id="erc-arrow-s" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#fbbf24" />
+    </marker>
+  </defs>
+
+  <rect width="800" height="500" fill="url(#erc-bg)" />
+  <rect width="800" height="500" fill="url(#erc-grid)" />
+
+  <!-- Starfield -->
+  <circle cx="88" cy="118" r="1.6" fill="#e2e8f0" opacity="0.55" />
+  <circle cx="144" cy="402" r="1.8" fill="#bae6fd" opacity="0.5" />
+  <circle cx="678" cy="96" r="2.0" fill="#fde68a" opacity="0.6" />
+  <circle cx="722" cy="396" r="1.6" fill="#e2e8f0" opacity="0.5" />
+  <circle cx="598" cy="446" r="1.4" fill="#bae6fd" opacity="0.45" />
+
+  <!-- Spin Axis (behind south, arrow out north) -->
+  <line x1="400" y1="454" x2="400" y2="54" stroke="#c4b5fd" stroke-width="3" marker-end="url(#erc-arrow-omega)" opacity="0.88" />
+  <text x="418" y="68" text-anchor="start" fill="#ddd6fe" font-size="24" font-weight="700" font-style="italic">ω</text>
+
+  <!-- Rotation Curved Arrow near North Pole -->
+  <path d="M 358 84 A 46 14 0 1 0 442 84" fill="none" stroke="#c4b5fd" stroke-width="2.5" marker-end="url(#erc-arrow-omega)" opacity="0.85" />
+
+  <!-- Atmosphere and Globe -->
+  <circle cx="400" cy="264" r="196" fill="url(#erc-atmo)" />
+  <circle cx="400" cy="264" r="158" fill="url(#erc-globe)" stroke="#7dd3fc" stroke-width="1.8" stroke-opacity="0.55" />
+
+  <!-- Stylized Continents -->
+  <path d="M 326 196 Q 368 176 392 206 Q 382 238 352 246 Q 318 228 326 196 Z" fill="#34d399" opacity="0.42" />
+  <path d="M 432 232 Q 486 218 504 268 Q 478 302 440 288 Z" fill="#4ade80" opacity="0.34" />
+  <path d="M 332 292 Q 364 300 370 342 Q 344 358 324 328 Z" fill="#34d399" opacity="0.32" />
+
+  <!-- Lat/Lon Grid on Globe -->
+  <ellipse cx="400" cy="264" rx="56" ry="158" fill="none" stroke="#bae6fd" stroke-width="1.2" stroke-opacity="0.26" />
+  <ellipse cx="400" cy="264" rx="112" ry="158" fill="none" stroke="#bae6fd" stroke-width="1.2" stroke-opacity="0.22" />
+  <!-- Equator -->
+  <path d="M 242 264 A 158 34 0 0 0 558 264" fill="none" stroke="#fbbf24" stroke-width="2.5" stroke-opacity="0.72" />
+  <!-- Mid-latitude ring -->
+  <path d="M 278 166 A 122 24 0 0 0 522 166" fill="none" stroke="#22d3ee" stroke-width="2" stroke-dasharray="6 5" stroke-opacity="0.72" />
+
+  <!-- Inertial great-circle trajectory (cyan dashed straight northward) -->
+  <path d="M 392 288 Q 392 222 392 146" fill="none" stroke="#38bdf8" stroke-width="3.5" stroke-dasharray="8 5" marker-end="url(#erc-arrow-i)" />
+
+  <!-- Surface Coriolis deflected trajectory (amber curved rightward in NH) -->
+  <path d="M 392 288 Q 422 218 476 164" fill="none" stroke="#fbbf24" stroke-width="4" marker-end="url(#erc-arrow-s)" filter="url(#erc-glow)" />
+
+  <!-- Coriolis acceleration arrow pointing right -->
+  <line x1="436" y1="208" x2="492" y2="218" stroke="#fb7185" stroke-width="3.5" marker-end="url(#erc-arrow-cor)" />
+  <text x="502" y="226" text-anchor="start" fill="#fda4af" font-size="21" font-weight="700">a_cor</text>
+
+  <!-- Launch dot -->
+  <circle cx="392" cy="288" r="8" fill="#fef08a" stroke="#f59e0b" stroke-width="2" />
+
+  <!-- Centrifugal and g_eff vectors at Equator edge -->
+  <line x1="558" y1="264" x2="634" y2="264" stroke="#c084fc" stroke-width="3.5" marker-end="url(#erc-arrow-cf)" />
+  <text x="642" y="272" text-anchor="start" fill="#d8b4fe" font-size="20" font-weight="700">ω²R</text>
+  <line x1="558" y1="264" x2="504" y2="288" stroke="#34d399" stroke-width="3.5" marker-end="url(#erc-arrow-g)" />
+  <text x="498" y="314" text-anchor="end" fill="#6ee7b7" font-size="20" font-weight="700">g_eff</text>
+
+  <!-- Path Labels -->
+  <text x="366" y="138" text-anchor="end" fill="#7dd3fc" font-size="20" font-weight="700">Inertial</text>
+  <text x="518" y="156" text-anchor="start" fill="#fcd34d" font-size="20" font-weight="700">Deflected</text>
+
+  <!-- Formula Pill -->
+  <g transform="translate(36, 34)">
+    <rect width="340" height="44" rx="12" fill="#0f172a" fill-opacity="0.86" stroke="#22d3ee" stroke-opacity="0.35" stroke-width="1.5" />
+    <text x="170" y="29" text-anchor="middle" fill="#e2e8f0" font-size="20" font-weight="700">a_cor = −2ω × v · f = 2ω sin λ</text>
+  </g>
+</svg>

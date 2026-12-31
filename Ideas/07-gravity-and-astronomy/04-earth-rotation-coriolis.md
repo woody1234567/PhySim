@@ -1,6 +1,6 @@
 # 地球自轉與緯度重力／科氏力
 
-> **狀態：待實作**
+> **狀態：已實作** — [`EarthRotationCoriolis.vue`](../../app/pages/Chapter/EarthRotationCoriolis.vue)
 
 - **適用階段**：高中選修物理／地球科學跨領域（非慣性座標系與天體運動）
 - **核心概念**：
