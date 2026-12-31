@@ -1,6 +1,6 @@
 # 帕斯卡原理與液壓千斤頂
 
-> **狀態：待實作**
+> **狀態：已實作**（[`app/pages/Chapter/PascalsHydraulicPress.vue`](../../app/pages/Chapter/PascalsHydraulicPress.vue)）
 
 - **適用階段**：國中理化、高中必修／選修物理（靜止流體壓力）
 - **核心概念**：

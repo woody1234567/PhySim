@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500">
+  <defs>
+    <linearGradient id="microscope-telescope-bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0b1120" />
+      <stop offset="100%" stop-color="#172554" />
+    </linearGradient>
+    <pattern id="microscope-telescope-grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#94a3b8" stroke-opacity="0.08" stroke-width="1" />
+    </pattern>
+    <linearGradient id="microscope-telescope-lens1" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.22" />
+      <stop offset="50%" stop-color="#bae6fd" stop-opacity="0.58" />
+      <stop offset="100%" stop-color="#38bdf8" stop-opacity="0.22" />
+    </linearGradient>
+    <linearGradient id="microscope-telescope-lens2" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#f59e0b" stop-opacity="0.2" />
+      <stop offset="50%" stop-color="#fde68a" stop-opacity="0.52" />
+      <stop offset="100%" stop-color="#f59e0b" stop-opacity="0.2" />
+    </linearGradient>
+    <filter id="microscope-telescope-glow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="4" result="blur" />
+      <feMerge>
+        <feMergeNode in="blur" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+  </defs>
+
+  <!-- Background -->
+  <rect width="800" height="500" fill="url(#microscope-telescope-bg)" />
+  <rect width="800" height="500" fill="url(#microscope-telescope-grid)" />
+
+  <!-- Formula Pill -->
+  <rect x="34" y="28" width="286" height="46" rx="12" fill="#0f172a" fill-opacity="0.82" stroke="#38bdf8" stroke-opacity="0.45" stroke-width="1.5" />
+  <text x="52" y="59" fill="#e0f2fe" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="22" font-weight="700">1/p + 1/q = 1/f   M = fₒ/fₑ</text>
+
+  <!-- Optical Bench Rail -->
+  <rect x="64" y="422" width="672" height="16" rx="6" fill="#334155" stroke="#64748b" stroke-width="1.5" />
+
+  <!-- Optical Axis -->
+  <line x1="60" y1="265" x2="740" y2="265" stroke="#94a3b8" stroke-width="2" stroke-dasharray="10 7" stroke-opacity="0.7" />
+
+  <!-- Traced Rays -->
+  <g fill="none" stroke-width="3" stroke-linecap="round" filter="url(#microscope-telescope-glow)">
+    <!-- Parallel ray -->
+    <polyline points="118,200 280,200 540,355 725,382" stroke="#f43f5e" />
+    <!-- Chief ray -->
+    <polyline points="118,200 280,265 540,370 725,400" stroke="#fbbf24" />
+    <!-- Focal ray -->
+    <polyline points="118,200 280,315 540,342 725,360" stroke="#38bdf8" />
+  </g>
+
+  <!-- Virtual extension dashed rays -->
+  <g fill="none" stroke="#67e8f9" stroke-width="2.2" stroke-dasharray="7 6" stroke-opacity="0.7">
+    <line x1="540" y1="355" x2="365" y2="178" />
+    <line x1="540" y1="370" x2="365" y2="195" />
+  </g>
+
+  <!-- Objective Lens (x=280) -->
+  <path d="M 280 120 Q 312 265 280 410 Q 248 265 280 120 Z" fill="url(#microscope-telescope-lens2)" stroke="#fbbf24" stroke-width="3" />
+  <rect x="266" y="408" width="28" height="16" rx="3" fill="#475569" />
+
+  <!-- Eyepiece Lens (x=540) -->
+  <path d="M 540 135 Q 568 265 540 395 Q 512 265 540 135 Z" fill="url(#microscope-telescope-lens1)" stroke="#38bdf8" stroke-width="3" />
+  <rect x="526" y="393" width="28" height="30" rx="3" fill="#475569" />
+
+  <!-- Object Arrow O -->
+  <line x1="118" y1="265" x2="118" y2="206" stroke="#34d399" stroke-width="6" stroke-linecap="round" />
+  <polygon points="118,188 106,210 130,210" fill="#34d399" />
+
+  <!-- Intermediate Image Arrow I1 -->
+  <line x1="455" y1="265" x2="455" y2="338" stroke="#fbbf24" stroke-width="5" stroke-linecap="round" />
+  <polygon points="455,356 444,335 466,335" fill="#fbbf24" />
+
+  <!-- Focal Points -->
+  <circle cx="205" cy="265" r="6" fill="#fbbf24" />
+  <circle cx="355" cy="265" r="6" fill="#fbbf24" />
+  <circle cx="485" cy="265" r="6" fill="#38bdf8" />
+  <circle cx="595" cy="265" r="6" fill="#38bdf8" />
+
+  <!-- Labels -->
+  <g font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-weight="700" text-anchor="middle">
+    <text x="118" y="170" fill="#6ee7b7" font-size="24">O</text>
+    <text x="280" y="102" fill="#fde68a" font-size="22">Objective</text>
+    <text x="540" y="114" fill="#bae6fd" font-size="22">Eyepiece</text>
+    <text x="455" y="388" fill="#fde68a" font-size="22">I₁</text>
+    <text x="205" y="298" fill="#fde68a" font-size="18">Fₒ</text>
+    <text x="485" y="244" fill="#7dd3fc" font-size="18">Fₑ</text>
+  </g>
+</svg>

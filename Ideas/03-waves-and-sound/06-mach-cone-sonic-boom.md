@@ -1,6 +1,6 @@
 # 音爆與馬赫錐（超音速都卜勒）
 
-> **狀態：待實作**
+> **狀態：已實作**（[`app/pages/Chapter/MachConeSonicBoom.vue`](../../app/pages/Chapter/MachConeSonicBoom.vue)）
 
 - **適用階段**：高中選修物理（波動與聲學）
 - **核心概念**：

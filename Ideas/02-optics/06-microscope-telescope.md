@@ -1,6 +1,6 @@
 # 光學儀器：顯微鏡與天文望遠鏡光路
 
-> **狀態：待實作**
+> **狀態：已實作**（[`app/pages/Chapter/MicroscopeTelescope.vue`](../../app/pages/Chapter/MicroscopeTelescope.vue)）
 
 - **適用階段**：高中選修物理（幾何光學）
 - **核心概念**：

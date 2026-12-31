@@ -547,7 +547,39 @@ export const SIMULATIONS: SimulationItem[] = [
     ],
   },
 
-  // Oscillations & Waves (7)
+  // Oscillations & Waves (8)
+  {
+    id: "mach-cone-sonic-boom",
+    title: {
+      en: "Mach Cone & Sonic Boom",
+      "zh-TW": "音爆與馬赫錐（超音速都卜勒）",
+    },
+    description: {
+      en: "Visualize expanding spherical sound wavefronts, the 3D Mach cone shock envelope, ground hyperbola boom carpet, and N-wave pressure pulses from subsonic to Mach 3.",
+      "zh-TW": "視覺化次音速至 Mach 3 的球面聲波前、動態 3D 馬赫錐衝擊面、地面音爆雙曲線與觀察者處的 N 波壓力脈衝。",
+    },
+    image: "/images/sims/mach-cone-sonic-boom.svg",
+    to: "/Chapter/MachConeSonicBoom",
+    icon: "lucide:plane",
+    category: "oscillations-waves",
+    keywords: [
+      "mach cone",
+      "sonic boom",
+      "supersonic",
+      "shock wave",
+      "doppler",
+      "mach number",
+      "sound barrier",
+      "n-wave",
+      "馬赫錐",
+      "音爆",
+      "超音速",
+      "衝擊波",
+      "音障",
+      "都卜勒",
+      "馬赫數",
+    ],
+  },
   {
     id: "wave-reflection-transmission",
     title: {
@@ -972,7 +1004,39 @@ export const SIMULATIONS: SimulationItem[] = [
     ],
   },
 
-  // Fluids & Thermodynamics (4)
+  // Fluids & Thermodynamics (5)
+  {
+    id: "pascals-principle-hydraulic-press",
+    title: {
+      en: "Pascal's Principle & Hydraulic Press",
+      "zh-TW": "帕斯卡原理與液壓千斤頂",
+    },
+    description: {
+      en: "Explore force multiplication (F₂/F₁ = A₂/A₁) and work conservation (F₁d₁ = F₂d₂) in a transparent 3D U-tube hydraulic chamber with static balance and one-way check valve jack modes.",
+      "zh-TW": "透過 3D 透明 U 型液壓腔體與靜水壓力色階，比較平衡靜態放大與單向閥循環舉升模式，驗證省力不省功（F₁d₁ = F₂d₂）。",
+    },
+    image: "/images/sims/pascals-principle-hydraulic-press.svg",
+    to: "/Chapter/PascalsHydraulicPress",
+    icon: "lucide:arrow-up-from-line",
+    category: "fluids-thermodynamics",
+    keywords: [
+      "pascal",
+      "hydraulic press",
+      "hydraulic jack",
+      "hydrostatic pressure",
+      "check valve",
+      "force multiplication",
+      "work conservation",
+      "incompressible fluid",
+      "帕斯卡原理",
+      "液壓千斤頂",
+      "液壓機",
+      "靜水壓力",
+      "單向閥",
+      "連通管",
+      "省力不省功",
+    ],
+  },
   {
     id: "carnot-heat-engine",
     title: {
@@ -1387,7 +1451,43 @@ export const SIMULATIONS: SimulationItem[] = [
     ],
   },
 
-  // Optics (7)
+  // Optics (8)
+  {
+    id: "microscope-telescope",
+    title: {
+      en: "Microscope & Astronomical Telescope",
+      "zh-TW": "光學儀器：顯微鏡與望遠鏡光路",
+    },
+    description: {
+      en: "Trace multi-color rays through two thin lenses across Compound Microscope, Keplerian Telescope, and Galilean Telescope presets with live magnification and image distance plots.",
+      "zh-TW": "切換複式顯微鏡、克卜勒望遠鏡與伽利略望遠鏡預設，即時追蹤雙透鏡兩次折射彩色光路、焦點標記與虛像延長線。",
+    },
+    image: "/images/sims/microscope-telescope.svg",
+    to: "/Chapter/MicroscopeTelescope",
+    icon: "lucide:microscope",
+    category: "optics",
+    keywords: [
+      "microscope",
+      "telescope",
+      "keplerian",
+      "galilean",
+      "objective",
+      "eyepiece",
+      "thin lens",
+      "ray tracing",
+      "magnification",
+      "afocal",
+      "顯微鏡",
+      "望遠鏡",
+      "克卜勒望遠鏡",
+      "伽利略望遠鏡",
+      "物鏡",
+      "目鏡",
+      "雙透鏡",
+      "光線追蹤",
+      "放大率",
+    ],
+  },
   {
     id: "prism-dispersion-rainbow",
     title: {
