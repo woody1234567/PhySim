@@ -1,0 +1,518 @@
+% !TEX program = xelatex
+% =============================================================================
+% PhySim 探究式物理實驗講義：斜拋運動（教師手冊與參考解答）
+% 搭配模擬：/Chapter/Projectile（Projectile Motion）
+% 編譯方式：xelatex projectile_teacher.tex（連續編譯兩次）
+% Overleaf 設定：Menu -> Compiler 選擇 XeLaTeX
+% =============================================================================
+
+\documentclass[10.5pt,a4paper]{article}
+
+\usepackage[a4paper,top=17mm,bottom=17mm,left=15mm,right=15mm,headheight=14pt]{geometry}
+\usepackage{xeCJK}
+\setCJKmainfont{Noto Serif CJK TC}
+\setCJKsansfont{Noto Sans CJK TC}
+\setCJKmonofont{Noto Sans Mono CJK TC}
+\XeTeXlinebreaklocale "zh"
+\XeTeXlinebreakskip = 0pt plus 1pt
+
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs,array,tabularx}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage[most]{tcolorbox}
+\usepackage{tikz}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usetikzlibrary{arrows.meta,positioning}
+\usepackage{fancyhdr}
+\usepackage{hyperref}
+
+\definecolor{physBlue}{HTML}{0369A1}
+\definecolor{physSky}{HTML}{E0F2FE}
+\definecolor{physTeal}{HTML}{0F766E}
+\definecolor{physMint}{HTML}{CCFBF1}
+\definecolor{physAmber}{HTML}{B45309}
+\definecolor{physSand}{HTML}{FEF3C7}
+\definecolor{physRose}{HTML}{BE123C}
+\definecolor{physBlush}{HTML}{FFE4E6}
+\definecolor{physSlate}{HTML}{334155}
+\definecolor{physLight}{HTML}{F8FAFC}
+\definecolor{physPurple}{HTML}{6D28D9}
+
+\hypersetup{colorlinks=true,linkcolor=physTeal,urlcolor=physBlue}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\sffamily\footnotesize\color{physSlate}PhySim 教師手冊與參考解答 \textbar\ 斜拋運動}
+\fancyhead[R]{\sffamily\footnotesize\color{physSlate}\texttt{/Chapter/Projectile}}
+\fancyfoot[C]{\sffamily\footnotesize\color{physSlate}第 \thepage\ 頁（僅供教師參考）}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\tcbset{
+  enhanced,
+  boxrule=0.7pt,
+  arc=2.2mm,
+  left=3.2mm,right=3.2mm,top=2.2mm,bottom=2.2mm,
+  fonttitle=\sffamily\bfseries\small
+}
+\newtcolorbox{teachbox}[1][教學備註]{
+  colback=physSky!40,colframe=physBlue,colbacktitle=physBlue,title=#1
+}
+\newtcolorbox{keybox}[1][參考解答與推導]{
+  colback=physMint!35,colframe=physTeal,colbacktitle=physTeal,title=#1,breakable
+}
+\newtcolorbox{errbox}[1][數值模型與誤差解析]{
+  colback=physSand!45,colframe=physAmber,colbacktitle=physAmber,title=#1
+}
+
+\newcommand{\sectitle}[2]{%
+  \vspace{3.5mm}%
+  \noindent\begin{tikzpicture}[baseline=-0.6ex]
+    \node[fill=physTeal,text=white,rounded corners=1.5mm,
+          font=\sffamily\bfseries\small,inner xsep=2.6mm,inner ysep=1.1mm] {#1};
+  \end{tikzpicture}\hspace{2mm}{\sffamily\bfseries\large\color{physSlate}#2}%
+  \vspace{1mm}\par\noindent{\color{physTeal}\rule{\textwidth}{1pt}}\vspace{1.8mm}\par%
+}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{1.4mm}
+\setlist{nosep,leftmargin=1.7em}
+
+% =============================================================================
+\begin{document}
+
+\begin{center}
+  {\sffamily\bfseries\color{physTeal}\small PhySim 教師教學手冊與參考解答 \textbar\ 力學篇}\\[1.5mm]
+  {\sffamily\bfseries\LARGE\color{physSlate} 斜拋運動探究講義：教學指引、驗證數據與解答}\\[1mm]
+  {\sffamily\small\color{physSlate!80} 搭配學生講義 \texttt{projectile\_student.tex} 與模擬頁面 \texttt{/Chapter/Projectile}}
+\end{center}
+
+% ==================== 教學規劃 ====================
+\sectitle{指引}{課堂時間分配與迷思概念診斷}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.25}
+\small
+\begin{tabularx}{\textwidth}{@{}l|c|X@{}}
+  \toprule
+  \textbf{教學模組} & \textbf{2 節精簡版} & \textbf{3 節完整探究版（建議）} \\
+  \midrule
+  介面導入與 CSV 匯出練習 & 10 分鐘 & 15 分鐘（含試算表／Python 匯入教學） \\
+  任務一：獨立性與軌跡推導 & 25 分鐘 & 30 分鐘（小組迴歸擬合＋最高點討論） \\
+  任務二：仰角、初速、重力掃描 & 25 分鐘 & 35 分鐘（完整線性化＋討論砲口高度差） \\
+  任務三：力學能守恆檢驗 & 15 分鐘（可課後） & 20 分鐘（含討論離散誤差 $\sim 1\%$） \\
+  任務四：二次空氣阻力與反推定律 & 15 分鐘（教師示範） & 35 分鐘（學生親手做 $F_d$ vs. $|v|^2$ 與最佳射角） \\
+  總結發表與評量 & 10 分鐘 & 15 分鐘（各組對照「定律卡」與誤差反思） \\
+  \bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{teachbox}[常見學生迷思與提問引導]
+\begin{itemize}
+  \item \textbf{迷思 1：「最高點速度為 0，所以加速度也為 0。」} $\rightarrow$ 引導學生在 CSV 找到 $v_y \approx 0$ 的列，同時看 $v_x$（仍為 $15.56\ \mathrm{m/s}$）與 $a_y$（仍為 $-9.81\ \mathrm{m/s^2}$），並開啟 3D 畫面向量箭頭。
+  \item \textbf{迷思 2：「45° 永遠射最遠，互餘角一定完全等遠。」} $\rightarrow$ 本模擬刻意採用真實砲口發射（$y_0 > r$），讓學生看到 $30^\circ$ 比 $60^\circ$ 多飛約 $1.38\ \mathrm{m}$、極值略移到 $44^\circ$，藉此建立「公式都有適用條件」的科學素養！
+  \item \textbf{迷思 3：「物體越重掉落越快，所以重砲彈永遠比輕砲彈遠。」} $\rightarrow$ 透過任務二組別 3（真空無關）與任務四實驗 4C（有阻力相關）做強烈對比，釐清減速度 $a_d = \frac{c_d}{m}|\vec{v}|^2$ 的角色。
+  \item \textbf{迷思 4：「電腦算的數值應該誤差為 0。」} $\rightarrow$ 引導學生思考 \texttt{cannon-es} 固定步長 $\Delta t = 1/60\ \mathrm{s}$ 的數值積分誤差，與真實實驗誤差做類比。
+\end{itemize}
+\end{teachbox}
+
+\begin{errbox}[模擬器內部幾何與物理模型規格（與程式碼 \texttt{Projectile.vue} 完全一致）]
+\begin{itemize}
+  \item \textbf{砲口發射原點}：砲台縮放倍率 $S = 3.4/2.6 \approx 1.3077$，耳軸高度 $y_{\text{trunnion}} = h_0 + 0.966S \approx h_0 + 1.263\ \mathrm{m}$，砲管長度 $L = 1.18S \approx 1.543\ \mathrm{m}$，因此實際發射初高：
+    \[
+      y_0(\theta, h_0) = \max\bigl(r,\; h_0 + 1.263 + 1.543\sin\theta\bigr)\ \mathrm{m}
+    \]
+  \item \textbf{著地條件}：砲彈半徑 $r = 0.32\ \mathrm{m}$，球底碰觸地面 $y = 0$（球心 $y = 0.32\ \mathrm{m}$）時以線性內插算出精確著地時刻與落點。
+  \item \textbf{數值積分器}：使用 \texttt{cannon-es} 固定步長 $\Delta t = 1/60\ \mathrm{s}$ 半隱式 Euler 法（先更新速度 $\vec{v}_{n+1} = \vec{v}_n + \vec{a}_n\Delta t$，再更新位置 $\vec{x}_{n+1} = \vec{x}_n + \vec{v}_{n+1}\Delta t$）。這會在真空飛行中產生約 $0.9\% \sim 1.0\%$ 的微幅總能量向下漂移，屬於正常數值現象。
+\end{itemize}
+\end{errbox}
+
+% ==================== 任務一解答 ====================
+\sectitle{任務一}{水平與垂直運動獨立性：參考數據與解答}
+
+條件：$v_0 = 22.0\ \mathrm{m/s},\ \theta = 45^\circ,\ g = 9.81\ \mathrm{m/s^2},\ h_0 = 0\ \mathrm{m},\ m = 2.0\ \mathrm{kg}$，真空。初始位置 $x_0 = 1.065\ \mathrm{m},\ y_0 = 2.354\ \mathrm{m}$。
+
+\begin{center}
+\renewcommand{\arraystretch}{1.22}
+\small
+\begin{tabular}{@{}c|c|c|c|c|c|c|c|c|c@{}}
+  \toprule
+  $t$ (s) & $\Delta x$ (m) & $y$ (m) & $v_x$ (m/s) & $v_y$ (m/s) & $|\vec{v}|$ & $a_x$ & $a_y$ & $KE$ (J) & $PE$ (J) / $E$ (J) \\
+  \midrule
+  $0.00$ & $0.00$ & $2.35$ & $15.56$ & $+15.56$ & $22.00$ & $0.00$ & $-9.81$ & $484.0$ & $46.2\ /\ 530.2$ \\
+  $0.50$ & $7.78$ & $8.87$ & $15.56$ & $+10.65$ & $18.85$ & $0.00$ & $-9.81$ & $355.5$ & $173.9\ /\ 529.4$ \\
+  $1.00$ & $15.56$ & $12.92$ & $15.56$ & $+5.75$ & $16.58$ & $0.00$ & $-9.81$ & $275.0$ & $253.6\ /\ 528.6$ \\
+  $1.50$ & $23.33$ & $14.53$ & $15.56$ & $+0.84$ & $15.58$ & $0.00$ & $-9.81$ & $242.7$ & $285.1\ /\ 527.8$ \\
+  $2.00$ & $31.11$ & $13.68$ & $15.56$ & $-4.06$ & $16.08$ & $0.00$ & $-9.81$ & $258.5$ & $268.5\ /\ 527.0$ \\
+  $2.50$ & $38.89$ & $10.38$ & $15.56$ & $-8.97$ & $17.96$ & $0.00$ & $-9.81$ & $322.4$ & $203.7\ /\ 526.2$ \\
+  $3.00$ & $46.67$ & $4.63$ & $15.56$ & $-13.87$ & $20.84$ & $0.00$ & $-9.81$ & $434.5$ & $90.9\ /\ 525.4$ \\
+  \textbf{著地} $3.28$ & $51.04$ & $0.32$ & $15.56$ & $-16.63$ & $22.77$ & $0.00$ & $-9.81$ & $518.6$ & $6.3\ /\ 524.9$ \\
+  \bottomrule
+\end{tabular}
+\end{center}
+{\footnotesize\textit{備註：解析解為 $t_f = 3.297\ \mathrm{s},\ R = 51.29\ \mathrm{m},\ H_{\max} = 14.69\ \mathrm{m}$；模擬器半隱式 Euler 結果為 $t_f = 3.281\ \mathrm{s},\ R = 51.04\ \mathrm{m},\ H_{\max} = 14.56\ \mathrm{m}$（誤差約 $0.5\%$，主因為離散時間步長 $\Delta t = 1/60\ \mathrm{s}$）。}}
+
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[
+  width=7.9cm,height=4.8cm,
+  xlabel={$t$ (s)},ylabel={速度 (m/s)},
+  title={\sffamily\small 任務一 (a)：速度分量對時間圖},
+  xmin=0,xmax=3.5,ymin=-20,ymax=20,
+  grid=both,grid style={physLight!80!black,very thin},
+  legend pos=south west,legend style={font=\scriptsize}
+]
+  \addplot[physBlue,very thick,domain=0:3.28] {15.556};
+  \addlegendentry{$v_x(t) = 15.56$}
+  \addplot[physRose,very thick,domain=0:3.28] {15.556 - 9.81*x};
+  \addlegendentry{$v_y(t) = 15.56 - 9.81t$}
+  \draw[dashed,physSlate] (axis cs:0,0) -- (axis cs:3.5,0);
+\end{axis}
+\end{tikzpicture}
+\hspace{4mm}
+\begin{tikzpicture}
+\begin{axis}[
+  width=7.9cm,height=4.8cm,
+  xlabel={$t$ (s)},ylabel={位置 (m)},
+  title={\sffamily\small 任務一 (b)：水平射程與高度對時間圖},
+  xmin=0,xmax=3.5,ymin=0,ymax=55,
+  grid=both,grid style={physLight!80!black,very thin},
+  legend pos=north west,legend style={font=\scriptsize}
+]
+  \addplot[physBlue,very thick,domain=0:3.28] {15.556*x};
+  \addlegendentry{$\Delta x(t)$}
+  \addplot[physAmber,very thick,domain=0:3.28] {2.354 + 15.556*x - 0.5*9.81*x^2};
+  \addlegendentry{$y(t)$}
+\end{axis}
+\end{tikzpicture}
+\end{center}
+
+\begin{keybox}[任務一推導答案]
+\begin{itemize}
+  \item $v_x(t)$ 迴歸：斜率 $\approx 0.00\ \mathrm{m/s^2}$，截距 $\approx 15.56\ \mathrm{m/s}$；$v_y(t)$ 迴歸：斜率 $\approx -9.81\ \mathrm{m/s^2}$，截距 $\approx 15.56\ \mathrm{m/s}$。
+  \item 最高點：$t_{\text{peak}} \approx 1.58\ \mathrm{s}$、$H_{\max} \approx 14.56\ \mathrm{m}$、$v_x = 15.56\ \mathrm{m/s}$（不為零！）、$(a_x, a_y) = (0, -9.81)\ \mathrm{m/s^2}$（不為零！）。
+  \item 二次迴歸 $y = At^2 + Bt + C$：$A \approx -4.905 = -\frac{1}{2}g$，$B \approx 15.56 = v_0\sin 45^\circ$，$C \approx 2.35 = y_0$。
+  \item 運動方程式與軌跡方程式：
+    \[
+      v_x(t) = v_0\cos\theta,\quad v_y(t) = v_0\sin\theta - gt,\quad \Delta x(t) = (v_0\cos\theta)\,t,\quad y(t) = y_0 + (v_0\sin\theta)\,t - \tfrac{1}{2}gt^2
+    \]
+    消去 $t = \dfrac{\Delta x}{v_0\cos\theta}$ 得：
+    \[
+      y(\Delta x) = y_0 + (\tan\theta)\,\Delta x - \frac{g}{2v_0^2\cos^2\theta}\,\Delta x^2
+    \]
+\end{itemize}
+\end{keybox}
+
+\newpage
+
+% ==================== 任務二解答 ====================
+\sectitle{任務二}{仰角、初速度、重力掃描：參考數據與解答}
+
+\textbf{實驗 2A：發射仰角 $\theta$ 掃描}（$v_0 = 20.0\ \mathrm{m/s},\ g = 9.81\ \mathrm{m/s^2},\ h_0 = 0\ \mathrm{m}$，真空）
+\begin{center}
+\renewcommand{\arraystretch}{1.2}
+\small
+\begin{tabular}{@{}c|c|c|c|c|c|c@{}}
+  \toprule
+  $\theta$ & $y_0$ (m) & $t_f$ (s) & $H_{\max}$ (m) & 模擬 $R_{\text{sim}}$ (m) & 理想等高 $R_{\text{ideal}}$ (m) & 差值 $R_{\text{sim}} - R_{\text{ideal}}$ \\
+  \midrule
+  $15^\circ$ & $1.66$ & $1.26$ & $2.99$ & $24.27$ & $20.39$ & $+3.88$ \\
+  $30^\circ$ & $2.03$ & $2.18$ & $7.05$ & $37.80$ & $35.31$ & $+2.49$ \\
+  $40^\circ$ & $2.26$ & $2.75$ & $10.57$ & $42.10$ & $40.16$ & $+1.94$ \\
+  $43^\circ$ & $2.32$ & $2.90$ & $11.68$ & $42.48$ & $40.68$ & $+1.80$ \\
+  $\mathbf{44^\circ}$ & $2.34$ & $2.95$ & $12.06$ & $\mathbf{42.51}$ & $40.75$ & $+1.76$ \\
+  $45^\circ$ & $2.35$ & $3.00$ & $12.43$ & $42.49$ & $\mathbf{40.77}$ & $+1.72$ \\
+  $50^\circ$ & $2.45$ & $3.24$ & $14.28$ & $41.66$ & $40.16$ & $+1.50$ \\
+  $60^\circ$ & $2.60$ & $3.64$ & $17.75$ & $36.42$ & $35.31$ & $+1.11$ \\
+  $75^\circ$ & $2.75$ & $4.04$ & $21.61$ & $20.94$ & $20.39$ & $+0.55$ \\
+  \bottomrule
+\end{tabular}
+\end{center}
+
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[
+  width=12.5cm,height=5.0cm,
+  xlabel={發射仰角 $\theta$ (度)},ylabel={水平射程 $R$ (m)},
+  title={\sffamily\small 模擬實測（含砲口高度 $y_0(\theta)$）與理想等高地面公式比較},
+  xmin=0,xmax=90,ymin=0,ymax=48,
+  grid=both,grid style={physLight!80!black,very thin},
+  legend pos=south,legend style={font=\scriptsize,legend columns=2}
+]
+  \addplot[physBlue,very thick,mark=*,mark size=1.4pt] coordinates {
+    (5,13.30) (10,18.73) (15,24.27) (20,29.49) (25,34.07) (30,37.80) (35,40.51)
+    (40,42.10) (45,42.49) (50,41.66) (55,39.62) (60,36.42) (65,32.15) (70,26.94)
+    (75,20.94) (80,14.31) (85,7.26)
+  };
+  \addlegendentry{模擬器實測 $R_{\text{sim}}$（極值約 $44^\circ,\ 42.51\ \mathrm{m}$）}
+  \addplot[physAmber,dashed,very thick,mark=none] coordinates {
+    (5,7.08) (10,13.95) (15,20.39) (20,26.21) (25,31.24) (30,35.31) (35,38.32)
+    (40,40.16) (45,40.77) (50,40.16) (55,38.32) (60,35.31) (65,31.24) (70,26.21)
+    (75,20.39) (80,13.95) (85,7.08)
+  };
+  \addlegendentry{理想等高公式 $v_0^2\sin(2\theta)/g$（極值 $45^\circ,\ 40.77\ \mathrm{m}$）}
+\end{axis}
+\end{tikzpicture}
+\end{center}
+
+\textbf{實驗 2B：初速度 $v_0$ 與重力 $g$ 參考表}（$\theta = 45^\circ,\ h_0 = 0$，真空）
+\noindent\begin{minipage}[t]{0.49\textwidth}
+\begin{center}
+\renewcommand{\arraystretch}{1.2}
+\footnotesize
+\begin{tabular}{@{}c|c|c|c|c@{}}
+  \toprule
+  $v_0$ & $v_0^2$ & $t_f$ (s) & $H_{\max}$ (m) & $R_{\text{sim}}$ (m) \\
+  \midrule
+  $10$ & $100$ & $1.67$ & $4.84$ & $11.83$ \\
+  $15$ & $225$ & $2.32$ & $8.00$ & $24.65$ \\
+  $20$ & $400$ & $3.00$ & $12.43$ & $42.49$ \\
+  $25$ & $625$ & $3.70$ & $18.13$ & $65.40$ \\
+  $30$ & $900$ & $4.40$ & $25.11$ & $93.39$ \\
+  \bottomrule
+\end{tabular}
+\end{center}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.49\textwidth}
+\begin{center}
+\renewcommand{\arraystretch}{1.2}
+\footnotesize
+\begin{tabular}{@{}l|c|c|c|c@{}}
+  \toprule
+  星球 ($g$) & $1/g$ & $t_f$ (s) & $H_{\max}$ (m) & $R_{\text{sim}}$ (m) \\
+  \midrule
+  月球 ($1.62$) & $0.617$ & $17.59$ & $63.96$ & $248.70$ \\
+  火星 ($3.72$) & $0.269$ & $7.73$ & $29.12$ & $109.29$ \\
+  地球 ($9.81$) & $0.102$ & $3.00$ & $12.43$ & $42.49$ \\
+  木星 ($24.79$) & $0.040$ & $1.26$ & $6.27$ & $17.75$ \\
+  \bottomrule
+\end{tabular}
+\end{center}
+\end{minipage}
+
+\begin{keybox}[任務二重點解答]
+\begin{itemize}
+  \item \textbf{為何 $30^\circ$ 比 $60^\circ$ 飛得遠？}雖然 $60^\circ$ 的砲口略高（$2.60$ vs. $2.03\ \mathrm{m}$），但低仰角擁有較大的水平速度 $v_0\cos\theta$，使得額外下落高度 $\Delta y = y_0 - r$ 轉化成的水平延伸距離 $\approx v_x\,\Delta t$ 在低仰角更顯著（$15^\circ$ 比理想多 $+3.88\ \mathrm{m}$，$75^\circ$ 僅多 $+0.55\ \mathrm{m}$）。因此最大射程落在約 $\theta \approx 44^\circ$。
+  \item \textbf{線性化斜率}：$R$ 對 $v_0^2$ 斜率 $k_v \approx 0.102\ \mathrm{s^2/m} \approx 1/g$（且有約 $+1.6\ \mathrm{m}$ 正截距，反映砲口高度）；$R$ 對 $1/g$ 斜率 $k_g \approx 400\ \mathrm{m^2/s^2} = v_0^2$。綜合得 $R \propto v_0^2\sin(2\theta)/g$。
+  \item \textbf{質量檢驗}：$m = 0.5, 2.0, 10, 20\ \mathrm{kg}$ 時射程完全相同（皆為 $42.49\ \mathrm{m}$），因重力加速度與質量無關。
+  \item \textbf{一般高度精確公式}：$t_f = \dfrac{v_0\sin\theta + \sqrt{(v_0\sin\theta)^2 + 2g(y_0 - r)}}{g}$，等高（$y_0 = r$）時退化為 $t_f = \dfrac{2v_0\sin\theta}{g}$、$H_{\max} = y_0 + \dfrac{v_0^2\sin^2\theta}{2g}$、$R = \dfrac{v_0^2\sin(2\theta)}{g}$。
+\end{itemize}
+\end{keybox}
+
+% ==================== 任務三解答 ====================
+\sectitle{任務三}{力學能守恆：參考解答}
+
+\begin{keybox}[任務三解答（沿用任務一 $v_0=22,\ \theta=45^\circ,\ m=2.0\ \mathrm{kg}$）]
+\begin{itemize}
+  \item 最高點剩餘動能：$KE_{\text{peak}} = \frac{1}{2}m(v_0\cos45^\circ)^2 = \frac{1}{2}(2.0)(15.556)^2 = \mathbf{242.0\ \mathrm{J}}$（不為零，因為水平速度仍存在）。
+  \item 以能量守恆推導最大高度：
+    \[
+      \tfrac{1}{2}mv_0^2 + mgy_0 = \tfrac{1}{2}m(v_0\cos\theta)^2 + mgH_{\max}
+      \implies mg(H_{\max}-y_0) = \tfrac{1}{2}mv_0^2(1-\cos^2\theta) = \tfrac{1}{2}m(v_0\sin\theta)^2
+    \]
+    故 $H_{\max} = y_0 + \dfrac{(v_0\sin\theta)^2}{2g}$。
+  \item \textbf{數值誤差}：模擬中 $E$ 由 $530.19\ \mathrm{J}$ 線性微降至 $524.93\ \mathrm{J}$，漂移率 $\mathbf{0.99\%}$。主因為半隱式 Euler 以離散步長 $\Delta t = 1/60\ \mathrm{s}$ 更新速度與位置所產生的截斷誤差（非真實物理能量損耗）。
+\end{itemize}
+\end{keybox}
+
+\newpage
+
+% ==================== 任務四解答 ====================
+\sectitle{任務四}{二次空氣阻力探究：參考數據、圖表與解答}
+
+\textbf{實驗 4A：阻力係數 $c_d$ 掃描}（$v_0 = 25.0\ \mathrm{m/s},\ \theta = 45^\circ,\ g = 9.81\ \mathrm{m/s^2},\ h_0 = 0,\ m = 2.0\ \mathrm{kg}$）
+\begin{center}
+\renewcommand{\arraystretch}{1.22}
+\small
+\begin{tabular}{@{}c|c|c|c|c|c|c|c|c@{}}
+  \toprule
+  $c_d$ (kg/m) & $t_{\text{up}}$ (s) & $t_{\text{down}}$ (s) & $t_f$ (s) & $H_{\max}$ (m) & $R$ (m) & 著地 $v_x$ & $E_0 \rightarrow E_f$ (J) & 能量損失 \\
+  \midrule
+  $0.00$ & $1.80$ & $1.90$ & $3.70$ & $18.13$ & $65.40$ & $17.68$ & $671.2 \rightarrow 665.3$ & $0.9\%$* \\
+  $0.02$ & $1.53$ & $1.80$ & $3.34$ & $14.98$ & $44.70$ & $10.26$ & $671.2 \rightarrow 347.0$ & $48.3\%$ \\
+  $0.05$ & $1.30$ & $1.70$ & $3.00$ & $12.38$ & $31.53$ & $6.43$ & $671.2 \rightarrow 213.8$ & $68.1\%$ \\
+  $0.10$ & $1.10$ & $1.57$ & $2.67$ & $10.05$ & $21.87$ & $3.99$ & $671.2 \rightarrow 136.9$ & $79.6\%$ \\
+  \bottomrule
+\end{tabular}
+\end{center}
+{\footnotesize *真空下 $0.9\%$ 為數值積分誤差；且因 $y_0 = 2.35 > r = 0.32$，故真空時下降段亦比上升段略長 $0.10\ \mathrm{s}$。}
+
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[
+  width=8.2cm,height=4.8cm,
+  xlabel={水平射程 $\Delta x$ (m)},ylabel={高度 $y$ (m)},
+  title={\sffamily\small 任務四 (a)：不同 $c_d$ 下的不對稱軌跡},
+  xmin=0,xmax=68,ymin=0,ymax=20,
+  grid=both,grid style={physLight!80!black,very thin},
+  legend pos=north east,legend style={font=\scriptsize}
+]
+  \addplot[physBlue,very thick,dashed] coordinates {
+    (0.00,2.35) (2.65,4.88) (5.30,7.19) (8.25,9.50) (10.90,11.34) (13.55,12.96)
+    (16.50,14.50) (19.15,15.66) (21.80,16.59) (24.45,17.31) (27.11,17.80)
+    (30.05,18.09) (32.70,18.12) (35.36,17.93) (38.30,17.45) (40.95,16.79)
+    (43.60,15.91) (46.26,14.81) (48.91,13.49) (51.85,11.76) (54.51,9.98)
+    (57.16,7.97) (60.10,5.48) (62.76,3.00) (65.40,0.32)
+  };
+  \addlegendentry{$c_d=0$}
+  \addplot[physTeal,very thick] coordinates {
+    (0.00,2.35) (2.31,4.57) (4.83,6.78) (7.00,8.50) (9.38,10.17) (11.43,11.44)
+    (13.44,12.50) (15.64,13.47) (17.56,14.12) (19.44,14.59) (21.51,14.90)
+    (23.32,14.98) (25.09,14.89) (27.05,14.59) (28.76,14.14) (30.64,13.44)
+    (32.29,12.64) (33.90,11.68) (35.68,10.42) (37.23,9.14) (38.94,7.53)
+    (40.42,5.94) (41.87,4.21) (43.46,2.11) (44.70,0.32)
+  };
+  \addlegendentry{$c_d=0.02$}
+  \addplot[physAmber,very thick] coordinates {
+    (0.00,2.35) (2.25,4.51) (4.09,6.13) (6.06,7.71) (7.69,8.88) (9.46,9.98)
+    (10.94,10.76) (12.55,11.46) (13.91,11.90) (15.40,12.23) (16.67,12.37)
+    (18.06,12.35) (19.25,12.20) (20.56,11.88) (21.82,11.39) (22.89,10.83)
+    (24.08,10.06) (25.08,9.26) (26.19,8.22) (27.12,7.20) (28.15,5.92)
+    (29.02,4.70) (29.97,3.20) (30.76,1.80) (31.53,0.32)
+  };
+  \addlegendentry{$c_d=0.05$}
+  \addplot[physRose,very thick] coordinates {
+    (0.00,2.35) (1.91,4.19) (3.36,5.48) (4.89,6.73) (6.29,7.74) (7.57,8.54)
+    (8.61,9.07) (9.74,9.54) (10.80,9.85) (11.67,10.00) (12.64,10.05)
+    (13.57,9.96) (14.32,9.78) (15.17,9.47) (15.98,9.03) (16.75,8.48)
+    (17.39,7.93) (18.09,7.19) (18.76,6.36) (19.31,5.58) (19.91,4.60)
+    (20.48,3.54) (21.02,2.41) (21.45,1.40) (21.87,0.32)
+  };
+  \addlegendentry{$c_d=0.10$}
+\end{axis}
+\end{tikzpicture}
+\hspace{4mm}
+\begin{tikzpicture}
+\begin{axis}[
+  width=8.2cm,height=4.8cm,
+  xlabel={時間 $t$ (s)},ylabel={能量 (J)},
+  title={\sffamily\small 任務四 (b)：二次阻力下的能量耗散（$c_d=0.05$）},
+  xmin=0,xmax=3.1,ymin=0,ymax=700,
+  grid=both,grid style={physLight!80!black,very thin},
+  legend pos=north east,legend style={font=\scriptsize}
+]
+  \addplot[physTeal,very thick] coordinates {
+    (0.00,625.0) (0.15,479.5) (0.30,373.4) (0.45,294.7) (0.60,235.7) (0.75,191.5)
+    (0.90,158.7) (1.05,135.0) (1.20,118.6) (1.35,108.3) (1.50,103.2) (1.67,102.9)
+    (1.82,106.5) (1.97,113.4) (2.12,123.0) (2.27,134.7) (2.42,148.0) (2.57,162.5)
+    (2.72,177.8) (2.87,193.5) (3.00,207.5)
+  };
+  \addlegendentry{$KE$}
+  \addplot[physBlue,very thick] coordinates {
+    (0.00,46.2) (0.15,93.3) (0.30,132.6) (0.45,164.8) (0.60,190.8) (0.75,211.2)
+    (0.90,226.2) (1.05,236.4) (1.20,241.8) (1.35,242.8) (1.50,239.4) (1.67,230.9)
+    (1.82,219.0) (1.97,203.4) (2.12,184.0) (2.27,161.3) (2.42,135.2) (2.57,106.1)
+    (2.72,74.1) (2.87,39.4) (3.00,6.3)
+  };
+  \addlegendentry{$PE$}
+  \addplot[physSlate,very thick,dashed] coordinates {
+    (0.00,671.2) (0.15,572.8) (0.30,505.9) (0.45,459.5) (0.60,426.6) (0.75,402.7)
+    (0.90,385.0) (1.05,371.3) (1.20,360.3) (1.35,351.1) (1.50,342.7) (1.67,333.8)
+    (1.82,325.6) (1.97,316.8) (2.12,307.0) (2.27,295.9) (2.42,283.2) (2.57,268.6)
+    (2.72,251.9) (2.87,232.9) (3.00,213.8)
+  };
+  \addlegendentry{總能量 $E$}
+\end{axis}
+\end{tikzpicture}
+\end{center}
+
+\textbf{實驗 4B 線性化參考圖}（$c_d = 0.05\ \mathrm{kg/m}$）：
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[
+  width=7.6cm,height=4.3cm,
+  xlabel={速率 $|\vec{v}|$ (m/s)},ylabel={阻力 $F_d$ (N)},
+  title={\sffamily\small $F_d$ 對 $|\vec{v}|$（明顯上彎，非線性）},
+  xmin=0,xmax=26,ymin=0,ymax=34,
+  grid=both,grid style={physLight!80!black,very thin}
+]
+  \addplot[physRose,very thick,mark=*,mark size=1.5pt] coordinates {
+    (10.16,5.16) (10.32,5.33) (10.89,5.93) (11.09,6.15) (12.17,7.40)
+    (12.60,7.94) (13.33,8.89) (14.40,10.38) (15.35,11.79) (19.32,18.67) (25.00,31.25)
+  };
+\end{axis}
+\end{tikzpicture}
+\hspace{6mm}
+\begin{tikzpicture}
+\begin{axis}[
+  width=7.6cm,height=4.3cm,
+  xlabel={$|\vec{v}|^2$ ($\mathrm{m^2/s^2}$)},ylabel={阻力 $F_d$ (N)},
+  title={\sffamily\small $F_d$ 對 $|\vec{v}|^2$（精準直線，斜率 $= 0.050$）},
+  xmin=0,xmax=650,ymin=0,ymax=34,
+  grid=both,grid style={physLight!80!black,very thin}
+]
+  \addplot[physBlue,very thick,domain=0:640] {0.05*x};
+  \addplot[physPurple,only marks,mark=*,mark size=1.8pt] coordinates {
+    (103.2,5.16) (106.5,5.33) (118.6,5.93) (123.0,6.15) (148.0,7.40)
+    (158.7,7.94) (177.8,8.89) (207.5,10.38) (235.7,11.79) (373.4,18.67) (625.0,31.25)
+  };
+\end{axis}
+\end{tikzpicture}
+\end{center}
+
+\textbf{實驗 4C：質量與最佳射角參考表}（$v_0 = 25.0,\ c_d = 0.05$）
+\noindent\begin{minipage}[t]{0.49\textwidth}
+\begin{center}
+\renewcommand{\arraystretch}{1.2}
+\footnotesize
+\begin{tabular}{@{}c|c|c|c|c@{}}
+  \toprule
+  $m$ (kg) & $c_d/m$ & $H_{\max}$ (m) & $R$ (m) & 能量損失 \\
+  \midrule
+  $0.5$ & $0.100$ & $7.80$ & $14.05$ & $87.5\%$ \\
+  $2.0$ & $0.025$ & $12.38$ & $31.53$ & $68.1\%$ \\
+  $10.0$ & $0.005$ & $16.32$ & $52.74$ & $32.8\%$ \\
+  $20.0$ & $0.0025$ & $17.15$ & $58.26$ & $20.2\%$ \\
+  \bottomrule
+\end{tabular}
+\end{center}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.49\textwidth}
+\begin{center}
+\renewcommand{\arraystretch}{1.2}
+\footnotesize
+\begin{tabular}{@{}c|c|c|c@{}}
+  \toprule
+  $\theta$ & $t_f$ (s) & $H_{\max}$ (m) & $R$ (m) \\
+  \midrule
+  $30^\circ$ & $2.26$ & $7.47$ & $31.10$ \\
+  $35^\circ$ & $2.53$ & $9.08$ & $31.94$ \\
+  $\mathbf{38^\circ}$ & $2.68$ & $10.07$ & $\mathbf{32.11}$ \\
+  $40^\circ$ & $2.77$ & $10.73$ & $32.08$ \\
+  $45^\circ$ & $3.00$ & $12.38$ & $31.53$ \\
+  $50^\circ$ & $3.21$ & $14.00$ & $30.33$ \\
+  \bottomrule
+\end{tabular}
+\end{center}
+\end{minipage}
+
+\begin{keybox}[任務四與延伸挑戰解答重點]
+\begin{itemize}
+  \item \textbf{牛頓第二定律}：$a_x = -\frac{c_d}{m}|\vec{v}|v_x,\quad a_y = -g - \frac{c_d}{m}|\vec{v}|v_y$。雙對數斜率 $n = 2.000$，截距 $\ln(0.05) \approx -2.996$。
+  \item \textbf{質量效應}：因阻力加速度正比於 $c_d/m$，較重砲彈慣性大、減速慢，越接近真空射程 $65.40\ \mathrm{m}$。
+  \item \textbf{最佳仰角 $< 45^\circ$}：高仰角飛行時間較長，讓水平速度 $v_x$ 被阻力衰減得更嚴重；降低仰角可在「減少飛行時間損耗」與「維持足夠滯空時間」間取得較佳平衡（此條件下最佳約 $\mathbf{38^\circ}$）。
+  \item \textbf{C1 高台砲擊（$h_0 = 10\ \mathrm{m},\ v_0 = 20\ \mathrm{m/s}$，真空）}：$25^\circ \rightarrow 47.34\ \mathrm{m}$、$30^\circ \rightarrow 49.50\ \mathrm{m}$、$35^\circ \rightarrow 50.79\ \mathrm{m}$、$\mathbf{38^\circ \rightarrow 51.09\ \mathrm{m}}$、$40^\circ \rightarrow 51.08\ \mathrm{m}$、$45^\circ \rightarrow 50.30\ \mathrm{m}$。因高台本身已提供額外滯空時間，將較多初速分配給水平分量更有利。
+  \item \textbf{C3 為何 $t_{\text{up}} < t_{\text{down}}$？}能量耗散導致同高度下 $v_{\text{up}} > v_{\text{down}}$；且上升時阻力向下（$|a_y| > g$），下降時阻力向上（$|a_y| < g$），因此下降段平均速度較慢、歷時較長。
+\end{itemize}
+\end{keybox}
+
+% ==================== 評量規準 ====================
+\sectitle{評量}{建議評量規準（Rubric）}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.28}
+\small
+\begin{tabularx}{\textwidth}{@{}l|X|X|X@{}}
+  \toprule
+  \textbf{評量向度} & \textbf{精熟（4 分）} & \textbf{基礎（2--3 分）} & \textbf{待加強（1 分）} \\
+  \midrule
+  操作與數據品質 & 正確控制變因，完整記錄 $y_0$、單位與有效位數，CSV 數據涵蓋完整飛行區間 & 數據大體正確，偶爾遺漏 $y_0$、單位或少數測試點 & 變因混淆或數據缺漏嚴重，無法支撐分析 \\
+  繪圖與線性化 & 座標軸標示與刻度正確，能成功執行線性化擬合（$v_0^2, 1/g, |v|^2$）並判讀斜率與截距 & 能繪出趨勢圖，但線性化或迴歸參數說明不完整 & 圖形缺少軸標或未能辨識線性與非線性差異 \\
+  公式推導與解釋 & 完整推導運動方程式、拋物線、射程與能量守恆，物理因果論述嚴謹 & 能寫出最終公式，但推導跳步或物理理由較簡略 & 僅抄寫公式，未能連結實驗數據 \\
+  誤差與模型反思 & 能同時辨識砲口高度 $y_0(\theta)$、球半徑 $r$ 與離散步長 $\Delta t$ 對結果的影響 & 知道有誤差但僅籠統歸因於「電腦誤差」 & 忽略數據與理想公式間的差異 \\
+  \bottomrule
+\end{tabularx}
+\end{center}
+
+\end{document}
