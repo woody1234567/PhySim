@@ -6,9 +6,9 @@
 % 編譯方式：Overleaf 選擇 XeLaTeX，或本機執行 xelatex 兩次
 % =============================================================================
 
-\documentclass[10pt,a4paper]{article}
+\documentclass[10pt]{article}
 
-\usepackage[a4paper,top=16mm,bottom=16mm,left=15mm,right=15mm,headheight=14pt]{geometry}
+\usepackage[a4paper,top=15mm,bottom=12mm,left=15mm,right=15mm,headheight=13pt,headsep=4mm]{geometry}
 \usepackage{xeCJK}
 \setCJKmainfont{Noto Serif CJK TC}
 \setCJKsansfont{Noto Sans CJK TC}
@@ -55,48 +55,48 @@
   enhanced,
   boxrule=0.7pt,
   arc=2mm,
-  left=3mm,right=3mm,top=2mm,bottom=2mm,
+  left=3mm,right=3mm,top=1.3mm,bottom=1.3mm,
   fonttitle=\sffamily\bfseries\small,
-  before skip=2mm,
-  after skip=2mm
+  before skip=1.1mm,
+  after skip=1.1mm
 }
 \newtcolorbox{teachbox}[1][教學備註]{
-  colback=physSky!40,colframe=physBlue,colbacktitle=physBlue,title=#1
+  colback=physSky!40,colframe=physBlue,colbacktitle=physBlue,title={#1}
 }
 \newtcolorbox{keybox}[1][參考解答與推導]{
-  colback=physMint!35,colframe=physTeal,colbacktitle=physTeal,title=#1,breakable
+  colback=physMint!35,colframe=physTeal,colbacktitle=physTeal,title={#1},breakable
 }
 \newtcolorbox{errbox}[1][模擬器規格說明（與 \texttt{Projectile.vue} 一致）]{
-  colback=physSand!45,colframe=physAmber,colbacktitle=physAmber,title=#1
+  colback=physSand!45,colframe=physAmber,colbacktitle=physAmber,title={#1}
 }
 
 \newcommand{\sectitle}[2]{%
-  \vspace{3mm}%
+  \vspace{1.4mm}%
   \noindent\begin{tikzpicture}[baseline=-0.6ex]
     \node[fill=physTeal,text=white,rounded corners=1.5mm,
-          font=\sffamily\bfseries\small,inner xsep=2.4mm,inner ysep=1mm] {#1};
+          font=\sffamily\bfseries\small,inner xsep=2.4mm,inner ysep=0.8mm] {#1};
   \end{tikzpicture}\hspace{2mm}{\sffamily\bfseries\large\color{physSlate}#2}%
-  \vspace{1mm}\par\noindent{\color{physTeal}\rule{\linewidth}{1pt}}\vspace{1.5mm}\par%
+  \vspace{0.5mm}\par\noindent{\color{physTeal}\rule{\linewidth}{1pt}}\vspace{0.9mm}\par%
 }
 
 \setlength{\parindent}{0pt}
-\setlength{\parskip}{1.2mm}
+\setlength{\parskip}{1.0mm}
 \setlist{nosep,leftmargin=1.6em}
 
 % =============================================================================
 \begin{document}
 
+% ==================== PAGE 1：指引 + 任務一 ====================
 \begin{center}
-  {\sffamily\bfseries\color{physTeal}\small PhySim 教師教學手冊與參考解答 \textbar\ 台灣高中選修物理 I}\\[1.2mm]
-  {\sffamily\bfseries\LARGE\color{physSlate} 斜拋運動探究講義：教學指引、參考數據與解答}\\[0.8mm]
+  {\sffamily\bfseries\color{physTeal}\small PhySim 教師教學手冊與參考解答 \textbar\ 台灣高中選修物理 I}\\[1mm]
+  {\sffamily\bfseries\LARGE\color{physSlate} 斜拋運動探究講義：教學指引、參考數據與解答}\\[0.6mm]
   {\sffamily\small\color{physSlate!80} 對應學生講義 \texttt{projectile\_student.tex} 與模擬 \texttt{/Chapter/Projectile}}
 \end{center}
 
-% ==================== 教學規劃 ====================
 \sectitle{指引}{課堂時間分配與迷思診斷}
 
 \begin{center}
-\renewcommand{\arraystretch}{1.22}
+\renewcommand{\arraystretch}{1.06}
 \small
 \setlength{\tabcolsep}{4pt}
 \begin{tabularx}{\linewidth}{@{}p{4.6cm}|c|L@{}}
@@ -128,15 +128,14 @@
 \end{itemize}
 \end{errbox}
 
-% ==================== 任務一解答 ====================
 \sectitle{任務一}{獨立性與軌跡方程式：參考數據與解答}
 
 條件：$v_0 = 22.0\ \mathrm{m/s},\ \theta = 45^\circ,\ g = 9.81\ \mathrm{m/s^2},\ h_0 = 0,\ m = 2.0\ \mathrm{kg}$，無阻力（$y_0 = 2.354\ \mathrm{m}$）。
 
 \begin{center}
-\renewcommand{\arraystretch}{1.2}
+\renewcommand{\arraystretch}{1.05}
 \footnotesize
-\setlength{\tabcolsep}{2.8pt}
+\setlength{\tabcolsep}{2.6pt}
 \begin{tabularx}{\linewidth}{@{}c|C|C|C|C|C|C|C|C|C@{}}
   \toprule
   $t$ (s) & $\Delta x$ & $y$ & $v_x$ & $v_y$ & $|\vec{v}|$ & $a_x$ & $a_y$ & $E_k$ & $U_g / E$ \\
@@ -158,12 +157,12 @@
 \centering
 \begin{tikzpicture}
 \begin{axis}[
-  width=0.95\linewidth,height=4.5cm,
+  width=0.95\linewidth,height=3.05cm,
   xlabel={$t$ (s)},ylabel={速度 (m/s)},
   title={\sffamily\footnotesize (a) $v_x(t)$ 與 $v_y(t)$},
   xmin=0,xmax=3.5,ymin=-20,ymax=20,
   grid=both,grid style={physLight!80!black,very thin},
-  legend pos=south west,legend style={font=\tiny}
+  legend pos=south west,legend style={font=\tiny,fill=white,fill opacity=0.9}
 ]
   \addplot[physBlue,very thick,domain=0:3.28] {15.556};
   \addlegendentry{$v_x = 15.56$}
@@ -177,12 +176,12 @@
 \centering
 \begin{tikzpicture}
 \begin{axis}[
-  width=0.95\linewidth,height=4.5cm,
+  width=0.95\linewidth,height=3.05cm,
   xlabel={$t$ (s)},ylabel={位置 (m)},
   title={\sffamily\footnotesize (b) $\Delta x(t)$ 與 $y(t)$},
   xmin=0,xmax=3.5,ymin=0,ymax=55,
   grid=both,grid style={physLight!80!black,very thin},
-  legend pos=north west,legend style={font=\tiny}
+  legend pos=north west,legend style={font=\tiny,fill=white,fill opacity=0.9}
 ]
   \addplot[physBlue,very thick,domain=0:3.28] {15.556*x};
   \addlegendentry{$\Delta x(t)$}
@@ -197,19 +196,18 @@
 \begin{itemize}
   \item $v_x(t) = v_0\cos\theta \approx 15.56\ \mathrm{m/s}$（水平線，$a_x = 0$）；$v_y(t) = v_0\sin\theta - gt$（斜率 $\approx -9.81\ \mathrm{m/s^2}$）。
   \item 最高點：$t \approx 1.58\ \mathrm{s}$、$H \approx 14.56\ \mathrm{m}$、$v_x = 15.56\ \mathrm{m/s}$、$(a_x, a_y) = (0, -9.81)\ \mathrm{m/s^2}$。
-  \item $\Delta x(t) = (v_0\cos\theta)\,t$，$y(t) = y_0 + (v_0\sin\theta)\,t - \frac{1}{2}gt^2$。消去 $t = \frac{\Delta x}{v_0\cos\theta}$ 得：
-    $y(\Delta x) = y_0 + (\tan\theta)\,\Delta x - \dfrac{g}{2v_0^2\cos^2\theta}\,\Delta x^2$。
+  \item $\Delta x(t) = (v_0\cos\theta)\,t$，$y(t) = y_0 + (v_0\sin\theta)\,t - \frac{1}{2}gt^2$；消去 $t$ 得 $y(\Delta x) = y_0 + (\tan\theta)\,\Delta x - \dfrac{g}{2v_0^2\cos^2\theta}\,\Delta x^2$。
 \end{itemize}
 \end{keybox}
 
 \newpage
 
-% ==================== 任務二解答 ====================
+% ==================== PAGE 2：任務二 + 任務三解答 ====================
 \sectitle{任務二}{角度、初速度、重力掃描：參考數據與解答}
 
 \textbf{實驗 2A：仰角掃描}（$v_0 = 20.0\ \mathrm{m/s},\ g = 9.81,\ h_0 = 0$，無阻力）
 \begin{center}
-\renewcommand{\arraystretch}{1.18}
+\renewcommand{\arraystretch}{1.22}
 \footnotesize
 \setlength{\tabcolsep}{3pt}
 \begin{tabularx}{\linewidth}{@{}c|C|C|C|C|C|C@{}}
@@ -232,14 +230,14 @@
 \begin{center}
 \begin{tikzpicture}
 \begin{axis}[
-  width=12.8cm,height=4.7cm,
+  width=13.5cm,height=5.2cm,
   xlabel={發射仰角 $\theta$ (度)},ylabel={水平射程 $R$ (m)},
   title={\sffamily\small 模擬實測（含砲口高度 $y_0(\theta)$）與理想同高公式比較},
   xmin=0,xmax=90,ymin=0,ymax=48,
   grid=both,grid style={physLight!80!black,very thin},
-  legend pos=south,legend style={font=\scriptsize,legend columns=2}
+  legend style={at={(0.5,0.05)},anchor=south,font=\scriptsize,legend columns=2,fill=white,fill opacity=0.92}
 ]
-  \addplot[physBlue,very thick,mark=*,mark size=1.3pt] coordinates {
+  \addplot[physBlue,very thick,mark=*,mark size=1.4pt] coordinates {
     (5,13.30) (10,18.73) (15,24.27) (20,29.49) (25,34.07) (30,37.80) (35,40.51)
     (40,42.10) (45,42.49) (50,41.66) (55,39.62) (60,36.42) (65,32.15) (70,26.94)
     (75,20.94) (80,14.31) (85,7.26)
@@ -259,7 +257,7 @@
 
 \noindent\begin{minipage}[t]{0.485\textwidth}
 \begin{center}
-\renewcommand{\arraystretch}{1.18}
+\renewcommand{\arraystretch}{1.22}
 \footnotesize
 \setlength{\tabcolsep}{2.5pt}
 \begin{tabularx}{\linewidth}{@{}c|c|C|C|C@{}}
@@ -277,7 +275,7 @@
 \end{minipage}\hfill
 \begin{minipage}[t]{0.485\textwidth}
 \begin{center}
-\renewcommand{\arraystretch}{1.18}
+\renewcommand{\arraystretch}{1.22}
 \footnotesize
 \setlength{\tabcolsep}{2.5pt}
 \begin{tabularx}{\linewidth}{@{}l|c|C|C|C@{}}
@@ -293,6 +291,7 @@
 \end{center}
 \end{minipage}
 
+\vspace{1mm}
 \begin{keybox}[任務二解答與任務三解答]
 \begin{itemize}
   \item \textbf{互餘角差異}：砲口高於地面 $y_0 > 0.32\ \mathrm{m}$，低仰角水平速度較大，額外落下時間轉化出的水平距離更多，故 $30^\circ > 60^\circ$、最大射程約 $44^\circ$。
@@ -303,7 +302,7 @@
 
 \newpage
 
-% ==================== 任務四與選做 ====================
+% ==================== PAGE 3：任務四 + 評量規準 ====================
 \sectitle{任務四}{空氣阻力探究與選做挑戰：參考數據與解答}
 
 \textbf{實驗 4A：阻力係數 $c_d$ 掃描}（$v_0 = 25.0\ \mathrm{m/s},\ \theta = 45^\circ,\ m = 2.0\ \mathrm{kg}$、地球）
@@ -334,7 +333,7 @@
   title={\sffamily\footnotesize (a) 不同 $c_d$ 下的不對稱軌跡},
   xmin=0,xmax=68,ymin=0,ymax=20,
   grid=both,grid style={physLight!80!black,very thin},
-  legend pos=north east,legend style={font=\tiny}
+  legend pos=north east,legend style={font=\tiny,fill=white,fill opacity=0.9}
 ]
   \addplot[physBlue,very thick,dashed] coordinates {
     (0.00,2.35) (5.30,7.19) (10.90,11.34) (16.50,14.50) (21.80,16.59) (27.11,17.80)
@@ -366,9 +365,9 @@
   width=0.95\linewidth,height=4.5cm,
   xlabel={時間 $t$ (s)},ylabel={能量 (J)},
   title={\sffamily\footnotesize (b) 阻力下的能量耗散（$c_d=0.05$）},
-  xmin=0,xmax=3.1,ymin=0,ymax=700,
+  xmin=0,xmax=3.1,ymin=0,ymax=750,
   grid=both,grid style={physLight!80!black,very thin},
-  legend pos=north east,legend style={font=\tiny}
+  legend pos=north east,legend style={font=\tiny,fill=white,fill opacity=0.9}
 ]
   \addplot[physTeal,very thick] coordinates {
     (0.00,625.0) (0.30,373.4) (0.60,235.7) (0.90,158.7) (1.20,118.6) (1.50,103.2)
@@ -436,7 +435,6 @@
 \end{itemize}
 \end{keybox}
 
-% ==================== 評量規準 ====================
 \sectitle{評量}{建議評量規準（Rubric）}
 
 \begin{center}
