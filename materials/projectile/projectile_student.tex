@@ -1,37 +1,35 @@
 % !TEX program = xelatex
 % =============================================================================
-% PhySim 探究式物理實驗講義：斜拋運動（學生版）
+% PhySim 探究式物理學習單：斜拋運動（台灣高中版・學生講義）
+% 適用對象：高中物理（選修物理 I／高二程度）
 % 搭配模擬：/Chapter/Projectile（Projectile Motion）
-% 建議編譯方式：xelatex projectile_student.tex（連續編譯兩次以更新頁碼與參照）
-% Overleaf 設定：Menu -> Compiler 選擇 XeLaTeX
+% 編譯方式：Overleaf 選擇 XeLaTeX，或本機執行 xelatex 兩次
 % =============================================================================
 
-\documentclass[11pt,a4paper]{article}
+\documentclass[10.5pt,a4paper]{article}
 
-% ---------- 版面與中文設定 ----------
-\usepackage[a4paper,top=18mm,bottom=18mm,left=16mm,right=16mm,headheight=14pt]{geometry}
+% ---------- 版面與中文設定（textwidth = 180mm = 18.0cm） ----------
+\usepackage[a4paper,top=16mm,bottom=16mm,left=15mm,right=15mm,headheight=14pt]{geometry}
 \usepackage{xeCJK}
-% 本機 Linux 與 Overleaf 皆內建 Noto CJK TC；若使用其他系統可自行替換字型
+% Linux 與 Overleaf 皆內建 Noto CJK TC；若使用 Windows/macOS 可改為微軟正黑體／蘋方
 \setCJKmainfont{Noto Serif CJK TC}
 \setCJKsansfont{Noto Sans CJK TC}
 \setCJKmonofont{Noto Sans Mono CJK TC}
 \XeTeXlinebreaklocale "zh"
 \XeTeXlinebreakskip = 0pt plus 1pt
 
-% ---------- 數學與排版套件 ----------
+% ---------- 數學、表格與繪圖套件 ----------
 \usepackage{amsmath,amssymb}
-\usepackage{booktabs,array,multirow,tabularx}
+\usepackage{booktabs,array,tabularx}
 \usepackage{enumitem}
 \usepackage{xcolor}
 \usepackage[most]{tcolorbox}
 \usepackage{tikz}
-\usepackage{pgfplots}
-\pgfplotsset{compat=1.18}
-\usetikzlibrary{arrows.meta,positioning,calc}
+\usetikzlibrary{arrows.meta,positioning}
 \usepackage{fancyhdr}
 \usepackage{hyperref}
 
-% ---------- 色彩系統 ----------
+% ---------- 配色 ----------
 \definecolor{physBlue}{HTML}{0369A1}
 \definecolor{physSky}{HTML}{E0F2FE}
 \definecolor{physTeal}{HTML}{0F766E}
@@ -44,153 +42,122 @@
 \definecolor{physGrid}{HTML}{CBD5E1}
 \definecolor{physLight}{HTML}{F8FAFC}
 
-\hypersetup{
-  colorlinks=true,
-  linkcolor=physBlue,
-  urlcolor=physBlue
-}
+\hypersetup{colorlinks=true,linkcolor=physBlue,urlcolor=physBlue}
 
-% ---------- 頁首與頁尾 ----------
+% ---------- 頁首頁尾 ----------
 \pagestyle{fancy}
 \fancyhf{}
-\fancyhead[L]{\sffamily\footnotesize\color{physSlate}PhySim 探究式物理講義 \textbar\ 斜拋運動（學生版）}
-\fancyhead[R]{\sffamily\footnotesize\color{physSlate}模擬路徑：\texttt{/Chapter/Projectile}}
+\fancyhead[L]{\sffamily\footnotesize\color{physSlate}PhySim 高中物理探究講義 \textbar\ 斜拋運動（學生版）}
+\fancyhead[R]{\sffamily\footnotesize\color{physSlate}\texttt{/Chapter/Projectile}}
 \fancyfoot[C]{\sffamily\footnotesize\color{physSlate}第 \thepage\ 頁}
 \renewcommand{\headrulewidth}{0.4pt}
 \renewcommand{\footrulewidth}{0pt}
 
-% ---------- 自訂學習單方塊 ----------
+% ---------- 表格輔助欄型 ----------
+\newcolumntype{C}{>{\centering\arraybackslash}X}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+
+% ---------- 學習單方塊 ----------
 \tcbset{
   enhanced,
   boxrule=0.7pt,
-  arc=2.5mm,
-  left=3.5mm,
-  right=3.5mm,
-  top=2.5mm,
-  bottom=2.5mm,
-  fonttitle=\sffamily\bfseries\small
+  arc=2mm,
+  left=3.2mm,right=3.2mm,top=2.2mm,bottom=2.2mm,
+  fonttitle=\sffamily\bfseries\small,
+  before skip=2.2mm,
+  after skip=2.2mm
 }
 
-\newtcolorbox{goalbox}[1][學習目標]{
-  colback=physSky!45,
-  colframe=physBlue,
-  colbacktitle=physBlue,
-  title=#1
+\newtcolorbox{goalbox}[1][學習目標（對應高中選修物理 I）]{
+  colback=physSky!45,colframe=physBlue,colbacktitle=physBlue,title=#1
+}
+\newtcolorbox{predictbox}[1][先猜猜看！（預測完再按「發射」）]{
+  colback=physSand!50,colframe=physAmber,colbacktitle=physAmber,title=#1
+}
+\newtcolorbox{stepbox}[1][模擬操作與匯出步驟]{
+  colback=physLight,colframe=physSlate!75,colbacktitle=physSlate!85,title=#1
+}
+\newtcolorbox{derivebox}[1][發現規律與公式推導]{
+  colback=physMint!35,colframe=physTeal,colbacktitle=physTeal,title=#1,breakable
+}
+\newtcolorbox{warnbox}[1][小提醒：模擬器與課本的真實小差異]{
+  colback=physBlush!45,colframe=physRose,colbacktitle=physRose,title=#1
 }
 
-\newtcolorbox{predictbox}[1][預測一下（POE：先寫下想法，再按發射！）]{
-  colback=physSand!50,
-  colframe=physAmber,
-  colbacktitle=physAmber,
-  title=#1
-}
-
-\newtcolorbox{stepbox}[1][操作條件與匯出步驟]{
-  colback=physLight,
-  colframe=physSlate!75,
-  colbacktitle=physSlate!85,
-  title=#1
-}
-
-\newtcolorbox{derivebox}[1][規律發現與數學推導]{
-  colback=physMint!35,
-  colframe=physTeal,
-  colbacktitle=physTeal,
-  title=#1,
-  breakable
-}
-
-\newtcolorbox{warnbox}[1][觀察提示]{
-  colback=physBlush!45,
-  colframe=physRose,
-  colbacktitle=physRose,
-  title=#1
-}
-
-\newtcolorbox{answerbox}[1][]{
-  colback=white,
-  colframe=physGrid,
-  boxrule=0.6pt,
-  arc=1.5mm,
-  left=2.5mm,
-  right=2.5mm,
-  top=2mm,
-  bottom=2mm,
-  #1
-}
-
-% ---------- 輔助指令 ----------
+% ---------- 輔助指令（皆保證不會超出方框寬度） ----------
 \newcommand{\sectitle}[2]{%
-  \vspace{4mm}%
+  \vspace{3.5mm}%
   \noindent\begin{tikzpicture}[baseline=-0.6ex]
     \node[fill=physBlue,text=white,rounded corners=1.5mm,
-          font=\sffamily\bfseries\small,inner xsep=2.6mm,inner ysep=1.2mm] {#1};
+          font=\sffamily\bfseries\small,inner xsep=2.6mm,inner ysep=1.1mm] {#1};
   \end{tikzpicture}\hspace{2mm}{\sffamily\bfseries\large\color{physSlate}#2}%
-  \vspace{1.2mm}\par\noindent{\color{physBlue}\rule{\textwidth}{1pt}}\vspace{2mm}\par%
+  \vspace{1mm}\par\noindent{\color{physBlue}\rule{\linewidth}{1pt}}\vspace{1.8mm}\par%
 }
 
-\newcommand{\blank}[1][2.2cm]{\underline{\hspace{#1}}}
+% 固定短底線（僅用於短數值空格）
+\newcommand{\blank}[1][1.5cm]{\underline{\hspace{#1}}}
+% 自動填滿剩餘寬度的底線（絕不超出方框！）
+\newcommand{\fillblank}{\leavevmode\leaders\hrule height 0.45pt\hfill\kern0pt}
+% 多行書寫線
 \newcommand{\writeLines}[1]{%
   \foreach \i in {1,...,#1}{%
-    \vspace{5.8mm}\par\noindent{\color{physGrid}\rule{\linewidth}{0.45pt}}%
-  }\vspace{1mm}%
+    \par\vspace{5.5mm}\noindent{\color{physGrid}\rule{\linewidth}{0.45pt}}%
+  }\par\vspace{0.8mm}%
 }
 
-% ---------- 空白手繪座標格巨集 ----------
-% #1=寬(cm), #2=高(cm), #3=X格數, #4=Y格數, #5=X軸標, #6=Y軸標, #7=標題
+% 空白手繪座標格（軸標籤放在座標框內側下方/左側，保證總寬度嚴格可控）
+% #1=網格寬(cm), #2=網格高(cm), #3=X大格數, #4=Y大格數, #5=X軸標, #6=Y軸標, #7=標題
 \newcommand{\drawgrid}[7]{%
   \begin{tikzpicture}
-    \node[font=\sffamily\bfseries\footnotesize,color=physSlate,anchor=south west]
-      at (0,#2+0.15) {#7};
+    \node[font=\sffamily\bfseries\footnotesize,color=physSlate,anchor=south west,inner sep=1pt]
+      at (0,#2+0.18) {#7};
     \draw[step=0.5cm,color=physGrid!55,very thin] (0,0) grid (#1,#2);
     \draw[xstep=#1/#3,ystep=#2/#4,color=physGrid,thin] (0,0) grid (#1,#2);
-    \draw[-{Latex[length=2.2mm]},thick,color=physSlate] (-0.05,0) -- (#1+0.35,0)
-      node[right,font=\footnotesize] {#5};
-    \draw[-{Latex[length=2.2mm]},thick,color=physSlate] (0,-0.05) -- (0,#2+0.35)
-      node[above,font=\footnotesize] {#6};
+    \draw[-{Latex[length=2.1mm]},thick,color=physSlate] (0,0) -- (#1+0.25,0);
+    \draw[-{Latex[length=2.1mm]},thick,color=physSlate] (0,0) -- (0,#2+0.25);
+    \node[font=\scriptsize,color=physSlate,anchor=north east,inner sep=1pt] at (#1,-0.08) {#5};
+    \node[font=\scriptsize,color=physSlate,anchor=south west,inner sep=1pt] at (0.06,#2+0.02) {#6};
   \end{tikzpicture}%
 }
 
 \setlength{\parindent}{0pt}
-\setlength{\parskip}{1.6mm}
-\setlist{nosep,leftmargin=1.8em}
+\setlength{\parskip}{1.4mm}
+\setlist{nosep,leftmargin=1.7em}
 
 % =============================================================================
 \begin{document}
 
 % ==================== 封面抬頭 ====================
 \begin{center}
-  {\sffamily\bfseries\color{physBlue}\small PhySim 互動式物理模擬探究學習單 \textbar\ 力學篇}\\[2mm]
-  {\sffamily\bfseries\LARGE\color{physSlate} 從數據到定律：斜拋運動探究講義}\\[1.5mm]
-  {\sffamily\normalsize\color{physSlate!80} 操作模擬 $\rightarrow$ 匯出 CSV 數據 $\rightarrow$ 繪圖線性化 $\rightarrow$ 推導物理法則}
+  {\sffamily\bfseries\color{physBlue}\small PhySim 互動式物理模擬探究講義 \textbar\ 高中力學}\\[1.5mm]
+  {\sffamily\bfseries\LARGE\color{physSlate} 自己推導斜拋運動！從模擬數據到物理公式}\\[1mm]
+  {\sffamily\small\color{physSlate!80} 動手操作模擬 $\rightarrow$ 匯出 CSV 數據 $\rightarrow$ 畫圖找規律 $\rightarrow$ 推導出公式}
 \end{center}
 
-\vspace{1mm}
-\begin{tcolorbox}[colback=white,colframe=physSlate!60,boxrule=0.6pt,arc=2mm,
-                  top=2mm,bottom=2mm]
+\begin{tcolorbox}[colback=white,colframe=physSlate!60,boxrule=0.6pt,arc=2mm,top=2mm,bottom=2mm]
   \sffamily\small
-  \begin{tabularx}{\textwidth}{@{}X X X X@{}}
-    班級：\blank[2cm] & 座號：\blank[1.5cm] & 姓名：\blank[2.6cm] & 日期：\blank[2cm]
+  \begin{tabularx}{\linewidth}{@{}L L L L@{}}
+    班級：\blank[1.8cm] & 座號：\blank[1.2cm] & 姓名：\blank[2.0cm] & 日期：\blank[1.8cm]
   \end{tabularx}
   \vspace{1.2mm}\\
-  \begin{tabularx}{\textwidth}{@{}X X@{}}
-    對應模擬：\textbf{斜拋運動}（\texttt{/Chapter/Projectile}） & 建議時間：2--3 節課（含資料分析與討論）
+  \begin{tabularx}{\linewidth}{@{}L L@{}}
+    模擬頁面：\textbf{斜拋運動}（\texttt{/Chapter/Projectile}） & 建議時間：2--3 節課
   \end{tabularx}
 \end{tcolorbox}
 
-% 探究流程圖
+% 探究流程圖（總寬約 15cm，置中不溢出）
 \begin{center}
 \begin{tikzpicture}[
-  box/.style={draw=physBlue!80,fill=physSky!45,rounded corners=2mm,
+  box/.style={draw=physBlue!80,fill=physSky!45,rounded corners=1.8mm,
               font=\sffamily\bfseries\footnotesize,text=physSlate,
-              minimum width=2.2cm,minimum height=0.8cm,align=center},
-  arr/.style={-{Latex[length=2.2mm]},thick,color=physBlue!80}
+              minimum width=2.45cm,minimum height=0.82cm,align=center},
+  arr/.style={-{Latex[length=2mm]},thick,color=physBlue!80}
 ]
-  \node[box] (p) {1. 預測\\假說提出};
-  \node[box,right=0.55cm of p] (o) {2. 操作模擬\\控制變因};
-  \node[box,right=0.55cm of o] (e) {3. 匯出 CSV\\擷取數據};
-  \node[box,right=0.55cm of e] (g) {4. 繪圖分析\\線性化擬合};
-  \node[box,right=0.55cm of g] (d) {5. 推導公式\\誤差反思};
+  \node[box] (p) {1. 先猜猜看\\提出想法};
+  \node[box,right=0.45cm of p] (o) {2. 操作模擬\\控制變因};
+  \node[box,right=0.45cm of o] (e) {3. 匯出 CSV\\記錄數據};
+  \node[box,right=0.45cm of e] (g) {4. 畫圖分析\\觀察直線};
+  \node[box,right=0.45cm of g] (d) {5. 推導公式\\比較差異};
   \draw[arr] (p) -- (o);
   \draw[arr] (o) -- (e);
   \draw[arr] (e) -- (g);
@@ -199,80 +166,82 @@
 \end{center}
 
 \begin{goalbox}
-完成本講義後，你將能夠：
+完成這份講義後，你可以用\textbf{自己測出來的數據}：
 \begin{enumerate}
-  \item 從模擬匯出的 $(t, \Delta x, y, v_x, v_y, a_x, a_y)$ 數據作圖，證明斜拋運動可分解為\textbf{水平等速}與\textbf{垂直等加速度}兩個獨立運動，並推導軌跡方程式。
-  \item 透過控制變因與\textbf{變數線性化}作圖（$R$ vs. $\sin(2\theta)$、$v_0^2$、$1/g$），從數據推導飛行時間 $t_f$、最大高度 $H_{\max}$ 與射程 $R$ 公式。
-  \item 檢驗真空中的\textbf{力學能守恆}，並辨識模擬中的發射口高度 $y_0$ 與數值積分所造成的細微差異。
-  \item 啟用二次空氣阻力後，用數據作圖驗證 $F_d = c_d |\vec{v}|^2$，說明阻力如何破壞對稱性、耗散能量，並改變最佳發射仰角。
+  \item 證明斜拋運動可以拆成「\textbf{水平等速度}」和「\textbf{垂直等加速度}」兩個互不干擾的運動，並寫出軌跡方程式。
+  \item 找出飛行時間 $t_f$、最大高度 $H$ 與水平射程 $R$ 和「仰角 $\theta$、初速度 $v_0$、重力 $g$」的關係並推導公式。
+  \item 用能量數據驗證\textbf{力學能守恆}（$E_k + U_g = \text{定值}$）。
+  \item 觀察加入\textbf{空氣阻力}之後，軌跡對稱性、質量影響與最佳發射仰角有什麼改變。
 \end{enumerate}
 \end{goalbox}
 
 % ==================== 行前準備 ====================
-\sectitle{準備}{模擬介面參數與 CSV 匯出快速指南}
+\sectitle{準備}{認識模擬介面與匯出 CSV 數據}
 
-開啟瀏覽器進入 PhySim 的「\textbf{斜拋運動}」模擬頁面（路徑：\texttt{/Chapter/Projectile}）。請先熟悉右側「控制面板」、「分析圖表」與「即時數據」三個區塊（手機版請切換上方分頁「控制 / 圖表 / 數據」）。
+打開瀏覽器進入 PhySim「\textbf{斜拋運動}」（\texttt{/Chapter/Projectile}）。右側有「\textbf{控制面板}」、「\textbf{分析圖表}」與「\textbf{即時數據}」三個區塊（手機版請用上方的「控制／圖表／數據」分頁切換）。
 
-\renewcommand{\arraystretch}{1.2}
 \begin{center}
+\renewcommand{\arraystretch}{1.22}
 \small
-\begin{tabular}{@{}lll l@{}}
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\linewidth}{@{}p{3.4cm} p{3.6cm} p{2.2cm} L@{}}
   \toprule
-  \textbf{控制參數} & \textbf{可調範圍與步進} & \textbf{預設值} & \textbf{實驗操作提示} \\
+  \textbf{控制參數} & \textbf{可調範圍} & \textbf{預設值} & \textbf{操作小提示} \\
   \midrule
-  初速度 $v_0$ & $2 \sim 50\ \mathrm{m/s}$（每格 $0.5$） & $22.0\ \mathrm{m/s}$ & 拖曳前須處於未飛行狀態 \\
-  發射仰角 $\theta$ & $0^\circ \sim 90^\circ$（每格 $1^\circ$） & $45^\circ$ & 可開啟「拋物線」預覽虛線 \\
-  重力加速度 $g$ & $1 \sim 25\ \mathrm{m/s^2}$（每格 $0.01$） & $9.81\ \mathrm{m/s^2}$ & 內建月球 $1.62$ / 火星 $3.72$ / 地球 $9.81$ / 木星 $24.79$ \\
-  發射台高度 $h_0$ & $0 \sim 15\ \mathrm{m}$（每格 $0.5$） & $0.0\ \mathrm{m}$ & 升高發射台可模擬高台拋射 \\
-  砲彈質量 $m$ & $0.5 \sim 20\ \mathrm{kg}$（每格 $0.5$） & $2.0\ \mathrm{kg}$ & 比較真空與空氣阻力下的差異 \\
-  空氣阻力（二次阻力） & 開／關；$c_d \in [0.005, 0.2]\ \mathrm{kg/m}$ & 關閉（$0.04$） & 勾選後即加入 $\vec{F}_d = -c_d |\vec{v}|\vec{v}$ \\
-  保留前次射擊軌跡 & 開／關（最多保留 4 條殘影） & 開啟 & 非常適合比較不同仰角與阻力 \\
+  初速度 $v_0$ & $2 \sim 50\ \mathrm{m/s}$ & $22.0\ \mathrm{m/s}$ & 須在未飛行狀態下調整 \\
+  發射仰角 $\theta$ & $0^\circ \sim 90^\circ$（每格 $1^\circ$） & $45^\circ$ & 可按右上角「拋物線」看預測虛線 \\
+  重力加速度 $g$ & $1 \sim 25\ \mathrm{m/s^2}$ & $9.81\ \mathrm{m/s^2}$ & 有月球/火星/地球/木星快捷鈕 \\
+  發射台高度 $h_0$ & $0 \sim 15\ \mathrm{m}$ & $0.0\ \mathrm{m}$ & 挑戰題會用來模擬高台發射 \\
+  砲彈質量 $m$ & $0.5 \sim 20\ \mathrm{kg}$ & $2.0\ \mathrm{kg}$ & 比較真空與空氣阻力的差別 \\
+  空氣阻力（二次阻力） & 開／關；係數 $c_d$ & 關閉 & $c_d$ 範圍 $0.005 \sim 0.2\ \mathrm{kg/m}$ \\
+  保留前次射擊軌跡 & 開／關（最多 4 條） & 開啟 & 方便把不同角度或阻力疊在一起比 \\
   \bottomrule
-\end{tabular}
+\end{tabularx}
 \end{center}
 
-\textbf{兩種 CSV 匯出按鈕：}模擬完成（著地）後，才能獲得完整的飛行數據。
-\begin{itemize}
-  \item \textbf{「即時數據」面板 $\rightarrow$ 匯出模擬數據 (CSV)}：檔名 \texttt{projectile\_simulation\_*.csv}，包含全部 \textbf{16 個欄位}：\\
-  {\footnotesize\texttt{time\_s}, \texttt{range\_dx\_m}, \texttt{x\_m}, \texttt{y\_m}, \texttt{z\_m}, \texttt{vx\_m\_s}, \texttt{vy\_m\_s}, \texttt{vz\_m\_s}, \texttt{speed\_m\_s}, \texttt{ax\_m\_s2}, \texttt{ay\_m\_s2}, \texttt{az\_m\_s2}, \texttt{drag\_force\_N}, \texttt{ke\_J}, \texttt{pe\_J}, \texttt{total\_energy\_J}}。
-  \item \textbf{「分析圖表」面板 $\rightarrow$ 匯出圖表資料 (CSV)}：只匯出目前下拉選單所選圖表的欄位（例如軌跡、位置、速度、能量或加速度），檔案精簡，方便快速作圖。
+\textbf{如何匯出數據？}砲彈著地後，可以點擊兩個按鈕下載 CSV 檔（可用 Excel 或 Google 試算表打開）：
+\begin{itemize}\raggedright
+  \item \textbf{「即時數據」$\rightarrow$ 匯出模擬數據 (CSV)}：完整 16 欄，本講義會用到的欄位有：\\
+  {\footnotesize\texttt{time\_s}（時間）、\texttt{range\_dx\_m}（射程 $\Delta x$）、\texttt{y\_m}（高度 $y$）、\texttt{vx\_m\_s}、\texttt{vy\_m\_s}、\texttt{speed\_m\_s}（速率）、\texttt{ax\_m\_s2}、\texttt{ay\_m\_s2}、\texttt{drag\_force\_N}（阻力大小）、\texttt{ke\_J}（動能 $E_k$）、\texttt{pe\_J}（位能 $U_g$）、\texttt{total\_energy\_J}（總力學能 $E$）。}
+  \item \textbf{「分析圖表」$\rightarrow$ 匯出圖表資料 (CSV)}：只匯出目前下拉選單那張圖的資料，欄位更精簡。
 \end{itemize}
 
-\begin{warnbox}[必看！認識模擬中的兩個真實細節]
+\begin{warnbox}
 \begin{enumerate}
-  \item \textbf{發射口初始高度 $y_0 > 0$}：砲彈是由\textbf{砲口}射出而非地面原點！因此當 $h_0 = 0$ 時，$y_0$ 仍約為 $1.3 \sim 2.8\ \mathrm{m}$，且會隨砲管仰角 $\theta$ 微微改變。每次實驗請從 CSV 的 \texttt{time\_s = 0} 那一列讀出精確的 $y_0$（即 \texttt{y\_m} 欄位）。
-  \item \textbf{著地判定高度 $r = 0.32\ \mathrm{m}$}：砲彈半徑為 $0.32\ \mathrm{m}$，球底碰到地面（$y=0$）即停止，此時球心高度 \texttt{y\_m = 0.32 m}。因此實際落差為 $\Delta y = y_0 - 0.32\ \mathrm{m}$。
+  \item \textbf{砲彈是從「砲口」射出的}：就算發射台高度 $h_0 = 0$，砲口高度 $y_0$ 仍然約在 $1.6 \sim 2.8\ \mathrm{m}$ 之間，而且會隨仰角微微改變。每次實驗可從 CSV 第一列（$t=0$）的 \texttt{y\_m} 讀出發射高度 $y_0$。
+  \item \textbf{球底碰到地面就停下來}：砲彈半徑 $r = 0.32\ \mathrm{m}$，所以著地那列的球心高度是 \texttt{y\_m = 0.32 m}。
 \end{enumerate}
 \end{warnbox}
 
-\noindent{\small\textit{工具建議：本講義可用 Excel／Google 試算表／Python 匯入 CSV 作圖並求迴歸直線；若無電腦繪圖環境，也可直接從試算表抄錄關鍵點，畫在各任務附的空白座標格上。}}
+\noindent{\footnotesize\textit{＊可以用 Google 試算表／Excel 直接畫圖求直線斜率；若沒有電腦畫圖，也可以抄幾個關鍵點手繪在本講義的座標格上。}}
 
 \newpage
 
 % ==================== 探究任務一 ====================
-\sectitle{任務一}{水平與垂直運動的獨立性}
+\sectitle{任務一}{水平與垂直方向的運動是分開的嗎？}
 
 \begin{predictbox}
-忽略空氣阻力，砲彈斜拋到達\textbf{最高點}的那一瞬間：
-\begin{itemize}
-  \item[(a)] 砲彈的速度是零嗎？$\square$ 是　$\square$ 否，我的理由：\blank[6.5cm]
-  \item[(b)] 砲彈的加速度是零嗎？$\square$ 是　$\square$ 否，我的理由：\blank[6.5cm]
-  \item[(c)] 如果改變水平初速度但維持垂直初速度不變，飛行時間會改變嗎？\blank[5.5cm]
-\end{itemize}
+不考慮空氣阻力，砲彈斜拋飛到\textbf{最高點}的那一瞬間：
+\begin{enumerate}[label=(\alph*),itemsep=1.5mm]
+  \item 砲彈的速度是 $0$ 嗎？　$\square$ 是　$\square$ 否，理由：\fillblank
+  \item 砲彈的加速度是 $0$ 嗎？　$\square$ 是　$\square$ 否，理由：\fillblank
+  \item 如果只加大水平初速度，但垂直初速度不變，飛行時間會變長嗎？　$\square$ 會　$\square$ 不會　$\square$ 不確定
+\end{enumerate}
 \end{predictbox}
 
 \begin{stepbox}
-\textbf{參數設定}：$v_0 = 22.0\ \mathrm{m/s}$、$\theta = 45^\circ$、$g = 9.81\ \mathrm{m/s^2}$（地球）、$h_0 = 0.0\ \mathrm{m}$、$m = 2.0\ \mathrm{kg}$、\textbf{空氣阻力關閉}。\\
-\textbf{操作}：建議勾選畫面右上角「向量」，觀察飛行中綠色（$\vec{v}$）、藍色（$v_x, v_y$）、紅色（$\vec{a}$）箭頭變化。著地後點擊\textbf{「匯出模擬數據 (CSV)」}，本份檔案同時會用於任務三！
+\textbf{參數}：$v_0 = 22.0\ \mathrm{m/s}$、$\theta = 45^\circ$、$g = 9.81\ \mathrm{m/s^2}$（地球）、$h_0 = 0\ \mathrm{m}$、$m = 2.0\ \mathrm{kg}$、\textbf{空氣阻力關閉}。\\
+\textbf{步驟}：開啟右上角「向量」觀察飛行中的箭頭變化，著地後按下\textbf{「匯出模擬數據 (CSV)」}（任務三會繼續用這份檔！）。
 \end{stepbox}
 
-\textbf{1. 數據摘錄表}（請從 CSV 選出最接近下表各時刻的資料列填入；最後一列填著地那一列）：
+\textbf{1. 數據記錄表}（從 CSV 挑出最接近各時刻的資料列填入；最後一列填著地那列）：
 \begin{center}
 \renewcommand{\arraystretch}{1.35}
 \small
-\begin{tabular}{@{}c|c|c|c|c|c|c|c@{}}
+\setlength{\tabcolsep}{3pt}
+\begin{tabularx}{\linewidth}{@{}c|C|C|C|C|C|C|C@{}}
   \toprule
-  目標時刻 & \texttt{time\_s} & \texttt{range\_dx\_m} & \texttt{y\_m} & \texttt{vx\_m\_s} & \texttt{vy\_m\_s} & \texttt{ax\_m\_s2} & \texttt{ay\_m\_s2} \\
+  目標時刻 & $t$ (s) & $\Delta x$ (m) & $y$ (m) & $v_x$ (m/s) & $v_y$ (m/s) & $a_x$ ($\mathrm{m/s^2}$) & $a_y$ ($\mathrm{m/s^2}$) \\
   \midrule
   $0.0\ \mathrm{s}$ & & & & & & & \\ \hline
   $0.5\ \mathrm{s}$ & & & & & & & \\ \hline
@@ -281,113 +250,105 @@
   $2.0\ \mathrm{s}$ & & & & & & & \\ \hline
   $2.5\ \mathrm{s}$ & & & & & & & \\ \hline
   $3.0\ \mathrm{s}$ & & & & & & & \\ \hline
-  著地前 & & & & & & & \\
+  著地 & & & & & & & \\
   \bottomrule
-\end{tabular}
+\end{tabularx}
 \end{center}
 
-\textbf{2. 繪圖與趨勢觀察}（建議用軟體對全筆 CSV 作圖，或在下方網格標示數據點與刻度）：
+\textbf{2. 畫圖觀察}（橫軸皆為時間 $t$：$0 \sim 3.5\ \mathrm{s}$；左圖縱軸建議 $-20 \sim +20$，右圖縱軸建議 $0 \sim 55$）：
 \begin{center}
-  \drawgrid{7.8}{4.6}{7}{6}{$t$ (s)}{$v_x, v_y$ (m/s)}{(a) 速度對時間圖：同時畫出 $v_x(t)$ 與 $v_y(t)$}
-  \hspace{6mm}
-  \drawgrid{7.8}{4.6}{7}{6}{$t$ (s)}{$\Delta x, y$ (m)}{(b) 位置對時間圖：同時畫出 $\Delta x(t)$ 與 $y(t)$}
+  \drawgrid{8.0}{4.5}{7}{8}{$t$ (s)}{$v_x, v_y$ (m/s)}{(a) 速度對時間圖：畫出 $v_x$ 與 $v_y$}
+  \hfill
+  \drawgrid{8.0}{4.5}{7}{6}{$t$ (s)}{$\Delta x, y$ (m)}{(b) 位置對時間圖：畫出 $\Delta x$ 與 $y$}
 \end{center}
-{\footnotesize\color{physSlate!80}＊圖 (a) 縱軸建議範圍 $-20 \sim +20\ \mathrm{m/s}$；圖 (b) 縱軸建議範圍 $0 \sim 55\ \mathrm{m}$；橫軸皆為 $0 \sim 3.5\ \mathrm{s}$。}
 
-\vspace{2mm}
-\textbf{3. 分析與迴歸問題：}
-\begin{enumerate}[label=(\arabic*),itemsep=2mm]
-  \item 在圖 (a) 中，$v_x$-$t$ 與 $v_y$-$t$ 分別是什麼形狀？若對兩條線做線性迴歸：
+\textbf{3. 找規律：}
+\begin{enumerate}[label=(\arabic*),itemsep=1.6mm]
+  \item 看圖 (a) 的兩條線：
     \begin{itemize}[itemsep=1mm]
-      \item $v_x(t)$：斜率 $= \blank[2.2cm]\ \mathrm{m/s^2}$，截距 $= \blank[2.2cm]\ \mathrm{m/s}$；與 $v_0\cos45^\circ$ 相差\blank[1.8cm]\%。
-      \item $v_y(t)$：斜率 $= \blank[2.2cm]\ \mathrm{m/s^2}$，截距 $= \blank[2.2cm]\ \mathrm{m/s}$；斜率與 $-g$ 比較如何？\blank[2.8cm]
+      \item $v_x$-$t$ 是\blank[2.0cm]線，數值一直維持在約\blank[1.5cm]$\mathrm{m/s}$（比對 $v_0\cos45^\circ \approx 15.56$），加速度 $a_x = \blank[1.2cm]$。
+      \item $v_y$-$t$ 是斜直線，斜率約為\blank[1.6cm]$\mathrm{m/s^2}$（和 $-g$ 比較看看！），起點截距約為\blank[1.5cm]$\mathrm{m/s}$。
     \end{itemize}
-  \item 在 CSV 中找尋 $v_y$ 最接近 $0$ 的那一列，記下當時的時刻 $t_{\text{peak}} = \blank[1.6cm]\ \mathrm{s}$、高度 $y = \blank[1.6cm]\ \mathrm{m}$、水平速率 $v_x = \blank[1.6cm]\ \mathrm{m/s}$、以及加速度 $(a_x, a_y) = (\blank[1.2cm], \blank[1.2cm])\ \mathrm{m/s^2}$。回頭檢查你的預測對嗎？
-  \item 觀察 $\Delta x$-$t$ 圖是否為通過原點的直線？斜率代表什麼物理量？\blank[6.5cm]
-  \item 觀察 $y$-$t$ 圖是否為對稱的拋物線？若對 $y(t)$ 做二次多項式迴歸 $y = At^2 + Bt + C$：\\
-    $A = \blank[2cm]$（約等於哪個常數？\blank[2.2cm]），$B = \blank[2cm]$，$C = \blank[2cm]$。
+  \item 在 CSV 找到 $v_y$ 最接近 $0$ 的列：此時 $t = \blank[1.2cm]\ \mathrm{s}$、高度 $y = \blank[1.2cm]\ \mathrm{m}$、$v_x = \blank[1.2cm]\ \mathrm{m/s}$、$(a_x, a_y) = (\blank[0.9cm], \blank[0.9cm])$。回頭檢查你的預測對嗎？
+  \item 圖 (b) 中，$\Delta x$-$t$ 是通過原點的直線嗎？它的斜率代表什麼物理量？\fillblank
+  \item 圖 (b) 中，$y$-$t$ 看起來像什麼曲線？\blank[2.5cm]（對稱嗎？$\square$ 是　$\square$ 否）
 \end{enumerate}
 
-\begin{derivebox}[推導一：寫出運動方程式與軌跡方程式]
-由上述數據規律可知，真空斜拋可分解為水平（$a_x = 0$）與垂直（$a_y = -g$）兩個獨立運動。請完成以下推導：
+\begin{derivebox}[推導一：用 $v$-$t$ 圖的斜率與面積，寫出拋物線方程式]
+真空斜拋可拆成\textbf{水平等速度}（$a_x=0$）和\textbf{垂直等加速度}（$a_y=-g$）：
 \begin{enumerate}[label=\textbf{步驟 \arabic*.},itemsep=2mm]
-  \item 寫出水平與垂直速度隨時間變化的方程式（用 $v_0, \theta, g, t$ 表示）：
+  \item 寫出 $v_x(t)$ 與 $v_y(t)$：
     \[
-      v_x(t) = \blank[5cm], \qquad v_y(t) = \blank[5cm]
+      v_x(t) = \blank[4.2cm], \qquad v_y(t) = \blank[4.2cm]
     \]
-  \item 由 $v$-$t$ 圖線下\textbf{面積}（或積分）求位移 $\Delta x(t) = x(t) - x_0$ 與高度 $y(t)$：
+  \item 利用 \textbf{$v$-$t$ 圖線下面積}求出位移 $\Delta x(t)$ 與高度 $y(t)$：
     \[
-      \Delta x(t) = \blank[5.5cm], \qquad y(t) = y_0 + \blank[5.5cm]
+      \Delta x(t) = \blank[4.6cm], \qquad y(t) = y_0 + \blank[4.6cm]
     \]
-  \item 由 $\Delta x(t)$ 解出 $t$，代入 $y(t)$ 消去時間，推導出\textbf{拋物線軌跡方程式} $y(\Delta x)$：
-    \vspace{16mm}
-    \begin{flushright}
-      整理結果：$y(\Delta x) = y_0 + \big(\blank[1.6cm]\big)\Delta x - \dfrac{g}{2v_0^2\blank[1.4cm]}\Delta x^2$
-    \end{flushright}
+  \item 由 $\Delta x(t)$ 整理出時間 $t = \dfrac{\Delta x}{\blank[1.6cm]}$，代進 $y(t)$ 消去 $t$，得到\textbf{軌跡方程式}：
+    \vspace{12mm}
+    \[
+      y(\Delta x) = y_0 + \bigl(\blank[1.4cm]\bigr)\Delta x - \frac{g}{2v_0^2\blank[1.4cm]}\Delta x^2
+    \]
 \end{enumerate}
 \end{derivebox}
 
 \newpage
 
 % ==================== 探究任務二 ====================
-\sectitle{任務二}{發射條件與飛行時間、高度、射程的規律}
+\sectitle{任務二}{角度、初速度、重力怎麼影響飛多遠？}
 
-\subsection*{實驗 2A：發射仰角 $\theta$ 的影響（控制 $v_0, g, h_0$）}
+\subsection*{實驗 2A：改變發射仰角 $\theta$（固定 $v_0 = 20\ \mathrm{m/s}$、地球 $g = 9.81$、$h_0 = 0$、無阻力）}
 
 \begin{stepbox}
-\textbf{固定條件}：$v_0 = 20.0\ \mathrm{m/s}$、$g = 9.81\ \mathrm{m/s^2}$、$h_0 = 0.0\ \mathrm{m}$、$m = 2.0\ \mathrm{kg}$、\textbf{空氣阻力關閉}。\\
-\textbf{操作}：勾選「保留前次射擊軌跡」（一次可疊加比較最多 4 條弧線），依序改變仰角 $\theta$ 發射並記錄畫面下方綠色\textbf{著地橫幅}的射程 $R$、最大高度 $H_{\max}$ 與飛行時間 $t_f$。初始高度 $y_0$ 請在發射前從「即時數據」面板的 $y$ 列讀取。
+勾選「保留前次射擊軌跡」方便疊圖比較！依序改變仰角 $\theta$ 發射，記下下方綠色\textbf{著地橫幅}的飛行時間 $t_f$、最大高度 $H$ 與射程 $R$。發射前請從「即時數據」面板讀出砲口高度 $y_0$。
 \end{stepbox}
 
 \begin{center}
-\renewcommand{\arraystretch}{1.35}
+\renewcommand{\arraystretch}{1.32}
 \small
-\begin{tabular}{@{}c|c|c|c|c|c|c|c@{}}
+\setlength{\tabcolsep}{3pt}
+\begin{tabularx}{\linewidth}{@{}c|C|C|C|C|c|c@{}}
   \toprule
-  $\theta$ & $y_0$ (m) & $t_f$ (s) & $H_{\max}$ (m) & $R$ (m) & $\sin\theta$ & $\sin^2\theta$ & $\sin(2\theta)$ \\
+  $\theta$ & $y_0$ (m) & $t_f$ (s) & $H$ (m) & 射程 $R$ (m) & $\sin(2\theta)$ & $\sin^2\theta$ \\
   \midrule
-  $15^\circ$ & & & & & $0.259$ & $0.067$ & $0.500$ \\ \hline
-  $30^\circ$ & & & & & $0.500$ & $0.250$ & $0.866$ \\ \hline
-  $40^\circ$ & & & & & $0.643$ & $0.413$ & $0.985$ \\ \hline
-  $43^\circ$ & & & & & $0.682$ & $0.465$ & $0.998$ \\ \hline
-  $44^\circ$ & & & & & $0.695$ & $0.483$ & $0.999$ \\ \hline
-  $45^\circ$ & & & & & $0.707$ & $0.500$ & $1.000$ \\ \hline
-  $50^\circ$ & & & & & $0.766$ & $0.587$ & $0.985$ \\ \hline
-  $60^\circ$ & & & & & $0.866$ & $0.750$ & $0.866$ \\ \hline
-  $75^\circ$ & & & & & $0.966$ & $0.933$ & $0.500$ \\
+  $15^\circ$ & & & & & $0.500$ & $0.067$ \\ \hline
+  $30^\circ$ & & & & & $0.866$ & $0.250$ \\ \hline
+  $40^\circ$ & & & & & $0.985$ & $0.413$ \\ \hline
+  $43^\circ$ & & & & & $0.998$ & $0.465$ \\ \hline
+  $44^\circ$ & & & & & $0.999$ & $0.483$ \\ \hline
+  $45^\circ$ & & & & & $1.000$ & $0.500$ \\ \hline
+  $50^\circ$ & & & & & $0.985$ & $0.587$ \\ \hline
+  $60^\circ$ & & & & & $0.866$ & $0.750$ \\ \hline
+  $75^\circ$ & & & & & $0.500$ & $0.933$ \\
   \bottomrule
-\end{tabular}
+\end{tabularx}
 \end{center}
 
 \begin{center}
-  \drawgrid{7.8}{4.3}{9}{5}{$\theta$ (度)}{$R$ (m)}{(a) 水平射程 $R$ 對發射仰角 $\theta$}
-  \hspace{6mm}
-  \drawgrid{7.8}{4.3}{5}{5}{$\sin(2\theta)$}{$R$ (m)}{(b) 檢驗線性關係：$R$ 對 $\sin(2\theta)$}
+  \drawgrid{8.0}{4.2}{9}{5}{$\theta$ (度)}{$R$ (m)}{(a) 射程 $R$ 對仰角 $\theta$}
+  \hfill
+  \drawgrid{8.0}{4.2}{5}{5}{$\sin(2\theta)$}{$R$ (m)}{(b) 試試看：$R$ 對 $\sin(2\theta)$}
 \end{center}
 
-\textbf{討論問題：}
+\textbf{動腦想一想：}
 \begin{enumerate}[label=(\arabic*),itemsep=1.5mm]
-  \item 在你的數據中，哪一個仰角讓射程 $R$ 達到最大？是精確的 $45^\circ$ 嗎？\blank[5.5cm]
-  \item 比較互餘角（$30^\circ$ 與 $60^\circ$；$15^\circ$ 與 $75^\circ$）：它們的射程完全一樣嗎？哪一個較遠？試從表格中的 $y_0$ 欄位提出解釋！
+  \item 哪一個仰角飛最遠？是精確的 $45^\circ$ 嗎？\blank[3.0cm]（最大射程約\blank[1.5cm]m）
+  \item 比比看互餘角：$30^\circ$ 與 $60^\circ$（還有 $15^\circ$ 與 $75^\circ$）的射程完全一樣嗎？哪一個比較遠？試著用「砲口高度 $y_0 > 0.32\ \mathrm{m}$」想想為什麼！
   \writeLines{2}
-  \item 在圖 (b) 中，若將 $R$ 對 $\sin(2\theta)$ 作圖，數據點幾乎落在一條直線附近，但高仰角與低仰角點會有微微偏差（形成極窄的「迴圈」）。請說明你認為偏差的物理原因是什麼？
-  \writeLines{1}
 \end{enumerate}
 
-\subsection*{實驗 2B：初速度 $v_0$、重力 $g$ 與質量 $m$ 的冪次規律（線性化）}
+\subsection*{實驗 2B：改變初速度 $v_0$、重力 $g$ 與質量 $m$（固定 $\theta = 45^\circ$、$h_0 = 0$、無阻力）}
 
-\begin{stepbox}
-固定 $\theta = 45^\circ$、$h_0 = 0.0\ \mathrm{m}$、關閉空氣阻力，分別執行下列三組快速掃描（每次發射記錄 $t_f, H_{\max}, R$）：
-\end{stepbox}
-
-\noindent\begin{minipage}[t]{0.48\textwidth}
-\textbf{組別 1：改變初速度 $v_0$}（$g=9.81,\ m=2.0$）
+\noindent\begin{minipage}[t]{0.485\textwidth}
+\textbf{組別 1：改初速度 $v_0$}（$g=9.81,\ m=2.0$）
 \begin{center}
-\renewcommand{\arraystretch}{1.3}
+\renewcommand{\arraystretch}{1.28}
 \footnotesize
-\begin{tabular}{@{}c|c|c|c|c@{}}
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabularx}{\linewidth}{@{}c|c|C|C|C@{}}
   \toprule
-  $v_0$ (m/s) & $v_0^2$ & $t_f$ (s) & $H_{\max}$ (m) & $R$ (m) \\
+  $v_0$ & $v_0^2$ & $t_f$ (s) & $H$ (m) & $R$ (m) \\
   \midrule
   $10$ & $100$ & & & \\ \hline
   $15$ & $225$ & & & \\ \hline
@@ -395,266 +356,220 @@
   $25$ & $625$ & & & \\ \hline
   $30$ & $900$ & & & \\
   \bottomrule
-\end{tabular}
+\end{tabularx}
 \end{center}
 \end{minipage}\hfill
-\begin{minipage}[t]{0.48\textwidth}
-\textbf{組別 2：改變重力 $g$}（$v_0=20,\ m=2.0$）
+\begin{minipage}[t]{0.485\textwidth}
+\textbf{組別 2：改星球重力 $g$}（$v_0=20,\ m=2.0$）
 \begin{center}
-\renewcommand{\arraystretch}{1.3}
+\renewcommand{\arraystretch}{1.28}
 \footnotesize
-\begin{tabular}{@{}l|c|c|c|c@{}}
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabularx}{\linewidth}{@{}l|c|C|C|C@{}}
   \toprule
-  星球（$g$） & $1/g$ & $t_f$ (s) & $H_{\max}$ (m) & $R$ (m) \\
+  星球 ($g$) & $1/g$ & $t_f$ & $H$ & $R$ \\
   \midrule
   月球 ($1.62$) & $0.617$ & & & \\ \hline
   火星 ($3.72$) & $0.269$ & & & \\ \hline
   地球 ($9.81$) & $0.102$ & & & \\ \hline
   木星 ($24.79$) & $0.040$ & & & \\
   \bottomrule
-\end{tabular}
+\end{tabularx}
 \end{center}
 \end{minipage}
 
-\vspace{2mm}
-\textbf{組別 3：質量檢驗}（固定 $v_0 = 20,\ \theta = 45^\circ,\ g = 9.81$，無阻力）：\\
-$m = 0.5\ \mathrm{kg}$ 時 $R = \blank[1.6cm]\ \mathrm{m}$；$m = 2.0\ \mathrm{kg}$ 時 $R = \blank[1.6cm]\ \mathrm{m}$；$m = 10\ \mathrm{kg}$ 時 $R = \blank[1.6cm]\ \mathrm{m}$；$m = 20\ \mathrm{kg}$ 時 $R = \blank[1.6cm]\ \mathrm{m}$。\\
-結論：真空中，砲彈質量是否影響飛行軌跡與射程？\blank[5.5cm]
+\vspace{1.5mm}
+\textbf{組別 3：質量有影響嗎？}（$v_0=20,\ \theta=45^\circ,\ g=9.81$，無阻力）\\
+$m=0.5\ \mathrm{kg}$：$R=\blank[1.2cm]\ \mathrm{m}$；$m=2\ \mathrm{kg}$：$R=\blank[1.2cm]\ \mathrm{m}$；$m=10\ \mathrm{kg}$：$R=\blank[1.2cm]\ \mathrm{m}$；$m=20\ \mathrm{kg}$：$R=\blank[1.2cm]\ \mathrm{m}$。\\
+我的結論：\fillblank
 
 \begin{center}
-  \drawgrid{7.8}{4.2}{5}{5}{$v_0^2\ (\mathrm{m^2/s^2})$}{$R$ (m)}{(c) 線性化：$R$ 對 $v_0^2$（地球，$45^\circ$）}
-  \hspace{6mm}
-  \drawgrid{7.8}{4.2}{6}{5}{$1/g\ (\mathrm{s^2/m})$}{$R$ (m)}{(d) 線性化：$R$ 對 $1/g$（$v_0=20\ \mathrm{m/s},\ 45^\circ$）}
+  \drawgrid{8.0}{4.1}{5}{5}{$v_0^2\ (\mathrm{m^2/s^2})$}{$R$ (m)}{(c) $R$ 對 $v_0^2$（畫畫看是不是直線？）}
+  \hfill
+  \drawgrid{8.0}{4.1}{6}{5}{$1/g\ (\mathrm{s^2/m})$}{$R$ (m)}{(d) $R$ 對 $1/g$（畫畫看是不是直線？）}
 \end{center}
 
-\begin{derivebox}[推導二：從比例規律到解析公式]
-\begin{enumerate}[label=\textbf{步驟 \arabic*.},itemsep=2mm]
-  \item 由圖 (c) 求直線斜率 $k_v \approx \blank[2cm]\ \mathrm{s^2/m}$，並與 $1/g = 0.102\ \mathrm{s^2/m}$ 比較；由圖 (d) 求直線斜率 $k_g \approx \blank[2cm]\ \mathrm{m^2/s^2}$，並與 $v_0^2 = 400\ \mathrm{m^2/s^2}$ 比較。你發現了什麼比例關係？
-  \[
-    R \propto \blank[5.5cm] \quad \text{（等高發射且 }\theta = 45^\circ\text{）}
-  \]
-  \item \textbf{嚴格推導}：利用任務一的運動方程式，先假設\textbf{同高地面發射}（$y_0 = r$），令 $y(t_f) = r$、最高點 $v_y(t_{\text{peak}}) = 0$，搭配倍角公式 $\sin(2\theta) = 2\sin\theta\cos\theta$ 推導：
-    \[
-      t_f = \blank[4cm], \qquad H_{\max} = y_0 + \blank[3.6cm], \qquad R = \blank[4cm]
-    \]
-  \item \textbf{一般高度修正}：當發射口位於 $y_0 > r$（球底觸及 $y=0$ 時球心高度為 $r$），求解二次方程式 $y_0 + (v_0\sin\theta)t_f - \frac{1}{2}gt_f^2 = r$ 的正根，推導模擬器內建的精確飛行時間公式：
-    \vspace{13mm}
-    \[
-      t_f = \dfrac{v_0\sin\theta + \sqrt{\blank[5.2cm]}}{g}, \qquad R = v_0\cos\theta \cdot t_f
-    \]
+\begin{derivebox}[推導二：整理課本最重要的三個斜拋公式（同高地面條件 $y_0 = r$）]
+\begin{enumerate}[label=\textbf{步驟 \arabic*.},itemsep=1.6mm]
+  \item 由圖 (c)(d) 可發現：$R$ 和 $v_0^2$ 成\blank[1.4cm]比，和 $g$ 成\blank[1.4cm]比；而且圖 (b) 中 $R$ 大致和 $\sin(2\theta)$ 成正比。
+  \item \textbf{用運動方程式推導}（假設起點與終點同高）：
+    \begin{itemize}[itemsep=1.2mm]
+      \item 令最高點 $v_y = 0$，得上升時間 $t_{\text{上}} = \blank[2.8cm]$，所以總飛行時間 $t_f = 2t_{\text{上}} = \blank[2.8cm]$。
+      \item 將 $t_{\text{上}}$ 代回 $y(t)$，得最大高度（相對發射點）：$H = \blank[3.6cm]$。
+      \item 將 $t_f$ 代回 $\Delta x(t) = (v_0\cos\theta)t_f$，搭配倍角公式 $\sin(2\theta) = 2\sin\theta\cos\theta$，得：
+        \[
+          R = \frac{v_0^2 \sin(2\theta)}{g} \qquad \bigl(\text{當 } \theta = \blank[0.9cm]^\circ \text{ 時射程最大}\bigr)
+        \]
+    \end{itemize}
 \end{enumerate}
 \end{derivebox}
 
 \newpage
 
 % ==================== 探究任務三 ====================
-\sectitle{任務三}{真空中的力學能守恆檢驗}
+\sectitle{任務三}{飛在空中的砲彈，力學能守恆嗎？}
 
 \begin{stepbox}
-\textbf{直接使用任務一匯出的 CSV}（$v_0 = 22.0\ \mathrm{m/s},\ \theta = 45^\circ,\ m = 2.0\ \mathrm{kg},\ g = 9.81\ \mathrm{m/s^2}$, 無阻力）。\\
-本模擬器將重力位能零位面設於地面 $y = 0$，即 $PE = mgy$、$KE = \frac{1}{2}m|\vec{v}|^2$、$E = KE + PE$。
+\textbf{直接打開任務一的 CSV}（$v_0=22,\ \theta=45^\circ,\ m=2.0\ \mathrm{kg},\ g=9.81$，無阻力）。\\
+模擬器以地面 $y=0$ 為重力位能零點：動能 $E_k = \frac{1}{2}m|\vec{v}|^2$（\texttt{ke\_J}）、位能 $U_g = mgy$（\texttt{pe\_J}）、總力學能 $E = E_k + U_g$（\texttt{total\_energy\_J}）。
 \end{stepbox}
 
-\textbf{1. 關鍵時刻能量驗證表}（請從 CSV 摘錄 \texttt{ke\_J}, \texttt{pe\_J}, \texttt{total\_energy\_J}）：
 \begin{center}
-\renewcommand{\arraystretch}{1.35}
+\renewcommand{\arraystretch}{1.32}
 \small
-\begin{tabular}{@{}l|c|c|c|c|c@{}}
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\linewidth}{@{}l|C|C|C|C|C@{}}
   \toprule
-  狀態位置 & \texttt{time\_s} & \texttt{y\_m} & $KE$ (J) & $PE$ (J) & 總能量 $E$ (J) \\
+  位置 & $t$ (s) & $y$ (m) & 動能 $E_k$ (J) & 位能 $U_g$ (J) & 總能量 $E$ (J) \\
   \midrule
   剛發射（$t=0$） & & & & & \\ \hline
-  上升中段（約 $1.0\ \mathrm{s}$） & & & & & \\ \hline
+  上升中（約 $1.0\ \mathrm{s}$） & & & & & \\ \hline
   最高點（$v_y \approx 0$） & & & & & \\ \hline
-  下降中段（約 $2.5\ \mathrm{s}$） & & & & & \\ \hline
-  著地瞬間（最末列） & & & & & \\
+  下降中（約 $2.5\ \mathrm{s}$） & & & & & \\ \hline
+  著地（最末列） & & & & & \\
   \bottomrule
-\end{tabular}
+\end{tabularx}
 \end{center}
 
 \begin{center}
-  \drawgrid{10.5}{4.4}{7}{6}{$t$ (s)}{能量 (J)}{能量對時間圖：繪製 $KE(t)$、$PE(t)$ 與總能量 $E(t)$（建議縱軸 $0 \sim 600\ \mathrm{J}$）}
+  \drawgrid{12.0}{4.3}{7}{6}{$t$ (s)}{能量 (J)}{能量對時間圖：同時畫出 $E_k(t)$、$U_g(t)$ 與總能量 $E(t)$（縱軸建議 $0 \sim 600\ \mathrm{J}$）}
 \end{center}
 
-\textbf{2. 計算與思考：}
+\textbf{計算與討論：}
 \begin{enumerate}[label=(\arabic*),itemsep=1.5mm]
-  \item 在最高點時，動能 $KE$ 是否為零？請計算理論值 $\frac{1}{2}m(v_0\cos45^\circ)^2 = \blank[2.2cm]\ \mathrm{J}$，與表格中的數值比較。
-  \item 請用\textbf{力學能守恆} $KE_0 + PE_0 = KE_{\text{peak}} + PE_{\text{peak}}$ 獨立再推導一次最大高度公式 $H_{\max} = y_0 + \dfrac{(v_0\sin\theta)^2}{2g}$：
-  \writeLines{3}
-  \item 仔細查看 CSV 中 \texttt{total\_energy\_J} 整欄的變化：最大值 $E_{\max} = \blank[1.8cm]\ \mathrm{J}$、最小值 $E_{\min} = \blank[1.8cm]\ \mathrm{J}$、相對變化率 $\dfrac{E_{\max}-E_{\min}}{E_0} \times 100\% = \blank[1.6cm]\%$。\\
-  \textbf{想一想}：既然沒有開空氣阻力，為什麼電腦算出的 $E$ 還是有約 $1\%$ 的微小變化？（提示：電腦以離散時間步長 $\Delta t = 1/60\ \mathrm{s}$ 逐步更新速度與位置，並非真正的連續微積分！）
+  \item 在最高點時，動能 $E_k$ 是 $0$ 嗎？算算看 $\frac{1}{2}m(v_0\cos45^\circ)^2 = \blank[1.8cm]\ \mathrm{J}$，和表格比對是否相符？
+  \item 用力學能守恆 $E_{k0} + U_{g0} = E_{k,\text{頂}} + U_{g,\text{頂}}$，推導一次最高點升高量 $\Delta H = \dfrac{(v_0\sin\theta)^2}{2g}$：
   \writeLines{2}
+  \item 看整欄 $E$ 的變化：從一開始的\blank[1.3cm]J 到著地時的\blank[1.3cm]J，變化量不到\blank[1.0cm]\%。\\
+  \textit{想想看：沒開阻力，為什麼 $E$ 還是有大約 $1\%$ 的微小下降？（提示：電腦是每隔 $1/60$ 秒一步一步算位置與速度的！）}
+  \writeLines{1}
 \end{enumerate}
-
-\newpage
 
 % ==================== 探究任務四 ====================
-\sectitle{任務四}{進階探究：二次空氣阻力與模型驗證}
+\sectitle{任務四}{打開空氣阻力後，世界變得不一樣了！}
 
 \begin{predictbox}
-勾選「空氣阻力（二次阻力）」後，拋體額外受到與速度方向相反的阻力 $\vec{F}_d = -c_d |\vec{v}|\vec{v}$：
-\begin{itemize}
-  \item[(a)] 上升時間 $t_{\text{up}}$ 與下降時間 $t_{\text{down}}$ 哪個比較長？$\square$ $t_{\text{up}} > t_{\text{down}}$　$\square$ 相等　$\square$ $t_{\text{up}} < t_{\text{down}}$
-  \item[(b)] 質量較大的砲彈，在\textbf{相同阻力係數 $c_d$} 下飛得：$\square$ 更遠　$\square$ 一樣遠　$\square$ 更近
-  \item[(c)] 有空氣阻力時，最大射程仰角會：$\square$ $> 45^\circ$　$\square$ 仍是 $45^\circ$　$\square$ $< 45^\circ$
-\end{itemize}
+勾選「空氣阻力（二次阻力）」後，砲彈會受到與速度相反的阻力 $\vec{F}_d = -c_d|\vec{v}|\vec{v}$：
+\begin{enumerate}[label=(\alph*),itemsep=1.2mm]
+  \item 上升時間 $t_{\text{上}}$ 與下降時間 $t_{\text{下}}$：　$\square$ $t_{\text{上}} > t_{\text{下}}$　$\square$ 一樣長　$\square$ $t_{\text{上}} < t_{\text{下}}$
+  \item 相同阻力係數 $c_d$ 下，較重的砲彈會飛得：　$\square$ 更遠　$\square$ 一樣遠　$\square$ 更近
+  \item 射最遠的仰角會變成：　$\square$ 大於 $45^\circ$　$\square$ 仍是 $45^\circ$　$\square$ 小於 $45^\circ$
+\end{enumerate}
 \end{predictbox}
 
-\subsection*{實驗 4A：阻力係數 $c_d$ 如何破壞對稱性與耗散能量？}
-
-\begin{stepbox}
-\textbf{固定條件}：$v_0 = 25.0\ \mathrm{m/s}$、$\theta = 45^\circ$、$g = 9.81\ \mathrm{m/s^2}$、$h_0 = 0.0\ \mathrm{m}$、$m = 2.0\ \mathrm{kg}$。\\
-依序設定阻力關閉（$c_d=0$）與開啟 $c_d = 0.02, 0.05, 0.10\ \mathrm{kg/m}$。建議開啟「保留前次射擊軌跡」疊圖比較，並\textbf{特別匯出 $c_d = 0.05$ 那一發的模擬 CSV}（實驗 4B 要用！）。
-\end{stepbox}
+\subsection*{實驗 4A：阻力係數 $c_d$ 的影響（固定 $v_0=25,\ \theta=45^\circ,\ m=2.0\ \mathrm{kg}$、地球）}
 
 \begin{center}
-\renewcommand{\arraystretch}{1.35}
+\renewcommand{\arraystretch}{1.32}
 \small
-\begin{tabular}{@{}c|c|c|c|c|c|c|c|c@{}}
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabularx}{\linewidth}{@{}c|C|C|C|C|C|C|C@{}}
   \toprule
-  $c_d$ (kg/m) & $t_{\text{up}}$ (s) & $t_{\text{down}}$ (s) & $t_f$ (s) & $H_{\max}$ (m) & $R$ (m) & 著地 $v_x$ & $E_0 \rightarrow E_f$ (J) & 能量損失 \% \\
+  $c_d$ & $t_{\text{上}}$ (s) & $t_{\text{下}}$ (s) & $t_f$ (s) & $H$ (m) & $R$ (m) & 著地 $v_x$ & 能量損失\% \\
   \midrule
-  $0$（真空） & & & & & & & & \\ \hline
-  $0.02$ & & & & & & & & \\ \hline
-  $0.05$ & & & & & & & & \\ \hline
-  $0.10$ & & & & & & & & \\
+  $0$（無阻力） & & & & & & & \\ \hline
+  $0.02$ & & & & & & & \\ \hline
+  $0.05$ & & & & & & & \\ \hline
+  $0.10$ & & & & & & & \\
   \bottomrule
-\end{tabular}
+\end{tabularx}
 \end{center}
-{\footnotesize\textit{提示：$t_{\text{up}}$ 可由 CSV 中 $y$ 達最大值（或 $v_y$ 由正轉負）的時刻讀出；$t_{\text{down}} = t_f - t_{\text{up}}$。}}
+{\footnotesize\textit{提示：$t_{\text{上}}$ 可從 CSV 中 $y$ 最高的時刻讀出，$t_{\text{下}} = t_f - t_{\text{上}}$；能量損失\% $= \dfrac{E_0 - E_f}{E_0}\times 100\%$。}}
 
-\subsection*{實驗 4B：從數據「反推」空氣阻力定律！}
+\subsection*{實驗 4B：質量角色反轉與最佳仰角搜尋（固定 $v_0=25\ \mathrm{m/s}$、開啟阻力 $c_d=0.05$）}
 
-假設我們\textbf{事先不知道}模擬器用的是線性阻力（$F_d \propto |v|$）還是二次阻力（$F_d \propto |v|^2$）。請打開剛才 $c_d = 0.05$ 的 CSV，取 \texttt{speed\_m\_s}（$|\vec{v}|$）與 \texttt{drag\_force\_N}（$F_d$）欄位，任選 6--8 列不同速率的資料（涵蓋發射初、上升段、最高點附近與下降段）填入下表：
-
-\begin{center}
-\renewcommand{\arraystretch}{1.3}
-\small
-\begin{tabular}{@{}c|c|c|c|c|c|c@{}}
-  \toprule
-  樣本 & $|\vec{v}|$ (m/s) & $|\vec{v}|^2$ ($\mathrm{m^2/s^2}$) & $F_d$ (N) & $F_d / |\vec{v}|$ & $F_d / |\vec{v}|^2$ & $\ln|\vec{v}|$ / $\ln F_d$（選做） \\
-  \midrule
-  1 & & & & & & \\ \hline
-  2 & & & & & & \\ \hline
-  3 & & & & & & \\ \hline
-  4 & & & & & & \\ \hline
-  5 & & & & & & \\ \hline
-  6 & & & & & & \\
-  \bottomrule
-\end{tabular}
-\end{center}
-
-\begin{center}
-  \drawgrid{7.8}{4.2}{5}{6}{$|\vec{v}|$ (m/s)}{$F_d$ (N)}{(a) 檢驗線性模型：$F_d$ 對 $|\vec{v}|$}
-  \hspace{6mm}
-  \drawgrid{7.8}{4.2}{6}{6}{$|\vec{v}|^2\ (\mathrm{m^2/s^2})$}{$F_d$ (N)}{(b) 檢驗二次模型：$F_d$ 對 $|\vec{v}|^2$}
-\end{center}
-
-\begin{derivebox}[推導三：驗證阻力指數與係數]
-比較 $F_d/|\vec{v}|$ 與 $F_d/|\vec{v}|^2$ 兩欄，以及上方兩張圖：
-\begin{enumerate}[label=(\arabic*),itemsep=1.5mm]
-  \item 哪一張圖呈現通過原點的直線？斜率 $= \blank[2.2cm]\ \mathrm{kg/m}$，是否等於你設定的 $c_d = 0.05$？
-  \item （進階）若繪製雙對數圖 $\ln F_d$ 對 $\ln |\vec{v}|$，線性迴歸斜率 $n = \blank[1.8cm]$。因 $F_d = c_d |\vec{v}|^n \implies \ln F_d = n\ln|\vec{v}| + \ln c_d$，這證明了阻力與速率的\blank[1.6cm]次方成正比！
-  \item 寫出牛頓第二運動定律在水平與垂直方向的運動微分方程式：
-    \[
-      a_x = -\dfrac{c_d}{m}\,|\vec{v}|\,v_x, \qquad a_y = -g - \dfrac{c_d}{m}\,|\vec{v}|\,\blank[1.4cm]
-    \]
-\end{enumerate}
-\end{derivebox}
-
-\subsection*{實驗 4C：質量角色反轉與最佳射角搜尋}
-
-固定 $v_0 = 25.0\ \mathrm{m/s}$、$g = 9.81\ \mathrm{m/s^2}$、$h_0 = 0.0\ \mathrm{m}$、\textbf{開啟阻力 $c_d = 0.05\ \mathrm{kg/m}$}：
-
-\noindent\begin{minipage}[t]{0.48\textwidth}
+\noindent\begin{minipage}[t]{0.485\textwidth}
 \textbf{固定 $\theta = 45^\circ$，改變質量 $m$}
 \begin{center}
-\renewcommand{\arraystretch}{1.3}
+\renewcommand{\arraystretch}{1.28}
 \footnotesize
-\begin{tabular}{@{}c|c|c|c|c@{}}
+\setlength{\tabcolsep}{3pt}
+\begin{tabularx}{\linewidth}{@{}c|C|C|C@{}}
   \toprule
-  $m$ (kg) & $c_d/m$ & $H_{\max}$ (m) & $R$ (m) & 能量損失 \% \\
+  $m$ (kg) & $H$ (m) & $R$ (m) & 能量損失\% \\
   \midrule
-  $0.5$ & $0.100$ & & & \\ \hline
-  $2.0$ & $0.025$ & & & \\ \hline
-  $10.0$ & $0.005$ & & & \\ \hline
-  $20.0$ & $0.0025$ & & & \\
+  $0.5$ & & & \\ \hline
+  $2.0$ & & & \\ \hline
+  $10.0$ & & & \\ \hline
+  $20.0$ & & & \\
   \bottomrule
-\end{tabular}
+\end{tabularx}
 \end{center}
 \end{minipage}\hfill
-\begin{minipage}[t]{0.48\textwidth}
-\textbf{固定 $m = 2.0\ \mathrm{kg}$，尋找最佳仰角}
+\begin{minipage}[t]{0.485\textwidth}
+\textbf{固定 $m = 2.0\ \mathrm{kg}$，找最佳仰角}
 \begin{center}
-\renewcommand{\arraystretch}{1.3}
+\renewcommand{\arraystretch}{1.28}
 \footnotesize
-\begin{tabular}{@{}c|c|c|c@{}}
+\setlength{\tabcolsep}{3pt}
+\begin{tabularx}{\linewidth}{@{}c|C|C|C@{}}
   \toprule
-  $\theta$ & $t_f$ (s) & $H_{\max}$ (m) & $R$ (m) \\
+  $\theta$ & $t_f$ (s) & $H$ (m) & $R$ (m) \\
   \midrule
   $30^\circ$ & & & \\ \hline
   $35^\circ$ & & & \\ \hline
   $38^\circ$ & & & \\ \hline
   $40^\circ$ & & & \\ \hline
-  $45^\circ$ & & & \\ \hline
-  $50^\circ$ & & & \\
+  $45^\circ$ & & & \\
   \bottomrule
-\end{tabular}
+\end{tabularx}
 \end{center}
 \end{minipage}
 
-\vspace{2mm}
-\textbf{結論歸納}：為什麼有阻力時，(1) 重砲彈比輕砲彈飛得更遠？(2) 最佳仰角小於 $45^\circ$？
-\writeLines{3}
+\textbf{歸納發現}：
+\begin{enumerate}[label=(\arabic*),itemsep=1.2mm]
+  \item 由牛頓第二定律，阻力造成的減速度 $a_d = F_d / m = \frac{c_d}{m}|\vec{v}|^2$。所以為什麼越重的砲彈越不受阻力影響？\fillblank
+  \item 為什麼有空氣阻力時，射最遠的仰角會小於 $45^\circ$？（提示：想想飛行越久，水平速度會被扣掉越多！）
+  \writeLines{2}
+\end{enumerate}
 
-% ==================== 總結卡片 ====================
-\sectitle{總結}{建立你的斜拋運動定律卡與延伸挑戰}
+\newpage
+
+% ==================== 總結卡片與選做 ====================
+\sectitle{總結}{完成你的斜拋運動比較卡}
 
 \begin{center}
-\renewcommand{\arraystretch}{1.5}
+\renewcommand{\arraystretch}{1.48}
 \small
-\begin{tabularx}{\textwidth}{@{}l|X|X@{}}
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\linewidth}{@{}p{3.2cm}|L|L@{}}
   \toprule
-  \textbf{物理量／特性} & \textbf{理想真空模型（忽略阻力）} & \textbf{二次空氣阻力模型（$\vec{F}_d = -c_d|\vec{v}|\vec{v}$）} \\
+  \textbf{比較項目} & \textbf{理想真空（無空氣阻力）} & \textbf{有二次空氣阻力（$\vec{F}_d = -c_d|\vec{v}|\vec{v}$）} \\
   \midrule
-  水平與垂直加速度 & $a_x = \blank[1.4cm],\quad a_y = \blank[1.4cm]$ & $a_x = -\frac{c_d}{m}|\vec{v}|v_x,\quad a_y = -g - \frac{c_d}{m}|\vec{v}|v_y$ \\
-  水平速度 $v_x$ 變化 & & \\
-  軌跡形狀與對稱性 & & \\
-  質量的影響 & & \\
-  力學能 $E = KE+PE$ & & \\
-  最大射程仰角（$h_0=0$） & 等高時 $45^\circ$（砲口有高差略小於 $45^\circ$） & \\
+  水平加速度 $a_x$ & & 方向與 $v_x$ 相反（持續減速） \\
+  水平速度 $v_x$ & & \\
+  軌跡是否對稱 & & \\
+  質量 $m$ 的影響 & & \\
+  力學能 $E = E_k + U_g$ & & \\
+  最大射程仰角（$h_0=0$） & 同高為 $45^\circ$（砲口略高時約 $44^\circ$） & \\
   \bottomrule
 \end{tabularx}
 \end{center}
 
-\textbf{延伸挑戰（選做，可作為報告或加深加廣題目）：}
-\begin{enumerate}[label=\textbf{C\arabic*.},itemsep=1.5mm]
-  \item \textbf{高台砲擊最佳仰角}：將發射台調升至 $h_0 = 10.0\ \mathrm{m}$（$v_0 = 20\ \mathrm{m/s}$，關閉阻力），測試 $\theta = 25^\circ, 30^\circ, 35^\circ, 38^\circ, 40^\circ, 45^\circ$，找出最大射程仰角。解釋為什麼發射位置越高，最佳仰角越低？
-  \item \textbf{砲口高度差驗證}：將任務二實驗 2A 中 $30^\circ$ 與 $60^\circ$ 各自的 $y_0$ 代入精確飛行時間公式 $t_f = \frac{v_0\sin\theta + \sqrt{(v_0\sin\theta)^2 + 2g(y_0 - 0.32)}}{g}$，計算理論射程並與模擬實測誤差比較。
-  \item \textbf{為什麼 $t_{\text{up}} < t_{\text{down}}$？（空氣阻力定性分析）}：在相同高度 $y$ 比較上升與下降瞬間的速率大小與垂直加速度大小（提示：上升時阻力向下，下降時阻力向上！）。
+\begin{derivebox}[選做延伸挑戰（給想多試一題的同學！）]
+\begin{enumerate}[label=\textbf{挑戰 \arabic*.},itemsep=2mm]
+  \item \textbf{驗證阻力是不是「正比於速率平方」}：從 $c_d = 0.05$ 的 CSV 任選 5 列不同速率的資料，分別算出 $F_d / |\vec{v}|$ 與 $F_d / |\vec{v}|^2$。看哪一個幾乎是定值，等於多少？
+  \begin{center}
+  \renewcommand{\arraystretch}{1.28}
+  \footnotesize
+  \setlength{\tabcolsep}{3pt}
+  \begin{tabularx}{\linewidth}{@{}c|C|C|C|C|C@{}}
+    \toprule
+    樣本 & $|\vec{v}|$ (m/s) & $F_d$ (N) & $|\vec{v}|^2$ & $F_d / |\vec{v}|$ & $F_d / |\vec{v}|^2$ \\
+    \midrule
+    1 & & & & & \\ \hline
+    2 & & & & & \\ \hline
+    3 & & & & & \\ \hline
+    4 & & & & & \\ \hline
+    5 & & & & & \\
+    \bottomrule
+  \end{tabularx}
+  \end{center}
+  \item \textbf{高台砲擊}：將發射台升高到 $h_0 = 10\ \mathrm{m}$（$v_0 = 20\ \mathrm{m/s}$，無阻力），測試 $30^\circ, 35^\circ, 38^\circ, 40^\circ, 45^\circ$，哪個角度飛最遠？想想看為什麼站得越高，最佳仰角越低？
+  \writeLines{2}
+  \item \textbf{試算表小幫手}：在 Google 試算表或 Excel 中，若時間在 A 欄、$v_y$ 在 G 欄，輸入：\newline
+  {\footnotesize\texttt{=SLOPE(G2:G200, A2:A200)} 可直接算出垂直加速度 $a_y$；\texttt{=INTERCEPT(G2:G200, A2:A200)} 可算出 $v_{y0}$。}
 \end{enumerate}
-
-\vspace{3mm}
-\begin{tcolorbox}[colback=physLight,colframe=physSlate!65,title={附錄：試算表／Python 快速資料分析參考}]
-\small
-\textbf{Google 試算表／Excel 常用公式}（假設時間在 A 欄、$v_y$ 在 G 欄、速率在 I 欄、阻力在 M 欄）：
-\begin{itemize}
-  \item 線性斜率：\texttt{=SLOPE(G2:G200, A2:A200)}　截距：\texttt{=INTERCEPT(G2:G200, A2:A200)}
-  \item 判定係數 $R^2$：\texttt{=RSQ(G2:G200, A2:A200)}
-  \item 雙對數斜率驗證阻力次方（Google 試算表）：\texttt{=SLOPE(ARRAYFORMULA(LN(M2:M200)), ARRAYFORMULA(LN(I2:I200)))}（Excel 可先新增 $\ln|\vec{v}|$ 與 $\ln F_d$ 兩欄再用 \texttt{SLOPE}）
-\end{itemize}
-\vspace{1.5mm}
-\textbf{Python（pandas + numpy）範例：}
-\begin{verbatim}
-import numpy as np, pandas as pd
-df = pd.read_csv("projectile_simulation_xxx.csv")
-# 1) 擬合 vy(t) 斜率與截距
-a_y, v_y0 = np.polyfit(df["time_s"], df["vy_m_s"], 1)
-# 2) 雙對數擬合驗證阻力次方 n（需開啟空氣阻力）
-m = df["drag_force_N"] > 0
-n, ln_cd = np.polyfit(np.log(df.loc[m, "speed_m_s"]), np.log(df.loc[m, "drag_force_N"]), 1)
-print(f"ay={a_y:.3f} m/s^2, vy0={v_y0:.3f} m/s | drag power n={n:.3f}, cd={np.exp(ln_cd):.4f}")
-\end{verbatim}
-\end{tcolorbox}
+\end{derivebox}
 
 \end{document}
